@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trakya Tarımsal Uygunluk & İklim Değişikliği MKDS — İnteraktif Harita</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-measure@3.1.0/dist/leaflet-measure.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-groupedlayercontrol/0.6.1/leaflet.groupedlayercontrol.min.css" />
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+    <script src="https://unpkg.com/@turf/turf/turf.min.js"></script>
+    <script src="https://unpkg.com/leaflet-measure@3.1.0/dist/leaflet-measure.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-groupedlayercontrol/0.6.1/leaflet.groupedlayercontrol.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <header id="topNav">
+        <div class="topnav-brand">
+            <span>🌾 Trakya Tarımsal Uygunluk &amp; İklim Değişikliği MKDS</span>
+            <span class="topnav-badge">Salt-Okunur Yayın</span>
+        </div>
+        <nav class="topnav-links">
+            <a href="index.html" class="topnav-link active">🗺️ İnteraktif Harita</a>
+            <a href="dashboard.html" class="topnav-link">📊 Analiz Dashboard'u</a>
+        </nav>
+    </header>
+
+    <div id="loader"><div class="spinner"></div><div class="loading-text">Harita Katmanları Yükleniyor...</div></div>
+
+    <div id="matrixModal" class="modal"><div class="modal-content"><span class="close" onclick="closeModal('matrixModal')">&times;</span><h2 id="modalTitle" style="margin-top:0;">Karşılaştırma Matrisi</h2><div style="overflow-x:auto;"><table id="dynamicMatrixTable" class="matrix-table"></table></div><div class="result-panel"><div class="result-box"><h4>Tutarlılık Analizi</h4><div id="crResult" style="font-size:16px; font-weight:bold;">Hesaplanıyor...</div></div><div class="result-box" style="text-align:right; display:flex; align-items:center; justify-content:flex-end; font-size:12px; color:#64748b;">🔒 Salt-okunur yayında matris inceleme modu aktiftir.</div></div></div></div>
+    <div id="limitModal" class="modal"><div class="modal-content" style="max-height: 90vh; display: flex; flex-direction: column;"><span class="close" onclick="closeModal('limitModal')">&times;</span><h2 style="margin-top:0;">Analiz Uygunluk Limitleri</h2><div style="overflow-y:auto; flex-grow: 1; border:1px solid #ccc;"><table class="limit-table"><thead><tr><th>Ürün<br><input type="text" class="filter-input" onkeyup="filterLimitTable(0)"></th><th>Parametre<br><input type="text" class="filter-input" onkeyup="filterLimitTable(1)"></th><th>Sınıf<br><input type="text" class="filter-input" onkeyup="filterLimitTable(2)"></th><th>Min</th><th>Max</th><th>Kategorik</th><th>İşlem</th></tr></thead><tbody id="limitTableBody"></tbody></table></div></div></div>
+    <div id="periodModal" class="modal"><div class="modal-content" style="max-height: 90vh; display: flex; flex-direction: column;"><span class="close" onclick="closeModal('periodModal')">&times;</span><h2 style="margin-top:0;">İklim Dönemleri</h2><div style="overflow-y:auto; flex-grow: 1; border:1px solid #ccc;"><table class="limit-table"><thead><tr><th>Ürün<br><input type="text" class="filter-input" onkeyup="filterPeriodTable(0)"></th><th>Dönem<br><input type="text" class="filter-input" onkeyup="filterPeriodTable(1)"></th><th>Yıl Etiketi</th><th>Başlangıç Tarihi</th><th>Süre (Gün)</th><th>İşlem</th></tr></thead><tbody id="periodTableBody"></tbody></table></div></div></div>
+
+    <div id="appWorkspace">
+        <div id="sidebar">
+            <div class="tab-header">
+                <button id="btn-istasyon" class="tab-btn active" onclick="openTab('istasyon')">📍 İSTASYON</button>
+                <button id="btn-iklim" class="tab-btn" onclick="openTab('iklim')">🌡️ İKLİM</button>
+                <button id="btn-toprak" class="tab-btn" onclick="openTab('toprak')">🌍 TOPRAK</button>
+                <button id="btn-matris_aycicek" class="tab-btn" onclick="openTab('matris_aycicek')">🌻 MATRİS (A)</button>
+                <button id="btn-matris_bugday" class="tab-btn" onclick="openTab('matris_bugday')">🌾 MATRİS (B)</button>
+                <button id="btn-projeksiyon" class="tab-btn" onclick="openTab('projeksiyon')">🔮 PROJEKSİYON</button>
+                <button id="btn-verim" class="tab-btn" onclick="openTab('verim')">📊 VERİM DOĞRULAMA</button>
+            </div>
+
+            <div id="tab-istasyon" class="tab-content active">
+                <h3>📍 İstasyon Yönetimi ve Veri Kalitesi</h3>
+                <div style="background:#f8fafc; padding:12px 14px; border-radius:6px; border:1px solid #e2e8f0; margin-bottom:12px; font-size:12px; color:#475569;">
+                    <b>Salt-Okunur Veri Vitrini:</b> MGM istasyon ağı (2014–2024) ve otomatik 4 katmanlı kalite kontrol durumu aşağıda listelenir. Haritada odaklanmak için herhangi bir satıra tıklayın.
+                </div>
+                <div id="istasyonQcBanner" style="font-size:11px; padding:6px 8px; margin-bottom:8px; border-radius:5px; background:#e8f8f5; border:1px solid #a3e4d7; color:#117864;">
+                    🛡️ Veri Kalite Kontrolü (QC) durumu yükleniyor...
+                </div>
+                <div style="max-height: calc(100vh - 340px); overflow:auto;">
+                    <table class="info-grid" style="font-size: 10.5px; table-layout: fixed; width: 100%; word-wrap: break-word;">
+                        <thead><tr>
+                            <th style="padding:4px; width:10%;">Aktif</th>
+                            <th style="padding:4px; width:13%;">ID<br><input type="text" id="filter-istasyon-id" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('istasyon')" placeholder="Filtre..."></th>
+                            <th style="padding:4px; width:32%;">İstasyon<br><input type="text" id="filter-istasyon-ad" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('istasyon')" placeholder="Filtre..."></th>
+                            <th style="padding:4px; width:12%; text-align:center;" title="Yağış sensörü sağlığı (eşik: %5 yağışlı gün)">QC</th>
+                            <th style="padding:4px; width:11%;">Enlem</th>
+                            <th style="padding:4px; width:11%;">Boylam</th>
+                            <th style="padding:4px; width:11%;">Rakım<br><input type="text" id="filter-istasyon-rakim" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('istasyon')" placeholder=">100"></th>
+                        </tr></thead>
+                        <tbody id="istasyonListBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-toprak" class="tab-content">
+                <h3>🌍 Toprak Örnekleme Noktaları (n = 283)</h3>
+                <div style="background:#f8fafc; padding:12px 14px; border-radius:6px; border:1px solid #e2e8f0; margin-bottom:12px; font-size:12px; color:#475569;">
+                    <b>ÇEM Toprak Veri Seti:</b> 283 toprak noktası (231 TR21 + 28 İstanbul Avrupa + 24 Gelibolu). <b>Verim</b> sütununda işaretli 98 nokta kesin kuru tarım doğrulama noktasını gösterir. Satıra tıklayarak haritada noktaya gidebilirsiniz.
+                </div>
+                <div style="max-height: calc(100vh - 300px); overflow:auto;">
+                    <table class="info-grid" style="font-size: 10.5px; table-layout: fixed; width: 100%; word-wrap: break-word;">
+                        <thead><tr>
+                            <th style="padding:4px; width:7%; text-align:center;">Verim</th>
+                            <th style="padding:4px; width:7%;">ID<br><input type="text" id="filter-toprak-id" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:7%;">pH<br><input type="text" id="filter-toprak-ph" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:9%;">EC (dS/m)<br><input type="text" id="filter-toprak-ec" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:8%;">Org.Md<br><input type="text" id="filter-toprak-om" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:8%;">Ort.Eğim<br><input type="text" id="filter-toprak-egim" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:9%;">Derinlik<br><input type="text" id="filter-toprak-derinlik" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:9%;">Tekstür<br><input type="text" id="filter-toprak-texture" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:12%;">Ort.Bakı<br><input type="text" id="filter-toprak-baki" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:8%;">Kil(%)<br><input type="text" id="filter-toprak-kil" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:8%;">Kum(%)<br><input type="text" id="filter-toprak-kum" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                            <th style="padding:4px; width:8%;">Silt(%)<br><input type="text" id="filter-toprak-silt" style="width:100%;font-size:10px;padding:2px;box-sizing:border-box;" oninput="applyTableFilters('toprak')" placeholder="..."></th>
+                        </tr></thead>
+                        <tbody id="toprakListBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-matris_aycicek" class="tab-content">
+                <h3>🌻 Ayçiçeği Karşılaştırma</h3>
+
+                <div style="display:flex; gap:10px; margin-bottom:15px; padding:10px; background:#f8f9fa; border:1px solid #e0e6ed; border-radius:8px;">
+                    <button class="btn-stats" style="position:static; padding:8px 15px;" onclick="openStatsModal()">📊 İstatistik & Raporlama</button>
+                    <button class="btn-stats" style="position:static; color: #27ae60; padding:8px 15px;" onclick="exportActiveLayerToCSV()">📥 Excel İndir</button>
+                    <button class="btn-stats" style="position:static; color: #8e44ad; padding:8px 15px;" onclick="exportActiveLayerToGeoJSON()">🗺️ GeoJSON İndir</button>
+                </div>
+
+                <div id="btnContainer_aycicek"></div>
+                <div style="margin-top:20px; padding-top:15px; border-top:1px solid #ddd;">
+                    <label style="font-weight:bold; display:block; margin-bottom:5px;">Tematik Harita Kriteri:</label>
+                    <select id="thematicSelect_aycicek" onchange="changeThematic('aycicek')" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ccc; background:#eef2f5;">
+                        <option value="puan">Nihai Uygunluk (Puan ve Sınıf)</option>
+                        <option value="Eğim Sınıfı">Eğim Sınıfı</option>
+                        <option value="Bakı Sınıfı">Bakı Sınıfı</option>
+                        <option value="Tuzluluk (EC) Sınıfı">Tuzluluk (EC) Sınıfı</option>
+                        <option value="Organik Madde Sınıfı">Organik Madde Sınıfı</option>
+                        <option value="Toprak Tekstür Sınıfı">Toprak Tekstür Sınıfı</option>
+                        <option value="Toprak Derinliği Sınıfı">Toprak Derinliği Sınıfı</option>
+                        <option value="Toprak pH Sınıfı">Toprak pH Sınıfı</option>
+                        <option value="Sıcaklık (Büyüme) Sınıfı">Sıcaklık (Büyüme) Sınıfı</option>
+                        <option value="Sıcaklık (Vejetatif) Sınıfı">Sıcaklık (Vejetatif) Sınıfı</option>
+                        <option value="Sıcaklık (Olgunlaşma) Sınıfı">Sıcaklık (Olgunlaşma) Sınıfı</option>
+                        <option value="Sıcaklık (Çiçeklenme) Sınıfı">Sıcaklık (Çiçeklenme) Sınıfı</option>
+                        <option value="Yağış (Büyüme) Sınıfı">Yağış (Büyüme) Sınıfı</option>
+                        <option value="Yağış (Çiçeklenme) Sınıfı">Yağış (Çiçeklenme) Sınıfı</option>
+                        <option value="Yağış (Olgunlaşma) Sınıfı">Yağış (Olgunlaşma) Sınıfı</option>
+                        <option value="Yağış (Vejetatif) Sınıfı">Yağış (Vejetatif) Sınıfı</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="tab-matris_bugday" class="tab-content">
+                <h3>🌾 Buğday Karşılaştırma</h3>
+
+                <div style="display:flex; gap:10px; margin-bottom:15px; padding:10px; background:#f8f9fa; border:1px solid #e0e6ed; border-radius:8px;">
+                    <button class="btn-stats" style="position:static; padding:8px 15px;" onclick="openStatsModal()">📊 İstatistik & Raporlama</button>
+                    <button class="btn-stats" style="position:static; color: #27ae60; padding:8px 15px;" onclick="exportActiveLayerToCSV()">📥 Excel İndir</button>
+                    <button class="btn-stats" style="position:static; color: #8e44ad; padding:8px 15px;" onclick="exportActiveLayerToGeoJSON()">🗺️ GeoJSON İndir</button>
+                </div>
+
+                <div id="btnContainer_bugday"></div>
+                <div style="margin-top:20px; padding-top:15px; border-top:1px solid #ddd;">
+                    <label style="font-weight:bold; display:block; margin-bottom:5px;">Tematik Harita Kriteri:</label>
+                    <select id="thematicSelect_bugday" onchange="changeThematic('bugday')" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ccc; background:#eef2f5;">
+                        <option value="puan">Nihai Uygunluk (Puan ve Sınıf)</option>
+                        <option value="Eğim Sınıfı">Eğim Sınıfı</option>
+                        <option value="Bakı Sınıfı">Bakı Sınıfı</option>
+                        <option value="Tuzluluk (EC) Sınıfı">Tuzluluk (EC) Sınıfı</option>
+                        <option value="Organik Madde Sınıfı">Organik Madde Sınıfı</option>
+                        <option value="Toprak Tekstür Sınıfı">Toprak Tekstür Sınıfı</option>
+                        <option value="Toprak Derinliği Sınıfı">Toprak Derinliği Sınıfı</option>
+                        <option value="Toprak pH Sınıfı">Toprak pH Sınıfı</option>
+                        <option value="Sıcaklık (Büyüme) Sınıfı">Sıcaklık (Büyüme) Sınıfı</option>
+                        <option value="Sıcaklık (Vejetatif) Sınıfı">Sıcaklık (Vejetatif) Sınıfı</option>
+                        <option value="Sıcaklık (Olgunlaşma) Sınıfı">Sıcaklık (Olgunlaşma) Sınıfı</option>
+                        <option value="Sıcaklık (Çiçeklenme) Sınıfı">Sıcaklık (Çiçeklenme) Sınıfı</option>
+                        <option value="Yağış (Büyüme) Sınıfı">Yağış (Büyüme) Sınıfı</option>
+                        <option value="Yağış (Çiçeklenme) Sınıfı">Yağış (Çiçeklenme) Sınıfı</option>
+                        <option value="Yağış (Olgunlaşma) Sınıfı">Yağış (Olgunlaşma) Sınıfı</option>
+                        <option value="Yağış (Vejetatif) Sınıfı">Yağış (Vejetatif) Sınıfı</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="tab-projeksiyon" class="tab-content">
+                <h3>🔮 Gelecek İklim Projeksiyonları</h3>
+                <p style="font-size:12px; color:#666;">CMIP6 küresel iklim modelleri (1995–2014 referanslı Değişim Faktörü / Delta Change yöntemi, 31 günlük hareketli yağış oranı) ile gelecek dönem AHP uygunluk puanlarının noktasal ve izobant dağılımı.</p>
+
+                <div style="display:flex; gap:10px; margin-bottom:15px; padding:10px; background:#f8f9fa; border:1px solid #e0e6ed; border-radius:8px;">
+                    <button class="btn-stats" style="position:static; padding:8px 15px;" onclick="openStatsModal()">📊 İstatistik & Raporlama</button>
+                    <button class="btn-stats" style="position:static; color: #27ae60; padding:8px 15px;" onclick="exportActiveLayerToCSV()">📥 Excel İndir</button>
+                    <button class="btn-stats" style="position:static; color: #8e44ad; padding:8px 15px;" onclick="exportActiveLayerToGeoJSON()">🗺️ GeoJSON İndir</button>
+                </div>
+
+                <label style="font-weight:bold; display:block; margin-bottom:5px; margin-top:15px;">Ürün Seçimi:</label>
+                <select id="projUrunSelect" style="width:100%; padding:8px; border-radius:4px; border:1px solid #ccc; margin-bottom:10px; background:#eef2f5;" onchange="loadProjectionMap()">
+                    <option value="aycicegi">🌻 AYÇİÇEĞİ</option>
+                    <option value="bugday">🌾 BUĞDAY</option>
+                </select>
+
+                <label style="font-weight:bold; display:block; margin-bottom:5px;">İklim Senaryosu:</label>
+                <select id="projSenaryoSelect" style="width:100%; padding:8px; border-radius:4px; border:1px solid #ccc; margin-bottom:10px;" onchange="loadProjectionMap()">
+                    <option value="ssp245">SSP2-4.5 (Orta Emisyon)</option>
+                    <option value="ssp585" selected>SSP5-8.5 (Yüksek Emisyon)</option>
+                </select>
+
+                <label style="font-weight:bold; display:block; margin-bottom:5px;">İklim Modeli:</label>
+                <select id="projModelSelect" style="width:100%; padding:8px; border-radius:4px; border:1px solid #ccc; margin-bottom:10px;" onchange="loadProjectionMap()">
+                    <option value="CNRM-ESM2-1">CNRM-ESM2-1</option>
+                    <option value="EC-Earth3">EC-Earth3</option>
+                    <option value="MPI-ESM1-2-HR">MPI-ESM1-2-HR</option>
+                </select>
+
+                <label style="font-weight:bold; display:block; margin-bottom:5px;">Gelecek Dönem:</label>
+                <select id="projDonemSelect" style="width:100%; padding:8px; border-radius:4px; border:1px solid #ccc; margin-bottom:15px;" onchange="loadProjectionMap()">
+                    <option value="2020-2039">2020-2039</option>
+                    <option value="2040-2059">2040-2059</option>
+                    <option value="2060-2079">2060-2079</option>
+                    <option value="2080-2099" selected>2080-2099</option>
+                </select>
+
+                <button class="btn-calculate" style="background:#8e44ad;" onclick="loadProjectionMap()">Haritayı Yükle / Güncelle</button>
+
+                <div style="margin-top:20px; padding-top:15px; border-top:1px solid #ddd;">
+                    <label style="font-weight:bold; display:block; margin-bottom:5px;">Tematik Kriter:</label>
+                    <select id="thematicSelect_projeksiyon" onchange="changeThematic('projeksiyon')" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ccc; background:#eef2f5;">
+                        <option value="puan">Nihai Uygunluk (Puan ve Sınıf)</option>
+                        <option value="Sıcaklık (Büyüme) Sınıfı">Sıcaklık (Büyüme) Sınıfı</option>
+                        <option value="Sıcaklık (Vejetatif) Sınıfı">Sıcaklık (Vejetatif) Sınıfı</option>
+                        <option value="Sıcaklık (Olgunlaşma) Sınıfı">Sıcaklık (Olgunlaşma) Sınıfı</option>
+                        <option value="Sıcaklık (Çiçeklenme) Sınıfı">Sıcaklık (Çiçeklenme) Sınıfı</option>
+                        <option value="Yağış (Büyüme) Sınıfı">Yağış (Büyüme) Sınıfı</option>
+                        <option value="Yağış (Çiçeklenme) Sınıfı">Yağış (Çiçeklenme) Sınıfı</option>
+                        <option value="Yağış (Olgunlaşma) Sınıfı">Yağış (Olgunlaşma) Sınıfı</option>
+                        <option value="Yağış (Vejetatif) Sınıfı">Yağış (Vejetatif) Sınıfı</option>
+                        <option value="Eğim Sınıfı">Eğim Sınıfı</option>
+                        <option value="Bakı Sınıfı">Bakı Sınıfı</option>
+                        <option value="Tuzluluk (EC) Sınıfı">Tuzluluk (EC) Sınıfı</option>
+                        <option value="Organik Madde Sınıfı">Organik Madde Sınıfı</option>
+                        <option value="Toprak Tekstür Sınıfı">Toprak Tekstür Sınıfı</option>
+                        <option value="Toprak Derinliği Sınıfı">Toprak Derinliği Sınıfı</option>
+                        <option value="Toprak pH Sınıfı">Toprak pH Sınıfı</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="tab-verim" class="tab-content">
+                <h3>📊 Verim Doğrulama (Validasyon)</h3>
+                <p style="font-size:11.5px; color:#555; margin-top:0;">
+                    Seçilmiş <code>98</code> kuru tarım doğrulama noktasında 5 km Jeodezik IDW (dışta 5-NN yedek) ile model–verim hata matrisi.
+                </p>
+
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                    <select id="verimUrunSelect" onchange="loadVerimDogrulama()" style="flex:1; padding:8px; border-radius:4px; border:1px solid #ccc; background:#eef2f5; font-weight:600;">
+                        <option value="bugday">🌾 BUĞDAY</option>
+                        <option value="aycicek">🌻 AYÇİÇEĞİ</option>
+                    </select>
+                    <button class="btn-stats" style="position:static; padding:8px 10px;" onclick="loadVerimDogrulama()">🔄 Yenile</button>
+                    <button class="btn-stats" style="position:static; color:#27ae60; padding:8px 10px;" onclick="exportVerimDogrulamaCSV()">📥 CSV</button>
+                </div>
+
+                <div id="verimKpiBox"></div>
+                <div id="verimMatrixBox" style="margin-bottom:10px;"></div>
+                <div id="verimKisitOzetBox" style="margin-bottom:10px;"></div>
+
+                <div style="max-height: calc(100vh - 530px); min-height: 180px; overflow:auto; border:1px solid #e0e6ed; border-radius:4px;">
+                    <table class="info-grid" style="font-size:10.5px; width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr>
+                                <th style="padding:4px;">Kod<br><input type="text" id="filter-verim-kod" oninput="filterVerimDogrulamaTable()" style="width:100%; font-size:10px; padding:2px; box-sizing:border-box;" placeholder="T06..."></th>
+                                <th style="padding:4px;">AHP</th>
+                                <th style="padding:4px;">M.Snf<br><input type="text" id="filter-verim-model" oninput="filterVerimDogrulamaTable()" style="width:100%; font-size:10px; padding:2px; box-sizing:border-box;" placeholder="S1"></th>
+                                <th style="padding:4px;">Verim</th>
+                                <th style="padding:4px;">G.Snf<br><input type="text" id="filter-verim-gozlem" oninput="filterVerimDogrulamaTable()" style="width:100%; font-size:10px; padding:2px; box-sizing:border-box;" placeholder="S1"></th>
+                                <th style="padding:4px;">5km</th>
+                                <th style="padding:4px;">Durum<br><input type="text" id="filter-verim-durum" oninput="filterVerimDogrulamaTable()" style="width:100%; font-size:10px; padding:2px; box-sizing:border-box;" placeholder="Yukarı..."></th>
+                                <th style="padding:4px;">1. Kısıt<br><input type="text" id="filter-verim-kisit" oninput="filterVerimDogrulamaTable()" style="width:100%; font-size:10px; padding:2px; box-sizing:border-box;" placeholder="YFS..."></th>
+                            </tr>
+                        </thead>
+                        <tbody id="verimDogrulamaBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-iklim" class="tab-content">
+                <h3>🌡️ İstasyon İklim Analizi</h3>
+                <p style="font-size:12px; color:#666;">45 aktif MGM istasyonunun 2014–2024 dönemi fenolojik göstergelerinin haritada sürekli dağılımını gösterir.</p>
+
+                <label style="font-weight:bold; display:block; margin-bottom:5px;">Ürün Seçimi:</label>
+                <select id="iklimUrunFilter" onchange="updateClimateOptions()" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ccc; margin-bottom:15px; background:#eef2f5;">
+                    <option value="bugday">🌾 BUĞDAY</option>
+                    <option value="aycicek">🌻 AYÇİÇEĞİ</option>
+                </select>
+
+                <label style="font-weight:bold; display:block; margin-bottom:5px;">Analiz Edilecek Parametre:</label>
+                <select id="iklimColumn" onchange="updateClimateMap()" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ccc; margin-bottom:15px;">
+                    <option value="">Veriler Yükleniyor...</option>
+                </select>
+
+                <div id="climatePeriodGrid" class="info-grid-container"></div>
+            </div>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <div id="statsModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <span class="close" onclick="closeStatsModal()">&times;</span>
+            <h3 style="margin-bottom: 20px;">📊 Veri İstatistikleri ve Raporlama</h3>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+                <div>
+                    <h4 style="margin: 0;" id="statsTitle">Mevcut Katman İstatistikleri</h4>
+                    <p style="margin: 5px 0 0 0; font-size: 12px; color: #7f8c8d;">Ekranda görünen son analiz katmanına ait dağılımlar.</p>
+                </div>
+                <button class="export-btn" onclick="exportActiveLayerToCSV()">
+                    📥 Excel (CSV) İndir
+                </button>
+            </div>
+
+            <div style="display: flex; gap: 20px;">
+                <div style="flex: 1; min-width: 300px;">
+                    <div class="chart-container">
+                        <canvas id="suitabilityChart"></canvas>
+                    </div>
+                </div>
+                <div style="flex: 1; padding: 20px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e0e6ed;">
+                    <h4 style="margin-top:0;">Özet Bilgiler</h4>
+                    <ul style="font-size: 13px; line-height: 1.8; color: #2c3e50; padding-left: 20px;" id="statsSummaryList">
+                        <li>Lütfen haritada bir uygunluk veya tematik katman seçin.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/static_adapter.js" charset="UTF-8"></script>
+    <script src="assets/js/api.js?v=1" charset="UTF-8"></script>
+    <script src="assets/js/map.js?v=1" charset="UTF-8"></script>
+    <script src="assets/js/upload.js?v=1" charset="UTF-8"></script>
+    <script src="assets/js/projeksiyon.js?v=1" charset="UTF-8"></script>
+    <script src="assets/js/verim_dogrulama.js?v=1" charset="UTF-8"></script>
+    <script src="assets/js/app.js?v=1" charset="UTF-8"></script>
+</body>
+</html>
