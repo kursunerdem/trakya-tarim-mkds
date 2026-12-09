@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trakya Tarımsal Uygunluk & İklim Değişikliği MKDS — Analiz Dashboard'u</title>
+    <title>Trakya Tarımsal Uygunluk &amp; İklim Değişikliği MKDS — Analiz Dashboard'u</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="assets/css/dashboard.css">
@@ -13,7 +13,7 @@
     <header id="topNav">
         <div class="topnav-brand">
             <span>🌾 Trakya Tarımsal Uygunluk &amp; İklim Değişikliği MKDS</span>
-            <span class="topnav-badge">Doktora Tezi Analiz Özeti</span>
+            <span class="topnav-badge">Doktora Tezi Analiz Portalı</span>
         </div>
         <nav class="topnav-links">
             <a href="index.html" class="topnav-link">🗺️ İnteraktif Harita</a>
@@ -22,213 +22,491 @@
     </header>
 
     <main class="dash-container">
-        <!-- Hero & Interactive Filters -->
         <section class="hero-card">
             <div>
-                <h1 class="hero-title">TR21 Trakya Bölgesi Buğday ve Ayçiçeği Arazi Uygunluk &amp; İklim Analiz Dashboard'u</h1>
+                <h1 class="hero-title">TR21 Trakya Bölgesi Ekmeklik Buğday ve Yağlık Ayçiçeği — Çok Kriterli Analiz Dashboard'u</h1>
                 <p class="hero-sub">
-                    283 ÇEM toprak analiz noktası, 45 kalite kontrollü MGM istasyonu (2014–2024), 182.642 tekil kuru tarım ÇKS parseli ve 3 CMIP6 küresel iklim modelinin (Delta Change) interaktif sonuç özeti.
+                    283 toprak noktası, 45 kalite kontrollü MGM istasyonu (2014–2024), 182.642 tekil kuru tarım parseli (2015–2024 ÇKS) ve 3 CMIP6 iklim modelinin (2020–2099) etkileşimli sonuç portalı.
                 </p>
             </div>
-            <div class="controls-bar">
-                <div class="pill-group" title="Gelecek İklim Senaryosu Seçimi">
-                    <button id="btnSsp585" class="pill-btn ssp585 active" onclick="setScenario('ssp585')">SSP5-8.5 (Yüksek Emisyon)</button>
-                    <button id="btnSsp245" class="pill-btn ssp245" onclick="setScenario('ssp245')">SSP2-4.5 (Orta Emisyon)</button>
-                </div>
-                <div class="pill-group" title="Doğrulama & Ceza Teşhisi Ürünü">
-                    <button id="btnCropBugday" class="pill-btn active" onclick="setValCrop('bugday')">🌾 Buğday (n=98)</button>
-                    <button id="btnCropAycicegi" class="pill-btn" onclick="setValCrop('aycicegi')">🌻 Ayçiçeği (n=98)</button>
-                </div>
-                <a href="index.html" class="map-cta">🗺️ Haritada İncele</a>
-            </div>
+            <a href="index.html" class="map-cta">🗺️ Haritada İncele</a>
         </section>
 
-        <!-- 6 Executive KPI Cards -->
-        <section class="kpi-grid">
-            <div class="kpi-card k-teal">
-                <div class="kpi-label">Toprak &amp; Topoğrafya Ağı</div>
-                <div class="kpi-val">283 Nokta</div>
-                <div class="kpi-note">231 TR21 · 28 İstanbul · 24 Gelibolu</div>
-            </div>
-            <div class="kpi-card k-blue">
-                <div class="kpi-label">İklim Gözlem Ağı</div>
-                <div class="kpi-val">45 Aktif İstasyon</div>
-                <div class="kpi-note">4 Katmanlı QC · 2014–2024 serisi</div>
-            </div>
-            <div class="kpi-card k-purple">
-                <div class="kpi-label">Saha Doğrulama Havuzu</div>
-                <div class="kpi-val">182.642 Parsel</div>
-                <div class="kpi-note">Tekil kuru tarım · 2015–2024 ÇKS</div>
-            </div>
-            <div class="kpi-card k-green">
-                <div class="kpi-label" id="kpiBuLabel">Buğday (Mevcut → 2099 SSP5-8.5)</div>
-                <div class="kpi-val" id="kpiBuVal">80,28 → 74,98</div>
-                <div class="kpi-note" id="kpiBuNote">S1: 159 → 27 nokta (-%83,0)</div>
-            </div>
-            <div class="kpi-card k-amber">
-                <div class="kpi-label" id="kpiAyLabel">Ayçiçeği (Mevcut → 2099 SSP5-8.5)</div>
-                <div class="kpi-val" id="kpiAyVal">62,53 → 58,67</div>
-                <div class="kpi-note" id="kpiAyNote">S3: 80 → 179 nokta (+%123,8)</div>
-            </div>
-            <div class="kpi-card k-green">
-                <div class="kpi-label">98 Nokta Kuru Tarım Uyumu</div>
-                <div class="kpi-val" id="kpiVal98">%71,4 / %72,5</div>
-                <div class="kpi-note">±1 komşu sınıf uyumu: %100,0 (98/98)</div>
-            </div>
-        </section>
+        <!-- 6-Tab Bar -->
+        <nav class="dash-tabs" role="tablist">
+            <button id="tbtn-ozet" class="dash-tab-btn active" onclick="openDashTab('ozet')">📌 Özet &amp; Sonuç</button>
+            <button id="tbtn-mevcut" class="dash-tab-btn" onclick="openDashTab('mevcut')">🌱 Mevcut Durum (2014–2024)</button>
+            <button id="tbtn-kriterler" class="dash-tab-btn" onclick="openDashTab('kriterler')">⚖️ Kriterler &amp; AHP</button>
+            <button id="tbtn-verim" class="dash-tab-btn" onclick="openDashTab('verim')">📊 Saha Verim Doğrulaması</button>
+            <button id="tbtn-projeksiyon" class="dash-tab-btn" onclick="openDashTab('projeksiyon')">🔮 İklim Projeksiyonları (2020–2099)</button>
+            <button id="tbtn-yontem" class="dash-tab-btn" onclick="openDashTab('yontem')">📖 Yöntem, Örnek Hesap &amp; Sözlük</button>
+        </nav>
 
-        <!-- 8 Interactive Chart Cards -->
-        <section class="charts-grid">
-            <!-- Chart 1 -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title">1. Mevcut vs Gelecek Dönem FAO Sınıf Dağılımı (%)</h2>
-                        <p class="card-sub" id="subChart1">283 örnekleme noktasında S1 / S2 / S3 paylarının değişimi (SSP5-8.5 seçili)</p>
-                    </div>
+        <!-- ================================================================ -->
+        <!-- SEKME 1: ÖZET & SONUÇ                                            -->
+        <!-- ================================================================ -->
+        <section id="dtab-ozet" class="dash-panel active">
+            <div class="kpi-grid">
+                <div class="kpi-card k-teal">
+                    <div class="kpi-label">Toprak &amp; Topoğrafya</div>
+                    <div class="kpi-val">283 Nokta</div>
+                    <div class="kpi-note">231 TR21 · 28 İstanbul · 24 Gelibolu</div>
                 </div>
-                <div class="chart-wrap"><canvas id="chartClassShare"></canvas></div>
-            </div>
-
-            <!-- Chart 2 -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title">2. CMIP6 İklim Modelleri Uygunluk Puanı Seyri (2014–2099)</h2>
-                        <p class="card-sub" id="subChart2">Seçili senaryo altında 3 iklim modeli ve topluluk ortalamaları</p>
-                    </div>
+                <div class="kpi-card k-blue">
+                    <div class="kpi-label">Gözlemsel İklim Ağı</div>
+                    <div class="kpi-val">45 Aktif İstasyon</div>
+                    <div class="kpi-note">4 Katmanlı QC · 2014–2024 serisi</div>
                 </div>
-                <div class="chart-wrap"><canvas id="chartTraj"></canvas></div>
+                <div class="kpi-card k-purple">
+                    <div class="kpi-label">ÇKS Doğrulama Havuzu</div>
+                    <div class="kpi-val">182.642 Parsel</div>
+                    <div class="kpi-note">Tekil kuru tarım · 2015–2024</div>
+                </div>
+                <div class="kpi-card k-green">
+                    <div class="kpi-label">Buğday (Mevcut → SSP5-8.5)</div>
+                    <div class="kpi-val">80,28 → 74,98</div>
+                    <div class="kpi-note">S1: 159 → 27 nokta (-%83,0 kayıp)</div>
+                </div>
+                <div class="kpi-card k-amber">
+                    <div class="kpi-label">Ayçiçeği (Mevcut → SSP5-8.5)</div>
+                    <div class="kpi-val">62,53 → 58,67</div>
+                    <div class="kpi-note">S3: 80 → 179 nokta (+%123,8 artış)</div>
+                </div>
+                <div class="kpi-card k-green">
+                    <div class="kpi-label">98 Nokta Saha Uyumu</div>
+                    <div class="kpi-val">%71,4 / %72,5</div>
+                    <div class="kpi-note">±1 komşu sınıf uyumu: %100,0 (98/98)</div>
+                </div>
             </div>
 
-            <!-- Chart 3 -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title">3. İl / Alt Bölge Bazlı Kırılganlık (Mevcut vs 2080–2099)</h2>
-                        <p class="card-sub">Edirne ve Gelibolu en sert düşüşü yaşarken Kırklareli S1 çekirdeğini korur</p>
+            <div class="charts-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Mevcut Dönemden 2080–2099 Projeksiyonlarına Sınıf Değişimi (%)</h2>
+                            <p class="card-sub">283 noktada S1 (Yüksek), S2 (Orta) ve S3 (Düşük) uygunluk sınıfı payları</p>
+                        </div>
                     </div>
+                    <div class="chart-wrap"><canvas id="c1_classShare"></canvas></div>
                 </div>
-                <div class="chart-wrap"><canvas id="chartProvincial"></canvas></div>
-            </div>
 
-            <!-- Chart 4 -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title">4. İklim Modellerinde Mevsimsel Yağış Ayrışması (2080–2099)</h2>
-                        <p class="card-sub">EC-Earth3 yalnız kışın (+%4,5) artarken tüm modeller yazın (-%38 ila -%57) kuraklaşır</p>
+                <div class="card" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+                    <h2 class="card-title">Tezin Ana Bulgusu: İki Üründeki İklimsel Kırılma Neden Farklı?</h2>
+                    <div class="takeaway-box">
+                        <h4>🌾 Ekmeklik Kışlık Buğday — Dirençli Ama S1 Alanı Daralıyor</h4>
+                        <p>Kışlık buğday Trakya'nın kış ve ilkbahar yağışlarından yararlandığı için bugün noktaların <b>%56,2</b>'sinde (159 nokta) <b>S1 Yüksek Uygun</b> sınıfındadır. 2020–2059 döneminde kış ısınmasıyla dengeli kalsa da, <b>SSP5-8.5 (2080–2099)</b> sonunda çiçeklenme/olgunlaşma sıcaklık stresi (+4,5 ile +5,1 °C) S1 alanını <b>27 noktaya</b> indirir; ancak tüm bölge en az <b>S2</b> sınıfında kalır.</p>
                     </div>
-                </div>
-                <div class="chart-wrap"><canvas id="chartSeasonal"></canvas></div>
-            </div>
-
-            <!-- Chart 5 -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title">5. 15 Alt Kriterin AHP Önem Ağırlıkları (%)</h2>
-                        <p class="card-sub">Çiçeklenme dönemi (TFS %22,39 + YFS %21,38) tek başına puanın %43,77'sini belirler</p>
+                    <div class="takeaway-box amber">
+                        <h4>🌻 Yağlık Ayçiçeği — Çiçeklenme Su Açığı ve Yaz Sıcaklığı Darboğazı</h4>
+                        <p>Yazlık ayçiçeğinin çiçeklenme dönemi (20 gün) Temmuz kuraklığına denk geldiği için 283 noktanın tamamı (%100) <b>YFS N1</b> sınıfında kalır ve bugün dahi hiç S1 alanı oluşmaz (203 S2, 80 S3). Yüzyıl sonunda çiçeklenme ve olgunlaşma sıcaklıklarının 30–36 °C bandını aşmasıyla <b>S3 oranı %28,3'ten %63,3'e</b> (179 nokta) fırlar.</p>
                     </div>
-                </div>
-                <div class="chart-wrap" style="height: 360px;"><canvas id="chartAhp"></canvas></div>
-            </div>
-
-            <!-- Chart 6 + 4x4 Confusion Matrix -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title" id="titleVal6">6. 98 Nokta Kriter Ceza Teşhisi &amp; 4×4 Hata Matrisi (Buğday)</h2>
-                        <p class="card-sub" id="subVal6">5 km Jeodezik IDW doğrulaması — Gerçek &gt; Model vs Tam Uyum karşılaştırması</p>
-                    </div>
-                </div>
-                <div class="val-split">
-                    <div class="chart-wrap" style="height: 330px;"><canvas id="chartPenalty"></canvas></div>
-                    <div>
-                        <div id="valKpiInline" style="font-size:12px; margin-bottom:8px; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;"></div>
-                        <div class="table-wrap" id="valMatrixWrap"></div>
+                    <div class="takeaway-box blue">
+                        <h4>📌 Saha Doğrulaması ve Güvenilirlik</h4>
+                        <p>Seçilmiş 98 kuru tarım noktasında 5 km IDW ile buğdayda <b>%71,43</b>, ayçiçeğinde <b>%72,45</b> tam uyum ve her iki üründe <b>%100,00</b> (±1 komşu sınıf) uyumu yakalanmıştır.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Chart 7 -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title">7. 45 Aktif İstasyon 10 Yıllık İklim Özeti (2014–2024)</h2>
-                        <p class="card-sub">Yıllık toplam yağış (mm), ortalama sıcaklık (°C) ve ≥ 35 °C aşırı sıcak gün trendi (*2024 14 Kas'a kadar)</p>
-                    </div>
-                </div>
-                <div class="chart-wrap"><canvas id="chartClimate10y"></canvas></div>
-            </div>
-
-            <!-- Chart 8 (2 Sub-Tabs) -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="card-title">8. Yöntemsel Sağlamlık &amp; Duyarlılık Testleri</h2>
-                        <p class="card-sub" id="subChart8">5 km arama yarıçapı ölçek testi ve AHP ağırlık pertürbasyon duyarlılığı</p>
-                    </div>
-                    <div class="pill-group">
-                        <button id="btnSensRadius" class="pill-btn active" onclick="setSensMode('radius')">5 km Ölçek</button>
-                        <button id="btnSensAhp" class="pill-btn" onclick="setSensMode('ahp')">AHP Ağırlık</button>
-                    </div>
-                </div>
-                <div class="chart-wrap"><canvas id="chartSensitivity"></canvas></div>
-            </div>
-        </section>
-
-        <!-- Bottom Summary Tables & Glossary -->
-        <section class="section-stack">
-            <div class="card">
-                <h2 class="card-title">Araştırmanın Tek Bakışta Yönetici Özeti (Çizelge 5.1)</h2>
-                <p class="card-sub">Ekmeklik kışlık buğday ve yağlık ayçiçeği bulgularının tüm aşamalardaki karşılaştırması</p>
-                <div class="table-wrap">
-                    <table class="dash-table" id="tblExecSummary">
-                        <thead>
-                            <tr>
-                                <th style="width:18%;">Araştırma Boyutu</th>
-                                <th style="width:27%;">Ekmeklik Kışlık Buğday</th>
-                                <th style="width:27%;">Yağlık Ayçiçeği</th>
-                                <th style="width:28%;">Temel Neden ve Çıkarım</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">İl ve Alt Bölge Bazlı İklim Uyum Eylem Matrisi (Çizelge 5.2)</h2>
-                <p class="card-sub">Mevcut potansiyel ve 2080–2099 SSP5-8.5 kırılganlık düzeyine göre havza karar destek önerileri</p>
-                <div class="table-wrap">
-                    <table class="dash-table" id="tblProvincial">
-                        <thead>
-                            <tr>
-                                <th>İl / Alt Bölge (n)</th>
-                                <th>Ayçiçeği (Mevcut → 2099)</th>
-                                <th>Buğday (Mevcut → 2099)</th>
-                                <th>Risk Düzeyi</th>
-                                <th>Öncelikli Strateji ve Tarla Uygulamaları</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="card">
-                <details class="glossary-box">
-                    <summary>📖 Sade Türkçe Kavramlar ve Kısaltmalar Sözlüğü (Açmak için tıklayın)</summary>
-                    <div class="table-wrap" style="margin-top:10px;">
-                        <table class="dash-table" id="tblGlossary">
-                            <thead>
-                                <tr><th style="width:28%;">Kavram / Kısaltma</th><th>Sade Türkçe Açıklaması</th></tr>
-                            </thead>
+            <div class="section-stack">
+                <div class="card">
+                    <h2 class="card-title">Araştırmanın Tek Bakışta Yönetici Özeti (Çizelge 5.1)</h2>
+                    <p class="card-sub">Çalışmanın tüm aşamalarından elde edilen temel sayısal bulguların karşılaştırması</p>
+                    <div class="table-wrap">
+                        <table class="dash-table" id="tblExecSummary">
+                            <thead><tr><th style="width:18%;">Araştırma Boyutu</th><th style="width:27%;">Ekmeklik Kışlık Buğday</th><th style="width:27%;">Yağlık Ayçiçeği</th><th style="width:28%;">Temel Neden ve Çıkarım</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
-                </details>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">İl ve Alt Bölge Bazlı İklim Uyum ve Karar Destek Eylem Matrisi (Çizelge 5.2)</h2>
+                    <p class="card-sub">Mevcut potansiyel ve yüzyıl sonu SSP5-8.5 kırılganlığına göre somut havza önerileri</p>
+                    <div class="table-wrap">
+                        <table class="dash-table" id="tblProvincial">
+                            <thead><tr><th>İl / Alt Bölge (n)</th><th>Ayçiçeği (Mevcut → 2099)</th><th>Buğday (Mevcut → 2099)</th><th>Risk Düzeyi</th><th>Öncelikli Strateji ve Tarla Uygulamaları</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SEKME 2: MEVCUT DURUM (2014–2024)                                -->
+        <!-- ================================================================ -->
+        <section id="dtab-mevcut" class="dash-panel">
+            <div class="card" style="margin-bottom:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+                <div>
+                    <h2 class="card-title">Mevcut Gözlemsel İklim &amp; Toprak Koşulları (2014–2024; n = 283)</h2>
+                    <p class="card-sub">45 aktif MGM istasyonu (WMO ≥%80 tamlık, 50 km Buddy Check) ve 283 ÇEM toprak noktası bulguları</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="index.html?tab=matris_bugday" class="map-cta">🌾 Buğday Mevcut Haritasını Aç</a>
+                    <a href="index.html?tab=matris_aycicek" class="map-cta amber">🌻 Ayçiçeği Mevcut Haritasını Aç</a>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">İl / Alt Bölge Mevcut Uygunluk Puanları (Çizelge 4.1–4.2)</h2>
+                            <p class="card-sub">Buğday ort. 80,28 (Tekirdağ lider) · Ayçiçeği ort. 62,53 (Edirne lider)</p>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c2_regScores"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">İklim / Toprak / Topografya Puan Katkısı</h2>
+                            <p class="card-sub">Her ildeki nihai uygunluk puanının 3 ana faktör grubuna ayrışması</p>
+                        </div>
+                        <div class="pill-group">
+                            <button id="btnC2Bu" class="pill-btn active" onclick="setContribCrop('bugday')">🌾 Buğday</button>
+                            <button id="btnC2Ay" class="pill-btn" onclick="setContribCrop('aycicegi')">🌻 Ayçiçeği</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c2_contrib"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">10 Yıllık Gözlemsel Sıcaklık ve Yağış (2014–2024)</h2>
+                            <p class="card-sub">45 aktif istasyon ortalamaları (*2024 serisi 14 Kasım'a kadar)</p>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c2_climTrend"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Sıcak Gün (≥ 30 °C) ve Aşırı Sıcak Gün (≥ 35 °C) Trendi</h2>
+                            <p class="card-sub">2018'de 2,1 gün olan ≥ 35 °C sayısı 2023'te 19,8 ve 2024'te 24,4 güne çıkmıştır</p>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c2_hotDays"></canvas></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">283 Toprak Örnekleme Noktasının Tanımlayıcı İstatistikleri (Çizelge 3.1b)</h2>
+                <p class="card-sub">Eksik veri sayısı 0'dır; pH, organik madde (OM), tuzluluk (EC), eğim, tekstür ve derinlik özeti</p>
+                <div class="table-wrap">
+                    <table class="dash-table" id="tblSoilStats">
+                        <thead><tr><th>Toprak / Arazi Kriteri</th><th>En Küçük – En Büyük</th><th>Ortanca</th><th>Ortalama ± SS</th><th>Çeyrek Değerler ve Bölgesel Tarım Yorumu</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SEKME 3: KRİTERLER & AHP                                         -->
+        <!-- ================================================================ -->
+        <section id="dtab-kriterler" class="dash-panel">
+            <div class="cr-grid" id="ahpCrGrid"></div>
+
+            <div class="charts-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">15 Alt Kriterin AHP Küresel Önem Ağırlıkları (%)</h2>
+                            <p class="card-sub">İklim %77,20 · Toprak %16,93 · Topoğrafya %5,87 (Çiçeklenme TFS+YFS = %43,77)</p>
+                        </div>
+                    </div>
+                    <div class="chart-wrap" style="height: 380px;"><canvas id="c3_ahpWeights"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">15 Kriterin 283 Noktadaki FAO Sınıf Dağılımı (Çizelge 4.3)</h2>
+                            <p class="card-sub" id="subC3Freq">Ayçiçeğinde çiçeklenme yağışı (YFS) 283/283 noktada N1 kısıtındadır</p>
+                        </div>
+                        <div class="pill-group">
+                            <button id="btnC3Ay" class="pill-btn active" onclick="setFreqCrop('ay')">🌻 Ayçiçeği</button>
+                            <button id="btnC3Bu" class="pill-btn" onclick="setFreqCrop('bu')">🌾 Buğday</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrap" style="height: 380px;"><canvas id="c3_criteriaFreq"></canvas></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">AHP Ağırlık Duyarlılık Analizi (W0–W5 Senaryoları — Çizelge 4.12)</h2>
+                        <p class="card-sub">±%10 ağırlık değişiminde sınıf koruma oranları Buğdayda %91,9–%92,6, Ayçiçeğinde %83,4–%90,8'dir</p>
+                    </div>
+                </div>
+                <div class="chart-wrap"><canvas id="c3_ahpSens"></canvas></div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SEKME 4: SAHA VERİM DOĞRULAMASI                                  -->
+        <!-- ================================================================ -->
+        <section id="dtab-verim" class="dash-panel">
+            <div class="card" style="margin-bottom:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+                <div>
+                    <h2 class="card-title">Kadastral Parsel Verim Doğrulaması (182.642 Parsel &amp; n = 98 Kuru Tarım Noktası)</h2>
+                    <p class="card-sub">5 km Jeodezik IDW (p=2, T06 dışta kaldığı için 5-NN yedek) ve yönlü kısıt ceza teşhisi</p>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <div class="pill-group">
+                        <button id="btnV4Bu" class="pill-btn active" onclick="setVerimCrop('bugday')">🌾 Buğday (n=98 / 170)</button>
+                        <button id="btnV4Ay" class="pill-btn" onclick="setVerimCrop('aycicegi')">🌻 Ayçiçeği (n=98 / 165)</button>
+                    </div>
+                    <a id="lnkVerimMap" href="index.html?tab=verim&urun=bugday" class="map-cta">🗺️ Doğrulama Haritasında Aç</a>
+                </div>
+            </div>
+
+            <div class="kpi-grid-4" id="verimTabKpis"></div>
+
+            <div class="charts-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="titleC4Pen">n = 98 Kriter Bazlı Puan Cezası Teşhisi</h2>
+                            <p class="card-sub" id="subC4Pen">Gerçek Verim &gt; Model vs Tam Uyum gruplarının ortalama puan kaybı</p>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c4_penalty"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="titleC4Mat">4×4 Karışıklık Matrisi ve Yönlü Sapma (n = 98)</h2>
+                            <p class="card-sub">Model gerçek çiftçi verimine göre ihtiyatlı (muhafazakâr) tahmin üretmektedir</p>
+                        </div>
+                    </div>
+                    <div id="verim4InlineBox" style="margin-bottom:10px; font-size:12.5px;"></div>
+                    <div class="table-wrap" id="verim4MatrixWrap"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">0,5–15 km Arama Yarıçapı Ölçek Duyarlılığı (Çizelge 4.6c)</h2>
+                            <p class="card-sub">5 km Referans: %99–%100 doğrudan kapsama ve ≤1 km parsellere %66 baskın ağırlık</p>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c4_radius"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">TR21 İlleri Bazında ÇKS Verim Karşılaştırması (Çizelge 4.6)</h2>
+                            <p class="card-sub">Kırklareli ÇKS veriminin sıcak/kurak 2024 tek sezonunu kapsaması ortalama farkını açıklar</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="dash-table" id="tblTr21Iller">
+                            <thead><tr><th>İl</th><th>Veri Dönemi</th><th>Ayç. n / Puan</th><th>Ayç. Verim (kg/da)</th><th>Buğ. n / Puan</th><th>Buğ. Verim (kg/da)</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div id="tr21GenelNot" class="takeaway-box blue" style="margin-top:12px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SEKME 5: İKLİM PROJEKSİYONLARI (SENARYO × MODEL × DÖNEM)        -->
+        <!-- ================================================================ -->
+        <section id="dtab-projeksiyon" class="dash-panel">
+            <!-- 3-Dimensional Interactive Filter Panel -->
+            <div class="filter-panel">
+                <div class="filter-3col">
+                    <div>
+                        <span class="filter-box-lbl">1. İklim Senaryosu (SSP)</span>
+                        <div class="pill-group">
+                            <button id="pSen585" class="pill-btn ssp585 active" onclick="setProjFilter('senaryo','ssp585')">SSP5-8.5 (Yüksek)</button>
+                            <button id="pSen245" class="pill-btn ssp245" onclick="setProjFilter('senaryo','ssp245')">SSP2-4.5 (Orta)</button>
+                            <button id="pSenCmp" class="pill-btn" onclick="setProjFilter('senaryo','compare')">İkisini Kıyasla</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="filter-box-lbl">2. Küresel İklim Modeli (GCM)</span>
+                        <div class="pill-group">
+                            <button id="pModEns" class="pill-btn active" onclick="setProjFilter('model','Topluluk')">Topluluk</button>
+                            <button id="pModCnrm" class="pill-btn" onclick="setProjFilter('model','CNRM-ESM2-1')">CNRM</button>
+                            <button id="pModEc" class="pill-btn" onclick="setProjFilter('model','EC-Earth3')">EC-Earth3</button>
+                            <button id="pModMpi" class="pill-btn" onclick="setProjFilter('model','MPI-ESM1-2-HR')">MPI-HR</button>
+                            <button id="pModCmp" class="pill-btn" onclick="setProjFilter('model','compare')">3 Modeli Kıyasla</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="filter-box-lbl">3. Gelecek Dönem (20 Yıllık)</span>
+                        <div class="pill-group">
+                            <button id="pDon1" class="pill-btn" onclick="setProjFilter('donem','2020-2039')">2020–39</button>
+                            <button id="pDon2" class="pill-btn" onclick="setProjFilter('donem','2040-2059')">2040–59</button>
+                            <button id="pDon3" class="pill-btn" onclick="setProjFilter('donem','2060-2079')">2060–79</button>
+                            <button id="pDon4" class="pill-btn active" onclick="setProjFilter('donem','2080-2099')">2080–99</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
+                    <div id="projFilterSummary" style="font-size:13px; font-weight:600; color:#0f172a;"></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <a id="lnkProjMapBu" href="index.html?tab=projeksiyon&urun=bugday&senaryo=ssp585&model=CNRM-ESM2-1&donem=2080-2099" class="map-cta">🌾 Bu Seçimi Haritada Aç (Buğday)</a>
+                        <a id="lnkProjMapAy" href="index.html?tab=projeksiyon&urun=aycicegi&senaryo=ssp585&model=CNRM-ESM2-1&donem=2080-2099" class="map-cta amber">🌻 Bu Seçimi Haritada Aç (Ayçiçeği)</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Filtered KPI Cards -->
+            <div class="kpi-grid-4" id="projKpiRow"></div>
+
+            <!-- 4 Interactive Charts -->
+            <div class="charts-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Zaman Seyri: Seçili Senaryo ve Model Evrimi (2014–2099)</h2>
+                            <p class="card-sub" id="subC5Traj">283 nokta ortalaması · Mevcut referanstan yüzyıl sonuna gidişat</p>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c5_traj"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="titleC5Models">Seçili Dönemde 3 İklim Modeli Kıyaslaması</h2>
+                            <p class="card-sub" id="subC5Models">CNRM-ESM2-1, EC-Earth3, MPI-ESM1-2-HR ve Topluluk puan farkları</p>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c5_models"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="titleC5Phen">Fenolojik Evrelerde Sıcaklık (Δ°C) ve Yağış (Δ%) Değişimi</h2>
+                            <p class="card-sub" id="subC5Phen">Vejetatif (VS), Çiçeklenme (FS), Olgunlaşma (RS) ve Toplam Dönem (GC)</p>
+                        </div>
+                        <div class="pill-group">
+                            <button id="btnPhenAy" class="pill-btn active" onclick="setPhenCrop('aycicegi')">🌻 Ayçiçeği</button>
+                            <button id="btnPhenBu" class="pill-btn" onclick="setPhenCrop('bugday')">🌾 Buğday</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c5_phenology"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="titleC5Bot">Mevsimsel Yağış Ayrışması &amp; İl Bazlı Kırılganlık</h2>
+                            <p class="card-sub" id="subC5Bot">EC-Earth3 kışın (+%4,5) artarken tüm modeller yazın (-%38 ila -%57) kuraklaşır</p>
+                        </div>
+                        <div class="pill-group">
+                            <button id="btnBotSeas" class="pill-btn active" onclick="setProjBot('seasonal')">Mevsimsel Yağış</button>
+                            <button id="btnBotProv" class="pill-btn" onclick="setProjBot('provincial')">İl Kırılganlığı</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="c5_bottom"></canvas></div>
+                </div>
+            </div>
+
+            <div class="section-stack">
+                <div class="card">
+                    <h2 class="card-title">Sınıf Geçiş Matrisi — Mevcut Durumdan SSP5-8.5 (2080–2099) Dönemine (Çizelge 4.9)</h2>
+                    <div class="table-wrap">
+                        <table class="dash-table" id="tblTransition">
+                            <thead><tr><th>Ürün</th><th>Mevcut Sınıf</th><th>Gelecek S1</th><th>Gelecek S2</th><th>Gelecek S3</th><th>Toplam (n)</th><th>Değişim Karakteri</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">24 Projeksiyon Kombinasyonu ve Topluluk Sonuçları (Çizelge 4.7 &amp; 4.8)</h2>
+                            <p class="card-sub">Yukarıdaki Senaryo / Model / Dönem seçimine göre otomatik süzülür (sarı satır aktif seçimi gösterir)</p>
+                        </div>
+                        <div class="pill-group">
+                            <button id="btnTblFilt" class="pill-btn active" onclick="setProjTableAll(false)">Seçiliye Göre Süz</button>
+                            <button id="btnTblAll" class="pill-btn" onclick="setProjTableAll(true)">Tüm 24+8 Satırı Göster</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap" style="max-height: 420px; overflow-y: auto;">
+                        <table class="dash-table" id="tblAllProj">
+                            <thead><tr><th>Senaryo</th><th>İklim Modeli</th><th>Dönem</th><th>Buğday Ort. (S1/S2)</th><th>Buğday Δ</th><th>Ayçiçeği Ort. (S2/S3)</th><th>Ayçiçeği Δ</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- SEKME 6: YÖNTEM, ÖRNEK HESAP & SÖZLÜK                            -->
+        <!-- ================================================================ -->
+        <section id="dtab-yontem" class="dash-panel">
+            <div class="step-grid">
+                <div class="step-card">
+                    <div><span class="step-num">1</span><b>Veri ve 4 Katmanlı Kalite Kontrol</b></div>
+                    <p style="font-size:12.5px; color:#475569; margin:8px 0 0;">283 toprak noktası ve 12,5 m DEM verisine ek olarak 45 aktif MGM istasyonu; WMO %80 tamlık, ölü yağış sensörü koruması (&lt;%5, 17436 hariç) ve ≤50 km komşu denetimiyle (18395 taşması temizlendi) arındırılmıştır.</p>
+                </div>
+                <div class="step-card">
+                    <div><span class="step-num">2</span><b>Fenolojik Takvim ve 5-NN Aktarım</b></div>
+                    <p style="font-size:12.5px; color:#475569; margin:8px 0 0;">Bütün sezon tek ortalamaya sıkıştırılmaz; Vejetatif, Çiçeklenme, Olgunlaşma ve Toplam Dönem pencereleri ayrı hesaplanıp en yakın 5 istasyondan mesafe-kare ters ağırlığıyla (IDW, p=2) 283 noktaya aktarılır.</p>
+                </div>
+                <div class="step-card">
+                    <div><span class="step-num">3</span><b>AHP Ağırlıkları ve FAO Puanlama</b></div>
+                    <p style="font-size:12.5px; color:#475569; margin:8px 0 0;">15 kriter uzman ikili karşılaştırmalarıyla ağırlıklandırılır (CR ≤ %7,31). FAO sınıf puanları (S1=100, S2=75, S3=50, N1=25, N2=0) çarpılıp toplanarak 0–100 uygunluk puanı elde edilir.</p>
+                </div>
+                <div class="step-card" style="border-top-color:#16a34a;">
+                    <div><span class="step-num">4</span><b>182.642 Parsel &amp; 98 Nokta Doğrulama</b></div>
+                    <p style="font-size:12.5px; color:#475569; margin:8px 0 0;">Yalnız kuru tarım beyanları (parsel, ürün, yıl) tekilleştirilerek 5 km IDW ile 98 kontrol noktasına aktarılır; 0,5–15 km duyarlılık testi 5 km ölçeğinin en dengeli seçim olduğunu kanıtlar.</p>
+                </div>
+                <div class="step-card" style="border-top-color:#d97706;">
+                    <div><span class="step-num">5</span><b>CMIP6 Değişim Farkı (Delta Change)</b></div>
+                    <p style="font-size:12.5px; color:#475569; margin:8px 0 0;">1995–2014 referansına göre günlük sıcaklık farkı (ΔT) ve 31 günlük hareketli yağış oranı (Rp) yerel istasyonlara uygulanır. Sıfır-Delta testinde mevcut dönemle fark 0,000000'dır.</p>
+                </div>
+                <div class="step-card" style="border-top-color:#7c3aed;">
+                    <div><span class="step-num">6</span><b>PostgreSQL/PostGIS &amp; 2 km Web MKDS</b></div>
+                    <p style="font-size:12.5px; color:#475569; margin:8px 0 0;">Tüm hesaplar PostGIS üzerinde dinamik çalışır; 283 noktadan 2 km çözünürlüklü sürekli eşdeğer bantlar (İzobant) üretilir ve GitHub Pages üzerinden herkese açık yayınlanır.</p>
+                </div>
+            </div>
+
+            <div class="section-stack">
+                <div class="card">
+                    <h2 class="card-title">Örnek Nokta Adım Adım Hesap Karnesi — T06 (Tekirdağ / Saray, id = 205 — Çizelge 3.9)</h2>
+                    <p class="card-sub">15 kriterin mevcut verileri, FAO sınıfları ve ağırlıklı katkılarının toplamı: Ayçiçeği 61,45 (S2) · Buğday 84,89 (S1)</p>
+                    <div class="table-wrap">
+                        <table class="dash-table" id="tblSampleT06">
+                            <thead><tr><th>Alt Kriter</th><th>Küresel Ağırlık</th><th>Ayçiçeği Değer</th><th>Ayç. Sınıf</th><th>Ayç. Katkı</th><th>Buğday Değer</th><th>Buğ. Sınıf</th><th>Buğ. Katkı</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Sade Türkçe Kavramlar ve Kısaltmalar Sözlüğü (Çizelge 0.1)</h2>
+                            <p class="card-sub">Tezdeki tüm teknik kavramların sade Türkçe karşılıkları</p>
+                        </div>
+                        <input id="glossarySearch" type="text" class="search-input" placeholder="Kavram ara (örn: AHP, Delta, YFS...)" oninput="filterGlossary()">
+                    </div>
+                    <div class="table-wrap">
+                        <table class="dash-table" id="tblGlossary">
+                            <thead><tr><th style="width:28%;">Kavram / Kısaltma</th><th>Sade Türkçe Açıklaması</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </section>
     </main>

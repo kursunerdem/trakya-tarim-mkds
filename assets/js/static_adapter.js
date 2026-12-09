@@ -113,4 +113,37 @@
             setTimeout(() => { el.checked = !el.checked; }, 10);
         }
     }, true);
+
+    // Dashboard'tan URL parametresiyle doğrudan sekme/senaryo/model/dönem açma (Deep-Linking)
+    window.addEventListener('load', function () {
+        const params = new URLSearchParams(window.location.search);
+        const tab = params.get('tab');
+        if (!tab || typeof window.openTab !== 'function') return;
+
+        setTimeout(() => {
+            if (tab === 'projeksiyon') {
+                const urunEl = document.getElementById('projUrunSelect');
+                const senEl  = document.getElementById('projSenaryoSelect');
+                const modEl  = document.getElementById('projModelSelect');
+                const donEl  = document.getElementById('projDonemSelect');
+                if (urunEl && params.get('urun')) urunEl.value = params.get('urun');
+                if (senEl && params.get('senaryo')) senEl.value = params.get('senaryo');
+                if (modEl && params.get('model')) modEl.value = params.get('model');
+                if (donEl && params.get('donem')) donEl.value = params.get('donem');
+                window.openTab('projeksiyon');
+                if (typeof window.loadProjectionMap === 'function') {
+                    window.loadProjectionMap();
+                }
+            } else if (tab === 'verim') {
+                const vEl = document.getElementById('verimUrunSelect');
+                if (vEl && params.get('urun')) vEl.value = params.get('urun');
+                window.openTab('verim');
+                if (typeof window.loadVerimDogrulama === 'function') {
+                    window.loadVerimDogrulama();
+                }
+            } else if (['matris_aycicek', 'matris_bugday', 'iklim', 'toprak', 'istasyon'].includes(tab)) {
+                window.openTab(tab);
+            }
+        }, 180);
+    });
 })();
