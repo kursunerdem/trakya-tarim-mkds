@@ -1517,7 +1517,13 @@ body {
                 <div class="card-header">
                     <div>
                         <h2 class="card-title">2014–2099 Uygunluk Puanı Zaman Seyri — Tüm Senaryo ve Modeller (n = 283)</h2>
-                        <p class="card-sub">Kesikli mavi çizgi SSP2-4.5 (orta emisyon), kalın kırmızı çizgi SSP5-8.5 (yüksek emisyon) topluluk ortalamasıdır</p>
+                        <p class="card-sub">Tüm 2 senaryo × (Topluluk + 3 GCM) = 8 seri · Kesikli soğuk tonlar SSP2-4.5, düz sıcak tonlar SSP5-8.5; lejanttan tekil çizgi açıp kapatabilirsiniz</p>
+                    </div>
+                    <div class="pill-group">
+                        <button id="btnTrajAll" class="pill-btn active" onclick="setTrajFilter('all')">Tümü (8 Seri)</button>
+                        <button id="btnTraj585" class="pill-btn ssp585" onclick="setTrajFilter('ssp585')">SSP5-8.5 (4)</button>
+                        <button id="btnTraj245" class="pill-btn ssp245" onclick="setTrajFilter('ssp245')">SSP2-4.5 (4)</button>
+                        <button id="btnTrajEns" class="pill-btn" onclick="setTrajFilter('ensemble')">Sadece Topluluk (2)</button>
                     </div>
                 </div>
                 <div class="charts-grid" style="margin-bottom:12px;">
@@ -1913,6 +1919,7 @@ let phenCrop = 'bugday';
 let critSeriesCrop = 'bugday';
 let projPointCrop = 'bugday';
 let projShowAllRows = false;
+let trajFilter = 'all';
 let limitCrop = 'BUGDAY';
 let stStudioMode = 'range';
 let stPhenCrop = 'BUGDAY';
@@ -2086,7 +2093,7 @@ function computeFaoYBounds(vals, intervals, isRain) {
 
 async function loadStaticJson(relPath) {
     if (dataCache[relPath]) return dataCache[relPath];
-    const res = await fetch(`${relPath}?v=18`, { cache: 'no-store' });
+    const res = await fetch(`${relPath}?v=19`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${relPath})`);
     const parsed = await res.json();
     dataCache[relPath] = parsed;
@@ -4665,6 +4672,16 @@ function findProjRow(crop, sen, mdl, don) {
     return arr.find(x => x.senaryo === sen && x.model === mdl && x.donem === don);
 }
 
+window.setTrajFilter = function (mode) {
+    trajFilter = mode;
+    const map = { all: 'btnTrajAll', ssp585: 'btnTraj585', ssp245: 'btnTraj245', ensemble: 'btnTrajEns' };
+    Object.entries(map).forEach(([k, id]) => {
+        const b = document.getElementById(id);
+        if (b) b.classList.toggle('active', k === mode);
+    });
+    renderProjStaticOverview();
+};
+
 function renderProjStaticOverview() {
     const donKeys = ['2020-2039', '2040-2059', '2060-2079', '2080-2099'];
     const labels = ['2014–2024', '2020–2039', '2040–2059', '2060–2079', '2080–2099'];
@@ -4674,23 +4691,55 @@ function renderProjStaticOverview() {
         return out;
     };
 
+    const specs = [
+        { sen: 'ssp245', mdl: 'Topluluk',      isEns: true,  label: 'SSP2-4.5 Topluluk',     borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', borderDash: [7, 4], borderWidth: 3.8, pointRadius: 4.5 },
+        { sen: 'ssp245', mdl: 'CNRM-ESM2-1',   isEns: false, label: 'CNRM (SSP2-4.5)',       borderColor: '#3b82f6', backgroundColor: '#3b82f6', borderDash: [3, 3], borderWidth: 1.8, pointRadius: 2.5 },
+        { sen: 'ssp245', mdl: 'EC-Earth3',     isEns: false, label: 'EC-Earth3 (SSP2-4.5)',  borderColor: '#0891b2', backgroundColor: '#0891b2', borderDash: [3, 3], borderWidth: 1.8, pointRadius: 2.5 },
+        { sen: 'ssp245', mdl: 'MPI-ESM1-2-HR', isEns: false, label: 'MPI (SSP2-4.5)',        borderColor: '#6366f1', backgroundColor: '#6366f1', borderDash: [3, 3], borderWidth: 1.8, pointRadius: 2.5 },
+        { sen: 'ssp585', mdl: 'Topluluk',      isEns: true,  label: 'SSP5-8.5 Topluluk',     borderColor: '#dc2626', backgroundColor: '#dc2626', borderWidth: 3.8, pointRadius: 4.5 },
+        { sen: 'ssp585', mdl: 'CNRM-ESM2-1',   isEns: false, label: 'CNRM (SSP5-8.5)',       borderColor: '#f43f5e', backgroundColor: '#f43f5e', borderWidth: 1.8, pointRadius: 2.5 },
+        { sen: 'ssp585', mdl: 'EC-Earth3',     isEns: false, label: 'EC-Earth3 (SSP5-8.5)',  borderColor: '#f97316', backgroundColor: '#f97316', borderWidth: 1.8, pointRadius: 2.5 },
+        { sen: 'ssp585', mdl: 'MPI-ESM1-2-HR', isEns: false, label: 'MPI (SSP5-8.5)',        borderColor: '#9333ea', backgroundColor: '#9333ea', borderWidth: 1.8, pointRadius: 2.5 }
+    ];
+
+    const filteredSpecs = specs.filter(sp => {
+        if (trajFilter === 'ssp585') return sp.sen === 'ssp585';
+        if (trajFilter === 'ssp245') return sp.sen === 'ssp245';
+        if (trajFilter === 'ensemble') return sp.isEns;
+        return true;
+    });
+
     const buildDs = (crop, yMin, yMax) => ({
         type: 'line',
         data: {
             labels,
-            datasets: [
-                { label: 'SSP2-4.5 Topluluk', data: getS(crop, 'ssp245', 'Topluluk'), borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', borderDash: [6, 4], borderWidth: 4, pointRadius: 5, tension: 0.2 },
-                { label: 'SSP5-8.5 Topluluk', data: getS(crop, 'ssp585', 'Topluluk'), borderColor: '#dc2626', backgroundColor: '#dc2626', borderWidth: 4, pointRadius: 5, tension: 0.2 },
-                { label: 'CNRM (SSP5-8.5)',    data: getS(crop, 'ssp585', 'CNRM-ESM2-1'),    borderColor: '#fca5a5', borderWidth: 1.8, tension: 0.2, pointRadius: 2 },
-                { label: 'EC-Earth3 (SSP5-8.5)',data: getS(crop, 'ssp585', 'EC-Earth3'),     borderColor: '#fdba74', borderWidth: 1.8, tension: 0.2, pointRadius: 2 },
-                { label: 'EC-Earth3 (SSP2-4.5)',data: getS(crop, 'ssp245', 'EC-Earth3'),     borderColor: '#93c5fd', borderDash: [3, 3], borderWidth: 1.8, tension: 0.2, pointRadius: 2 }
-            ]
+            datasets: filteredSpecs.map(sp => {
+                const ds = {
+                    label: sp.label,
+                    data: getS(crop, sp.sen, sp.mdl),
+                    borderColor: sp.borderColor,
+                    backgroundColor: sp.backgroundColor,
+                    borderWidth: sp.borderWidth,
+                    pointRadius: sp.pointRadius,
+                    pointHoverRadius: 6,
+                    tension: 0.2
+                };
+                if (sp.borderDash) ds.borderDash = sp.borderDash;
+                return ds;
+            })
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
             scales: { y: { min: yMin, max: yMax, title: { display: true, text: crop === 'bugday' ? 'Buğday Uygunluk Puanı' : 'Ayçiçeği Uygunluk Puanı' } } },
-            plugins: { tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtTr(ctx.parsed.y, 2)} p` } } }
+            plugins: {
+                legend: { labels: { boxWidth: 20, padding: 10, font: { size: 11 } } },
+                tooltip: {
+                    itemSort: (a, b) => b.parsed.y - a.parsed.y,
+                    callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtTr(ctx.parsed.y, 2)} p` }
+                }
+            }
         }
     });
 
@@ -5332,7 +5381,7 @@ function renderTabYontem() {
 
 async function initDashboard() {
     try {
-        const res = await fetch('data/dashboard_data.json?v=18', { cache: 'no-store' });
+        const res = await fetch('data/dashboard_data.json?v=19', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         dashData = await res.json();
         renderTabContent('ozet');
