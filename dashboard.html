@@ -1592,7 +1592,7 @@ body {
                     <div class="card-header">
                         <div>
                             <h2 class="card-title" id="titleC5Models">Seçili Dönemde (2080–2099) İklim Modelleri Kıyaslaması</h2>
-                            <p class="card-sub">CNRM-ESM2-1, EC-Earth3, MPI-ESM1-2-HR ve Topluluk puanları</p>
+                            <p class="card-sub" id="subC5Models">2014–2024 gözlemsel referansına (kesikli çizgi) kıyasla CNRM-ESM2-1, EC-Earth3, MPI-ESM1-2-HR ve Topluluk puanları</p>
                         </div>
                     </div>
                     <div class="chart-wrap"><canvas id="c5_models"></canvas></div>
@@ -1662,7 +1662,7 @@ body {
                 </div>
                 <div class="table-wrap">
                     <table class="dash-table" id="tblTransition">
-                        <thead><tr><th>Ürün</th><th>Mevcut Sınıf</th><th>Gelecek S1</th><th>Gelecek S2</th><th>Gelecek S3</th><th>Toplam (n)</th><th>Değişim Karakteri</th></tr></thead>
+                        <thead><tr><th>Ürün</th><th>Referans Sınıfı (2014–2024)</th><th>Referans (n / %)</th><th>Gelecek S1</th><th>Gelecek S2</th><th>Gelecek S3</th><th>Değişim Karakteri (Nereden → Nereye)</th></tr></thead>
                         <tbody></tbody>
                     </table>
                 </div>
@@ -2034,6 +2034,55 @@ const faoYBandsPlugin = {
     }
 };
 
+const refLinesPlugin = {
+    id: 'refLinesPlugin',
+    afterDatasetsDraw(chart) {
+        const lines = (chart.options && chart.options.plugins && chart.options.plugins.refLines) || [];
+        const yScale = chart.scales && chart.scales.y;
+        const area = chart.chartArea;
+        if (!lines.length || !yScale || !area) return;
+        const ctx = chart.ctx;
+
+        ctx.save();
+        lines.forEach(ln => {
+            if (ln.value === null || ln.value === undefined || !Number.isFinite(Number(ln.value))) return;
+            if (ln.value < yScale.min || ln.value > yScale.max) return;
+            const py = yScale.getPixelForValue(ln.value);
+
+            ctx.strokeStyle = ln.color || '#0f172a';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(area.left, py);
+            ctx.lineTo(area.right, py);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (ln.label) {
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                const tw = ctx.measureText(ln.label).width;
+                const bw = tw + 10;
+                const bh = 16;
+                const bx = area.right - bw - 4;
+                const by = Math.max(area.top + 2, Math.min(area.bottom - bh - 2, py - bh / 2));
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.strokeStyle = ln.color || '#0f172a';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 4);
+                else ctx.rect(bx, by, bw, bh);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = ln.color || '#0f172a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(ln.label, bx + bw / 2, by + bh / 2 + 0.5);
+            }
+        });
+        ctx.restore();
+    }
+};
+
 const FAO_CLS_STYLE = {
     S1: { bandBg: 'rgba(26, 150, 65, 0.16)',  solid: '#1a9641', badgeBg: 'rgba(26, 150, 65, 0.88)',  line: 'rgba(26, 150, 65, 0.55)' },
     S2: { bandBg: 'rgba(166, 217, 106, 0.22)', solid: '#65a30d', badgeBg: 'rgba(101, 163, 13, 0.88)', line: 'rgba(101, 163, 13, 0.55)' },
@@ -2093,7 +2142,7 @@ function computeFaoYBounds(vals, intervals, isRain) {
 
 async function loadStaticJson(relPath) {
     if (dataCache[relPath]) return dataCache[relPath];
-    const res = await fetch(`${relPath}?v=19`, { cache: 'no-store' });
+    const res = await fetch(`${relPath}?v=20`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${relPath})`);
     const parsed = await res.json();
     dataCache[relPath] = parsed;
@@ -4909,14 +4958,60 @@ function renderDynTransitionTable() {
     const activeDon = projFilter.donem;
     const scTxt = activeSc === 'ssp585' ? 'SSP5-8.5' : 'SSP2-4.5';
 
-    document.getElementById('titleC5Trans').textContent = `Sınıf Geçiş Matrisi — Mevcut Durumdan ${scTxt} (${activeMod} · ${activeDon}) Dönemine`;
+    document.getElementById('titleC5Trans').textContent = `Sınıf Geçiş Matrisi — Referans (2014–2024) → ${scTxt} (${activeMod} · ${activeDon})`;
+    const theadEl = document.querySelector('#tblTransition thead tr');
+    if (theadEl) {
+        theadEl.innerHTML = `<th>Ürün</th><th>Referans Sınıfı (2014–2024)</th><th>Referans (n / %)</th><th>Gelecek S1 (${activeDon})</th><th>Gelecek S2 (${activeDon})</th><th>Gelecek S3 (${activeDon})</th><th>Değişim Karakteri (Nereden → Nereye)</th>`;
+    }
+
     const key = `${activeSc}|${activeMod}|${activeDon}`;
     const rows = (dashData.transition_matrix_all && dashData.transition_matrix_all[key]) || dashData.transition_matrix_2099;
-    document.querySelector('#tblTransition tbody').innerHTML = rows.map((r, i) => `
-        <tr class="${(i === 2 || i === 5) ? 'row-total' : ''}">
-            <td style="font-weight:700;">${r.urun}</td><td>${r.mevcut}</td><td>${r.s1}</td><td>${r.s2}</td><td>${r.s3}</td><td>${r.top}</td><td>${r.not}</td>
-        </tr>
-    `).join('');
+    const baseBu = dashData.baseline.bugday;
+    const baseAy = dashData.baseline.aycicegi;
+
+    document.querySelector('#tblTransition tbody').innerHTML = rows.map((r, i) => {
+        if (i === 2 || i === 5) {
+            const bObj = (i === 2) ? baseBu : baseAy;
+            const refSummary = (i === 2)
+                ? `${bObj.s1} S1 / ${bObj.s2} S2`
+                : `${bObj.s2} S2 / ${bObj.s3} S3`;
+            const fmtTotCell = (colKey, rawStr, baseCnt) => {
+                const futCnt = parseInt(rawStr, 10) || 0;
+                const bCnt = Number(baseCnt || 0);
+                const diff = futCnt - bCnt;
+                const pctM = String(rawStr).match(/\(([^)]+)\)/);
+                const pctTxt = pctM ? pctM[1] : `%${fmtTr((futCnt / 283) * 100, 1)}`;
+                const diffStr = diff === 0 ? '0' : `${diff > 0 ? '+' : ''}${diff}`;
+                let clsCss = 'delta-zero';
+                if (colKey === 's1') clsCss = diff > 0 ? 'delta-pos' : (diff < 0 ? 'delta-neg' : 'delta-zero');
+                else if (colKey === 's3') clsCss = diff > 0 ? 'delta-neg' : (diff < 0 ? 'delta-pos' : 'delta-zero');
+                else if (colKey === 's2' && i === 5) clsCss = diff > 0 ? 'delta-pos' : (diff < 0 ? 'delta-neg' : 'delta-zero');
+                return `<b>${bCnt} → ${futCnt}</b> <span class="${clsCss}">(${diffStr})</span><br><span style="font-size:11px; color:#475569;">${pctTxt}</span>`;
+            };
+            return `
+                <tr class="row-total">
+                    <td style="font-weight:700;">${r.urun}</td>
+                    <td>Referans (2014–2024) → ${activeDon}</td>
+                    <td><b>${refSummary}</b></td>
+                    <td>${fmtTotCell('s1', r.s1, bObj.s1)}</td>
+                    <td>${fmtTotCell('s2', r.s2, bObj.s2)}</td>
+                    <td>${fmtTotCell('s3', r.s3, bObj.s3)}</td>
+                    <td>${r.not}</td>
+                </tr>
+            `;
+        }
+        return `
+            <tr>
+                <td style="font-weight:700;">${r.urun}</td>
+                <td>${r.mevcut}</td>
+                <td><b>${r.top}</b> (%${fmtTr((Number(r.top) / 283) * 100, 1)})</td>
+                <td>${r.s1}</td>
+                <td>${r.s2}</td>
+                <td>${r.s3}</td>
+                <td>${r.not}</td>
+            </tr>
+        `;
+    }).join('');
 }
 
 function renderProjCritSeries() {
@@ -5089,10 +5184,22 @@ function renderProjTable() {
     const donems = ['2020-2039', '2040-2059', '2060-2079', '2080-2099'];
     const sens = ['ssp245', 'ssp585'];
     const mods = ['CNRM-ESM2-1', 'EC-Earth3', 'MPI-ESM1-2-HR', 'Topluluk'];
-    const buBase = Number(dashData.baseline.bugday.ort);
-    const ayBase = Number(dashData.baseline.aycicegi.ort);
+    const buBaseObj = dashData.baseline.bugday;
+    const ayBaseObj = dashData.baseline.aycicegi;
+    const buBase = Number(buBaseObj.ort);
+    const ayBase = Number(ayBaseObj.ort);
 
-    let rowsHtml = '';
+    let rowsHtml = `
+        <tr class="row-subtotal">
+            <td><b>Referans (Gözlem)</b></td>
+            <td>45 MGM İstasyonu</td>
+            <td>2014–2024</td>
+            <td><b>${fmtTr(buBase, 2)}</b> (${buBaseObj.s1} S1 / ${buBaseObj.s2} S2)</td>
+            <td><span style="color:#64748b;">Referans</span></td>
+            <td><b>${fmtTr(ayBase, 2)}</b> (${ayBaseObj.s2} S2 / ${ayBaseObj.s3} S3)</td>
+            <td><span style="color:#64748b;">Referans</span></td>
+        </tr>
+    `;
     sens.forEach(s => {
         mods.forEach(m => {
             donems.forEach(d => {
@@ -5170,22 +5277,31 @@ function renderProjDynamicSection() {
     `;
 
     document.getElementById('titleC5Models').textContent = `Seçili Dönemde (${activeDon}) İklim Modelleri Kıyaslaması`;
-    const mLabels = ['Mevcut', 'CNRM-ESM2-1', 'EC-Earth3', 'MPI-ESM1-2-HR', 'Topluluk'];
-    const barVal = (crop, sen, lbl) => {
-        if (lbl === 'Mevcut') return Number(dashData.baseline[crop].ort);
+    const subM = document.getElementById('subC5Models');
+    if (subM) subM.textContent = `2014–2024 gözlemsel referansına (kesikli çizgi) kıyasla CNRM-ESM2-1, EC-Earth3, MPI-ESM1-2-HR ve Topluluk puanları (${activeDon})`;
+
+    const mLabels = [['Referans', '(2014–2024)'], 'CNRM-ESM2-1', 'EC-Earth3', 'MPI-ESM1-2-HR', 'Topluluk'];
+    const barVal = (crop, sen, idx) => {
+        if (idx === 0) return Number(dashData.baseline[crop].ort);
+        const lbl = mLabels[idx];
         const r = findProjRow(crop, sen, lbl, activeDon);
         return r ? Number(r.ort) : 0;
     };
+    const mkBarStyle = (refCol, futCol) => ({
+        backgroundColor: mLabels.map((_, i) => i === 0 ? refCol : futCol),
+        borderColor: mLabels.map((_, i) => i === 0 ? '#0f172a' : 'transparent'),
+        borderWidth: mLabels.map((_, i) => i === 0 ? 2 : 0)
+    });
     const ds5B = projFilter.senaryo === 'compare'
         ? [
-            { label: 'Buğday SSP2-4.5',   data: mLabels.map(l => barVal('bugday', 'ssp245', l)),   backgroundColor: '#4ade80' },
-            { label: 'Buğday SSP5-8.5',   data: mLabels.map(l => barVal('bugday', 'ssp585', l)),   backgroundColor: '#15803d' },
-            { label: 'Ayçiçeği SSP2-4.5', data: mLabels.map(l => barVal('aycicegi', 'ssp245', l)), backgroundColor: '#fbbf24' },
-            { label: 'Ayçiçeği SSP5-8.5', data: mLabels.map(l => barVal('aycicegi', 'ssp585', l)), backgroundColor: '#b91c1c' }
+            { label: 'Buğday SSP2-4.5',   crop: 'bugday',   data: mLabels.map((_, i) => barVal('bugday', 'ssp245', i)),   ...mkBarStyle('#0f766e', '#4ade80') },
+            { label: 'Buğday SSP5-8.5',   crop: 'bugday',   data: mLabels.map((_, i) => barVal('bugday', 'ssp585', i)),   ...mkBarStyle('#115e59', '#15803d') },
+            { label: 'Ayçiçeği SSP2-4.5', crop: 'aycicegi', data: mLabels.map((_, i) => barVal('aycicegi', 'ssp245', i)), ...mkBarStyle('#b45309', '#fbbf24') },
+            { label: 'Ayçiçeği SSP5-8.5', crop: 'aycicegi', data: mLabels.map((_, i) => barVal('aycicegi', 'ssp585', i)), ...mkBarStyle('#92400e', '#b91c1c') }
         ]
         : [
-            { label: `Buğday (${activeSc.toUpperCase()})`,   data: mLabels.map(l => barVal('bugday', activeSc, l)),   backgroundColor: '#1a9641' },
-            { label: `Ayçiçeği (${activeSc.toUpperCase()})`, data: mLabels.map(l => barVal('aycicegi', activeSc, l)), backgroundColor: '#f59e0b' }
+            { label: `Buğday (${activeSc.toUpperCase()})`,   crop: 'bugday',   data: mLabels.map((_, i) => barVal('bugday', activeSc, i)),   ...mkBarStyle('#0f766e', '#1a9641') },
+            { label: `Ayçiçeği (${activeSc.toUpperCase()})`, crop: 'aycicegi', data: mLabels.map((_, i) => barVal('aycicegi', activeSc, i)), ...mkBarStyle('#b45309', '#f59e0b') }
         ];
     makeChart('c5_models', 'c5_models', {
         type: 'bar',
@@ -5194,8 +5310,28 @@ function renderProjDynamicSection() {
             responsive: true,
             maintainAspectRatio: false,
             scales: { y: { min: 50, max: 86, title: { display: true, text: 'Ortalama Puan' } } },
-            plugins: { tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtTr(ctx.parsed.y, 2)} p` } } }
-        }
+            plugins: {
+                refLines: [
+                    { value: Number(buBase.ort), color: '#15803d', label: 'Ref B: ' + fmtTr(buBase.ort, 2) },
+                    { value: Number(ayBase.ort), color: '#d97706', label: 'Ref A: ' + fmtTr(ayBase.ort, 2) }
+                ],
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            const v = Number(ctx.parsed.y);
+                            const crop = ctx.dataset.crop || 'bugday';
+                            const refV = Number(dashData.baseline[crop].ort);
+                            if (ctx.dataIndex === 0) {
+                                return `${crop === 'bugday' ? 'Buğday' : 'Ayçiçeği'} Referans (2014–2024): ${fmtTr(v, 2)} p`;
+                            }
+                            const diff = v - refV;
+                            return `${ctx.dataset.label}: ${fmtTr(v, 2)} p (Ref ${fmtTr(refV, 2)} → ${diff >= 0 ? '+' : ''}${fmtTr(diff, 2)} p)`;
+                        }
+                    }
+                }
+            }
+        },
+        plugins: [refLinesPlugin]
     });
 
     renderProjPhenChart();
@@ -5381,7 +5517,7 @@ function renderTabYontem() {
 
 async function initDashboard() {
     try {
-        const res = await fetch('data/dashboard_data.json?v=19', { cache: 'no-store' });
+        const res = await fetch('data/dashboard_data.json?v=20', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         dashData = await res.json();
         renderTabContent('ozet');
