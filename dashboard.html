@@ -110,16 +110,21 @@ body {
 .map-cta.amber { background: #d97706; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25); }
 .map-cta.amber:hover { background: #b45309; }
 
-/* 6-Tab Navigation Strip */
+/* 6-Tab Navigation Strip (Sticky on Scroll) */
 .dash-tabs {
+    position: sticky;
+    top: 52px;
+    z-index: 1050;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    background: #ffffff;
-    padding: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 7px;
     border-radius: 12px;
-    border: 1px solid var(--border);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
     margin-bottom: 18px;
 }
 .dash-tab-btn {
@@ -130,7 +135,7 @@ body {
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
-    padding: 10px 14px;
+    padding: 8px 12px;
     border-radius: 9px;
     cursor: pointer;
     transition: all 0.18s ease;
@@ -540,7 +545,7 @@ body {
 /* Sticky Projection Filter Bar & Mini-Map Containers */
 .filter-panel.sticky-proj-bar {
     position: sticky;
-    top: 52px;
+    top: 112px;
     z-index: 950;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
@@ -665,7 +670,7 @@ body {
 }
 .sticky-station-bar {
     position: sticky;
-    top: 52px;
+    top: 112px;
     z-index: 950;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
@@ -799,7 +804,7 @@ body {
     .karne-top-split { grid-template-columns: 1fr; }
 }
 @media (max-width: 960px) {
-    .filter-panel.sticky-proj-bar, .sticky-station-bar { position: static; }
+    .dash-tabs, .filter-panel.sticky-proj-bar, .sticky-station-bar { position: static; }
 }
 @media (max-width: 720px) {
     .kpi-grid, .kpi-grid-4, .filter-3col, .cr-grid, .whatif-kpi-strip { grid-template-columns: 1fr; }
@@ -2142,7 +2147,7 @@ function computeFaoYBounds(vals, intervals, isRain) {
 
 async function loadStaticJson(relPath) {
     if (dataCache[relPath]) return dataCache[relPath];
-    const res = await fetch(`${relPath}?v=20`, { cache: 'no-store' });
+    const res = await fetch(`${relPath}?v=21`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${relPath})`);
     const parsed = await res.json();
     dataCache[relPath] = parsed;
@@ -2346,6 +2351,9 @@ window.openDashTab = function (tabId) {
     if (btn) btn.classList.add('active');
 
     if (dashData) renderTabContent(tabId);
+    if (window.scrollY > 120) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     setTimeout(() => {
         Object.entries(miniMaps).forEach(([mapId, st]) => {
             const c = document.getElementById(mapId);
@@ -5517,7 +5525,7 @@ function renderTabYontem() {
 
 async function initDashboard() {
     try {
-        const res = await fetch('data/dashboard_data.json?v=20', { cache: 'no-store' });
+        const res = await fetch('data/dashboard_data.json?v=21', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         dashData = await res.json();
         renderTabContent('ozet');
