@@ -1116,7 +1116,7 @@ body {
                 <div class="card-header">
                     <div>
                         <h2 class="card-title">🪨 Toprak &amp; Topoğrafya Tematik Harita, Dağılım &amp; Nokta Karnesi (283 Nokta)</h2>
-                        <p class="card-sub">7 model kriteri seçili ürünün resmi FAO uygunluk sınıf aralıklarına (S1–N2) göre renklendirilir ve gruplanır; Kireç (%) açıklayıcı yardımcı parametre olarak sunulur</p>
+                        <p class="card-sub">7 model kriteri seçili ürünün resmi FAO uygunluk sınıf aralıklarına (S1–N2) göre haritalanır ve gruplanır; bir noktaya tıklayarak 7 kriterli karnesini açın</p>
                     </div>
                     <div class="pill-group">
                         <button id="btnSoilThCropBu" class="pill-btn active" onclick="setSoilThematicCrop('BUGDAY')">🌾 Buğday (FAO)</button>
@@ -1128,7 +1128,6 @@ body {
                     <button id="btnSoilTh_om" class="pill-btn" onclick="setSoilThematic('om')">🌿 Organik Madde (%)</button>
                     <button id="btnSoilTh_ec" class="pill-btn" onclick="setSoilThematic('ec')">🧂 Tuzluluk EC (dS/m)</button>
                     <button id="btnSoilTh_egim" class="pill-btn" onclick="setSoilThematic('egim')">⛰️ Arazi Eğimi (%)</button>
-                    <button id="btnSoilTh_kirec" class="pill-btn" onclick="setSoilThematic('kirec')">🪨 Kireç (%)</button>
                     <button id="btnSoilTh_tekstur" class="pill-btn" onclick="setSoilThematic('tekstur')">🧱 Toprak Tekstürü</button>
                     <button id="btnSoilTh_derinlik" class="pill-btn" onclick="setSoilThematic('derinlik')">📏 Toprak Derinliği</button>
                     <button id="btnSoilTh_baki" class="pill-btn" onclick="setSoilThematic('baki')">🧭 Arazi Bakısı</button>
@@ -2147,7 +2146,7 @@ function computeFaoYBounds(vals, intervals, isRain) {
 
 async function loadStaticJson(relPath) {
     if (dataCache[relPath]) return dataCache[relPath];
-    const res = await fetch(`${relPath}?v=21`, { cache: 'no-store' });
+    const res = await fetch(`${relPath}?v=22`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${relPath})`);
     const parsed = await res.json();
     dataCache[relPath] = parsed;
@@ -3267,7 +3266,7 @@ function renderStationPhenCharts() {
 
 window.setSoilThematic = function (key) {
     soilThematicKey = key;
-    ['ph', 'om', 'ec', 'egim', 'kirec', 'tekstur', 'derinlik', 'baki'].forEach(k => {
+    ['ph', 'om', 'ec', 'egim', 'tekstur', 'derinlik', 'baki'].forEach(k => {
         const b = document.getElementById('btnSoilTh_' + k);
         if (b) b.classList.toggle('active', k === key);
     });
@@ -3359,18 +3358,6 @@ const SOIL_THEMATIC_CFG = {
             { label: '%6 – 12 (Orta)',       test: v => v >= 6 && v < 12,  color: '#f59e0b' },
             { label: '%12 – 20 (Dik)',       test: v => v >= 12 && v < 20, color: '#ea580c' },
             { label: '≥ %20 (Çok Dik)',      test: v => v >= 20,           color: '#b91c1c' }
-        ]
-    },
-    kirec: {
-        type: 'num', faoKod: null, clsKey: null,
-        title: 'Kireç Oranı (%) — Tanımlayıcı Dağılım (Model Dışı Yardımcı Kriter, n = 283)', unit: '%', dec: 1,
-        getVal: p => Number(p['kireç'] || 0),
-        bins: [
-            { label: '< %2 (Az Kireçli)',    test: v => v < 2,             color: '#0284c7' },
-            { label: '%2 – 5 (Kireçli)',     test: v => v >= 2 && v < 5,   color: '#16a34a' },
-            { label: '%5 – 15 (Orta)',       test: v => v >= 5 && v < 15,  color: '#eab308' },
-            { label: '%15 – 25 (Fazla)',     test: v => v >= 15 && v < 25, color: '#f97316' },
-            { label: '≥ %25 (Çok Fazla)',    test: v => v >= 25,           color: '#991b1b' }
         ]
     },
     tekstur: {
@@ -5525,7 +5512,7 @@ function renderTabYontem() {
 
 async function initDashboard() {
     try {
-        const res = await fetch('data/dashboard_data.json?v=21', { cache: 'no-store' });
+        const res = await fetch('data/dashboard_data.json?v=22', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         dashData = await res.json();
         renderTabContent('ozet');
