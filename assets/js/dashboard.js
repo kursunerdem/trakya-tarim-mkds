@@ -8,6 +8,8 @@ let activeTab = 'ozet';
 let contribCrop = 'bugday';
 let soilDistMode = 'tex';
 let soilRegDistMode = 'tex';
+let soilThematicKey = 'ph';
+let soilThematicCrop = 'BUGDAY';
 let ahpCrop = 'bu';
 let freqCrop = 'bu';
 let whatIfCrop = 'bugday';
@@ -21,6 +23,7 @@ let projShowAllRows = false;
 let limitCrop = 'BUGDAY';
 let stStudioMode = 'range';
 let stPhenCrop = 'BUGDAY';
+let stPhenPhase = 'FS';
 let selectedStationYear = 2024;
 let activeStationMeta = null;
 let activeStationSeries = null;
@@ -73,13 +76,133 @@ const phenBandsPlugin = {
     }
 };
 
+const faoYBandsPlugin = {
+    id: 'faoYBandsPlugin',
+    beforeDatasetsDraw(chart) {
+        const bands = (chart.options && chart.options.plugins && chart.options.plugins.faoYBands) || [];
+        const yScale = chart.scales && chart.scales.y;
+        const area = chart.chartArea;
+        if (!bands.length || !yScale || !area) return;
+        const ctx = chart.ctx;
+        const yMin = yScale.min;
+        const yMax = yScale.max;
+
+        ctx.save();
+        bands.forEach(b => {
+            const lo = Math.max(yMin, b.min);
+            const hi = Math.min(yMax, b.max);
+            if (hi <= lo) return;
+
+            const yTop = yScale.getPixelForValue(hi);
+            const yBot = yScale.getPixelForValue(lo);
+            const h = yBot - yTop;
+            if (h < 1) return;
+
+            const st = FAO_CLS_STYLE[b.cls] || FAO_CLS_STYLE.N2;
+            ctx.fillStyle = st.bandBg;
+            ctx.fillRect(area.left, yTop, area.right - area.left, h);
+
+            if (lo > yMin + 1e-6 && lo < yMax - 1e-6) {
+                ctx.strokeStyle = st.line;
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(area.left, yBot);
+                ctx.lineTo(area.right, yBot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            if (h >= 16) {
+                const bw = 24;
+                const bh = 14;
+                const bx = area.right - bw - 6;
+                const by = (yTop + yBot) / 2 - bh / 2;
+                ctx.fillStyle = st.badgeBg;
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 4);
+                else ctx.rect(bx, by, bw, bh);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(b.cls, bx + bw / 2, by + bh / 2 + 0.5);
+            }
+        });
+        ctx.restore();
+    }
+};
+
+const FAO_CLS_STYLE = {
+    S1: { bandBg: 'rgba(26, 150, 65, 0.16)',  solid: '#1a9641', badgeBg: 'rgba(26, 150, 65, 0.88)',  line: 'rgba(26, 150, 65, 0.55)' },
+    S2: { bandBg: 'rgba(166, 217, 106, 0.22)', solid: '#65a30d', badgeBg: 'rgba(101, 163, 13, 0.88)', line: 'rgba(101, 163, 13, 0.55)' },
+    S3: { bandBg: 'rgba(253, 174, 97, 0.20)',  solid: '#ea580c', badgeBg: 'rgba(234, 88, 12, 0.88)',  line: 'rgba(234, 88, 12, 0.50)' },
+    N1: { bandBg: 'rgba(215, 25, 28, 0.13)',   solid: '#d7191c', badgeBg: 'rgba(215, 25, 28, 0.85)',  line: 'rgba(215, 25, 28, 0.45)' },
+    N2: { bandBg: 'rgba(153, 27, 27, 0.17)',   solid: '#991b1b', badgeBg: 'rgba(153, 27, 27, 0.88)',  line: 'rgba(153, 27, 27, 0.50)' }
+};
+
+const FAO_CLIMATE_LIMITS = {
+    BUGDAY: {
+        TVS: [{cls:'N2',min:-50,max:2},{cls:'N1',min:2,max:4},{cls:'S3',min:4,max:6},{cls:'S2',min:6,max:8},{cls:'S1',min:8,max:12},{cls:'S2',min:12,max:18},{cls:'S3',min:18,max:24},{cls:'N1',min:24,max:28},{cls:'N2',min:28,max:100}],
+        TFS: [{cls:'N2',min:-50,max:8},{cls:'N1',min:8,max:12},{cls:'S3',min:12,max:14},{cls:'S2',min:14,max:16},{cls:'S1',min:16,max:22},{cls:'S2',min:22,max:26},{cls:'S3',min:26,max:32},{cls:'N1',min:32,max:36},{cls:'N2',min:36,max:100}],
+        TRS: [{cls:'N1',min:-50,max:14},{cls:'S3',min:14,max:16},{cls:'S2',min:16,max:18},{cls:'S1',min:18,max:24},{cls:'S2',min:24,max:30},{cls:'S3',min:30,max:36},{cls:'N1',min:36,max:100}],
+        TGC: [{cls:'N2',min:-50,max:8},{cls:'N1',min:8,max:10},{cls:'S3',min:10,max:12},{cls:'S2',min:12,max:15},{cls:'S1',min:15,max:20},{cls:'S2',min:20,max:23},{cls:'S3',min:23,max:25},{cls:'N1',min:25,max:30},{cls:'N2',min:30,max:100}],
+        YVS: [{cls:'N1',min:0,max:90},{cls:'S3',min:90,max:120},{cls:'S2',min:120,max:150},{cls:'S1',min:150,max:9999}],
+        YFS: [{cls:'N1',min:0,max:30},{cls:'S3',min:30,max:60},{cls:'S2',min:60,max:90},{cls:'S1',min:90,max:9999}],
+        YRS: [{cls:'N1',min:0,max:5},{cls:'S3',min:5,max:15},{cls:'S1',min:15,max:25},{cls:'S2',min:25,max:40},{cls:'S3',min:40,max:55},{cls:'N1',min:55,max:9999}],
+        YGC: [{cls:'N2',min:0,max:150},{cls:'N1',min:150,max:250},{cls:'S3',min:250,max:350},{cls:'S2',min:350,max:450},{cls:'S1',min:450,max:700},{cls:'S2',min:700,max:1000},{cls:'S3',min:1000,max:1250},{cls:'N1',min:1250,max:1500},{cls:'N2',min:1500,max:9999}]
+    },
+    AYCICEGI: {
+        TVS: [{cls:'N2',min:-50,max:15},{cls:'S3',min:15,max:20},{cls:'S2',min:20,max:22},{cls:'S1',min:22,max:26},{cls:'S2',min:26,max:32},{cls:'S3',min:32,max:36},{cls:'N1',min:36,max:39},{cls:'N2',min:39,max:100}],
+        TFS: [{cls:'N1',min:-50,max:15},{cls:'S3',min:15,max:20},{cls:'S2',min:20,max:26},{cls:'S1',min:26,max:30},{cls:'S2',min:30,max:32},{cls:'S3',min:32,max:34},{cls:'N1',min:34,max:39},{cls:'N2',min:39,max:100}],
+        TRS: [{cls:'N1',min:-50,max:15},{cls:'S3',min:15,max:20},{cls:'S2',min:20,max:26},{cls:'S1',min:26,max:30},{cls:'S2',min:30,max:32},{cls:'S3',min:32,max:34},{cls:'N1',min:34,max:39},{cls:'N2',min:39,max:100}],
+        TGC: [{cls:'N1',min:-50,max:15},{cls:'S3',min:15,max:20},{cls:'S2',min:20,max:24},{cls:'S1',min:24,max:26},{cls:'S2',min:26,max:32},{cls:'S3',min:32,max:36},{cls:'N1',min:36,max:39},{cls:'N2',min:39,max:100}],
+        YVS: [{cls:'N2',min:0,max:25},{cls:'N1',min:25,max:50},{cls:'S3',min:50,max:100},{cls:'S2',min:100,max:150},{cls:'S1',min:150,max:200},{cls:'S2',min:200,max:300},{cls:'S3',min:300,max:400},{cls:'N1',min:400,max:500},{cls:'N2',min:500,max:9999}],
+        YFS: [{cls:'N1',min:0,max:50},{cls:'S3',min:50,max:100},{cls:'S2',min:100,max:150},{cls:'S1',min:150,max:200},{cls:'S2',min:200,max:400},{cls:'S3',min:400,max:500},{cls:'N1',min:500,max:9999}],
+        YRS: [{cls:'S1',min:0,max:20},{cls:'S2',min:20,max:50},{cls:'S3',min:50,max:100},{cls:'N1',min:100,max:9999}],
+        YGC: [{cls:'N2',min:0,max:100},{cls:'N1',min:100,max:200},{cls:'S3',min:200,max:300},{cls:'S2',min:300,max:400},{cls:'S1',min:400,max:500},{cls:'S2',min:500,max:700},{cls:'S3',min:700,max:800},{cls:'N1',min:800,max:900},{cls:'N2',min:900,max:9999}]
+    }
+};
+
+function classifyClimateFao(crop, param, val) {
+    if (val === null || val === undefined || !Number.isFinite(Number(val))) return null;
+    const n = Number(val);
+    const list = (FAO_CLIMATE_LIMITS[crop] && FAO_CLIMATE_LIMITS[crop][param]) || [];
+    const hit = list.find(b => n >= b.min && n < b.max);
+    return hit ? hit.cls : null;
+}
+
+function computeFaoYBounds(vals, intervals, isRain) {
+    const valid = vals.filter(v => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
+    const s1 = intervals.find(b => b.cls === 'S1') || intervals[0];
+    const s1Top = s1.max >= 9000 ? (s1.min + Math.max(40, s1.min * 0.45)) : s1.max;
+    const dataMin = valid.length ? Math.min(...valid) : s1.min;
+    const dataMax = valid.length ? Math.max(...valid) : s1Top;
+    if (isRain) {
+        return {
+            min: 0,
+            max: Math.ceil(Math.max(dataMax * 1.15, s1Top * 1.12, 30) / 10) * 10
+        };
+    }
+    return {
+        min: Math.floor(Math.min(dataMin - 2, s1.min - 4)),
+        max: Math.ceil(Math.max(dataMax + 2, s1Top + 4))
+    };
+}
+
 async function loadStaticJson(relPath) {
     if (dataCache[relPath]) return dataCache[relPath];
-    const res = await fetch(`${relPath}?v=12`, { cache: 'no-store' });
+    const res = await fetch(`${relPath}?v=18`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${relPath})`);
     const parsed = await res.json();
     dataCache[relPath] = parsed;
     return parsed;
+}
+
+async function loadStationSeries(stId) {
+    const all = await loadStaticJson('data/istasyon_gunluk_all.json');
+    return (all && all[String(stId)]) || null;
 }
 
 function renderMiniMap({ id, features, selectedId, accentColor = '#2563eb', getId, getLabel, getDotColor, onSelect }) {
@@ -88,25 +211,55 @@ function renderMiniMap({ id, features, selectedId, accentColor = '#2563eb', getI
 
     if (!miniMaps[id]) {
         const map = L.map(id, { zoomControl: true, attributionControl: false, scrollWheelZoom: false }).setView([41.32, 27.35], 8);
-        const gHybrid  = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] }).addTo(map);
-        const gSat     = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] });
-        const gStreets = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] });
-        const oTopo    = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 });
+        const esriLight = L.layerGroup([
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }),
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 })
+        ]).addTo(map);
+        const blankWhite = L.layerGroup();
+        const gHybrid    = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] });
+        const gSat       = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] });
+        const gStreets   = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] });
+        const oTopo      = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 });
         L.control.layers({
+            '⚪ Sade Açık (Minimal)': esriLight,
+            '⬜ Düz Beyaz (Altlıksız)': blankWhite,
             '🛰️ Hibrit': gHybrid,
             '🌍 Uydu': gSat,
             '🗺️ Sokak': gStreets,
             '⛰️ Topoğrafya': oTopo
         }, null, { collapsed: true, position: 'topright' }).addTo(map);
+
+        const FitControl = L.Control.extend({
+            options: { position: 'topleft' },
+            onAdd: function () {
+                const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+                const btn = L.DomUtil.create('button', 'leaflet-fit-btn', container);
+                btn.type = 'button';
+                btn.innerHTML = '⌖';
+                btn.title = 'Tüm Veri Alanına Odakla';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.onclick = () => {
+                    const st = miniMaps[id];
+                    if (st && st.bounds && st.bounds.isValid()) {
+                        st.map.fitBounds(st.bounds, { padding: [22, 22] });
+                    }
+                };
+                return container;
+            }
+        });
+        new FitControl().addTo(map);
+
         const layer = L.layerGroup().addTo(map);
-        miniMaps[id] = { map, layer };
+        miniMaps[id] = { map, layer, bounds: null, fitted: false };
     }
 
-    const { map, layer } = miniMaps[id];
+    const state = miniMaps[id];
+    const { map, layer } = state;
     layer.clearLayers();
 
     let selLatLon = null;
     let selLabel = '';
+    const allLatLngs = [];
     const sid = String(selectedId);
 
     (features || []).forEach(f => {
@@ -115,6 +268,7 @@ function renderMiniMap({ id, features, selectedId, accentColor = '#2563eb', getI
         const fid = String(getId(f));
         const lat = Number(coords[1]), lon = Number(coords[0]);
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+        allLatLngs.push([lat, lon]);
         const lbl = getLabel(f);
         if (fid === sid) {
             selLatLon = [lat, lon];
@@ -123,11 +277,12 @@ function renderMiniMap({ id, features, selectedId, accentColor = '#2563eb', getI
         }
         const dotColor = getDotColor ? getDotColor(f) : '#38bdf8';
         const mk = L.circleMarker([lat, lon], {
-            radius: 4.5,
-            weight: 1.4,
-            color: '#ffffff',
+            radius: 4.8,
+            weight: 1.1,
+            color: '#1e293b',
+            opacity: 0.75,
             fillColor: dotColor,
-            fillOpacity: 0.85
+            fillOpacity: 0.90
         });
         mk.bindTooltip(lbl, { direction: 'top', offset: [0, -4] });
         mk.on('click', () => { if (onSelect) onSelect(fid); });
@@ -144,9 +299,18 @@ function renderMiniMap({ id, features, selectedId, accentColor = '#2563eb', getI
         });
         selMk.bindTooltip(selLabel, { permanent: true, direction: 'top', offset: [0, -8] });
         selMk.addTo(layer);
-        map.setView(selLatLon, 9, { animate: false });
     }
-    setTimeout(() => map.invalidateSize(), 80);
+
+    if (allLatLngs.length) {
+        state.bounds = L.latLngBounds(allLatLngs);
+    }
+    setTimeout(() => {
+        map.invalidateSize();
+        if (!state.fitted && el.offsetWidth > 0 && state.bounds && state.bounds.isValid()) {
+            map.fitBounds(state.bounds, { padding: [22, 22], animate: false });
+            state.fitted = true;
+        }
+    }, 90);
 }
 
 function fmtTr(val, dec = 2) {
@@ -233,7 +397,18 @@ window.openDashTab = function (tabId) {
     if (btn) btn.classList.add('active');
 
     if (dashData) renderTabContent(tabId);
-    setTimeout(() => Object.values(miniMaps).forEach(m => m && m.map && m.map.invalidateSize()), 120);
+    setTimeout(() => {
+        Object.entries(miniMaps).forEach(([mapId, st]) => {
+            const c = document.getElementById(mapId);
+            if (st && st.map && c && c.offsetWidth > 0) {
+                st.map.invalidateSize();
+                if (!st.fitted && st.bounds && st.bounds.isValid()) {
+                    st.map.fitBounds(st.bounds, { padding: [22, 22], animate: false });
+                    st.fitted = true;
+                }
+            }
+        });
+    }, 130);
 };
 
 function renderTabContent(tabId) {
@@ -485,12 +660,63 @@ window.renderStationKarne = async function () {
             getDotColor: () => '#60a5fa',
             onSelect: (fid) => { sel.value = fid; renderStationKarne(); }
         });
+        const stSeries = await loadStationSeries(p.id).catch(() => null);
+        const yearly = (stSeries && Array.isArray(stSeries.yearly)) ? stSeries.yearly : [];
+
+        const avgMetric = (rows, key) => {
+            const vals = rows.map(y => y[key]).filter(v => v !== null && v !== undefined && Number.isFinite(Number(v)));
+            return vals.length ? vals.reduce((s, v) => s + Number(v), 0) / vals.length : null;
+        };
+
+        let rainRows = yearly.filter(y => y.yil < 2024 && y.n_days >= 292 && y.rain !== null && y.rain !== undefined);
+        let rainSubPrefix = 'tam yıl ort.';
+        if (!rainRows.length) {
+            rainRows = yearly.filter(y => y.n_days >= 250 && y.rain !== null && y.rain !== undefined);
+            rainSubPrefix = 'yıl ort.';
+        }
+        if (!rainRows.length) {
+            rainRows = yearly.filter(y => y.rain !== null && y.rain !== undefined);
+            rainSubPrefix = 'gözlem yılı ort.';
+        }
+        const avgYearRain = avgMetric(rainRows, 'rain');
+        let rainSpanText = '-';
+        if (rainRows.length) {
+            const rMinYr = Math.min(...rainRows.map(y => Number(y.yil)));
+            const rMaxYr = Math.max(...rainRows.map(y => Number(y.yil)));
+            const spanStr = (rMinYr === rMaxYr) ? `${rMinYr}` : `${rMinYr}–${rMaxYr}`;
+            rainSpanText = `${rainRows.length} ${rainSubPrefix} (${spanStr})`;
+        }
+
+        let tempRows = yearly.filter(y => y.n_days >= 250 && y.tmean !== null && y.tmean !== undefined);
+        if (!tempRows.length) tempRows = yearly.filter(y => y.tmean !== null && y.tmean !== undefined);
+        const avgYearTemp = avgMetric(tempRows, 'tmean');
+
+        let recTmax = null, recDateStr = '';
+        if (stSeries && Array.isArray(stSeries.daily)) {
+            for (const r of stSeries.daily) {
+                const tx = r[2];
+                if (tx !== null && tx !== undefined && Number.isFinite(Number(tx))) {
+                    const nTx = Number(tx);
+                    if (recTmax === null || nTx > recTmax) {
+                        recTmax = nTx;
+                        recDateStr = r[0] || '';
+                    }
+                }
+            }
+        }
+        const recDateTr = recDateStr ? recDateStr.split('-').reverse().join('.') : '';
+
+        let hotRows = yearly.filter(y => y.n_days >= 250 && y.g30 !== null && y.g30 !== undefined);
+        if (!hotRows.length) hotRows = yearly.filter(y => y.g30 !== null && y.g30 !== undefined);
+        const avgG30 = avgMetric(hotRows, 'g30');
+        const avgG35 = avgMetric(hotRows, 'g35');
+
         body.innerHTML = `
             <div class="karne-kpis">
                 <div class="mini-kpi"><div class="mini-kpi-lbl">İstasyon &amp; Rakım</div><div class="mini-kpi-val">${p.istasyon_adi}</div><div class="mini-kpi-sub">Kod: ${p.id} · ${p.rakim} m</div></div>
-                <div class="mini-kpi"><div class="mini-kpi-lbl">Buğday Döngü Yağışı (YGC)</div><div class="mini-kpi-val">${fmtTr(p.ygc_b, 1)} mm</div><div class="mini-kpi-sub">10 Kas – 09 Tem · Ort. ${fmtTr(p.tgc_b, 2)} °C</div></div>
-                <div class="mini-kpi"><div class="mini-kpi-lbl">Buğday Çiçeklenme (YFS)</div><div class="mini-kpi-val">${fmtTr(p.yfs_b, 1)} mm</div><div class="mini-kpi-sub">TFS: ${fmtTr(p.tfs_b, 2)} °C</div></div>
-                <div class="mini-kpi"><div class="mini-kpi-lbl">Ayçiçeği Çiçeklenme (YFS)</div><div class="mini-kpi-val">${fmtTr(p.yfs_ac, 1)} mm</div><div class="mini-kpi-sub">TFS (Tmax): ${fmtTr(p.tfs_ac, 2)} °C</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Yıllık Ort. Yağış</div><div class="mini-kpi-val">${avgYearRain !== null ? fmtTr(avgYearRain, 1) + ' mm/yıl' : 'Veri Yok'}</div><div class="mini-kpi-sub">${rainSpanText}</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Ort. Sıcaklık &amp; Rekor</div><div class="mini-kpi-val">${avgYearTemp !== null ? fmtTr(avgYearTemp, 2) + ' °C' : 'Veri Yok'}</div><div class="mini-kpi-sub">Rekor Tmax: ${recTmax !== null ? fmtTr(recTmax, 1) + ' °C' + (recDateTr ? ' (' + recDateTr + ')' : '') : '-'}</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Yıllık Ort. Sıcak Gün</div><div class="mini-kpi-val">${avgG30 !== null ? fmtTr(avgG30, 1) + ' gün/yıl' : 'Veri Yok'}</div><div class="mini-kpi-sub">≥30°C · Aşırı ≥35°C: ${avgG35 !== null ? fmtTr(avgG35, 1) + ' gün' : '-'}</div></div>
             </div>
             <div class="table-wrap">
                 <table class="dash-table">
@@ -681,12 +907,21 @@ window.setStationPhenCrop = function (crop) {
     renderStationPhenCharts();
 };
 
+window.setStationPhenPhase = function (ph) {
+    stPhenPhase = ph;
+    ['FS', 'VS', 'RS', 'GC', 'ALL'].forEach(k => {
+        const b = document.getElementById('btnStPh_' + k);
+        if (b) b.classList.toggle('active', k === ph);
+    });
+    renderStationPhenCharts();
+};
+
 async function loadAndRenderStationStudio(stProps) {
     activeStationMeta = stProps;
     const titleEl = document.getElementById('titleStStudio');
     if (titleEl) titleEl.textContent = `📈 ${stProps.istasyon_adi} (${stProps.id} · Rakım ${stProps.rakim} m) — İklim Zaman Serisi Stüdyosu`;
     try {
-        activeStationSeries = await loadStaticJson(`data/istasyon_gunluk/${stProps.id}.json`);
+        activeStationSeries = await loadStationSeries(stProps.id);
         renderActiveStationStudioCharts();
     } catch (e) {
         const subEl = document.getElementById('subStStudio');
@@ -832,36 +1067,608 @@ function renderStationPhenCharts() {
     const isBu = stPhenCrop === 'BUGDAY';
     const rows = (activeStationSeries.phenology && activeStationSeries.phenology[stPhenCrop]) || [];
     const lbls = rows.map(r => r.yil);
-    document.getElementById('titleC2StPhenTemp').textContent = `🌡️ ${isBu ? 'Buğday (Tmean)' : 'Ayçiçeği (Tmax)'} Fenolojik Sıcaklık Seyri (°C)`;
-    document.getElementById('titleC2StPhenRain').textContent = `💧 ${isBu ? 'Buğday' : 'Ayçiçeği'} Fenolojik Yağış Seyri (mm)`;
+    const cropTitle = isBu ? 'Buğday' : 'Ayçiçeği';
+    const tempType = isBu ? 'Tmean' : 'Tmax';
+    const phaseMeta = {
+        VS:  { name: 'Vejetatif Gelişim (VS)',     tCode: 'TVS', yCode: 'YVS', tKey: 'tvs', yKey: 'yvs' },
+        FS:  { name: 'Çiçeklenme / Döllenme (FS)', tCode: 'TFS', yCode: 'YFS', tKey: 'tfs', yKey: 'yfs' },
+        RS:  { name: 'Olgunlaşma (RS)',            tCode: 'TRS', yCode: 'YRS', tKey: 'trs', yKey: 'yrs' },
+        GC:  { name: 'Toplam Döngü (GC)',          tCode: 'TGC', yCode: 'YGC', tKey: 'tgc', yKey: 'ygc' }
+    };
 
-    makeChart('c2_stPhenTemp', 'c2_stPhenTemp', {
-        type: 'line',
-        data: {
-            labels: lbls,
-            datasets: [
-                { label: 'Olgunlaşma (RS)', data: rows.map(r => r.trs), borderColor: '#dc2626', borderWidth: 2.5, spanGaps: true, tension: 0.2 },
-                { label: 'Çiçeklenme (FS)', data: rows.map(r => r.tfs), borderColor: '#ea580c', borderWidth: 2.5, spanGaps: true, tension: 0.2 },
-                { label: 'Büyüme (GC)',     data: rows.map(r => r.tgc), borderColor: '#2563eb', borderWidth: 2.5, spanGaps: true, tension: 0.2 },
-                { label: 'Vejetatif (VS)',  data: rows.map(r => r.tvs), borderColor: '#0d9488', borderWidth: 2.5, spanGaps: true, tension: 0.2 }
-            ]
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: 'Sıcaklık (°C)' } } } }
+    const legendEl = document.getElementById('stPhenFaoLegend');
+    const tblEl = document.getElementById('stPhenFaoTable');
+
+    if (stPhenPhase !== 'ALL' && phaseMeta[stPhenPhase]) {
+        const pm = phaseMeta[stPhenPhase];
+        const tBands = FAO_CLIMATE_LIMITS[stPhenCrop][pm.tCode];
+        const yBands = FAO_CLIMATE_LIMITS[stPhenCrop][pm.yCode];
+
+        document.getElementById('titleC2StPhenTemp').textContent = `🌡️ ${cropTitle} (${tempType}) — ${pm.name} Sıcaklık Seyri ve FAO Eşikleri (°C)`;
+        document.getElementById('titleC2StPhenRain').textContent = `💧 ${cropTitle} — ${pm.name} Yağış Seyri ve FAO Eşikleri (mm)`;
+
+        if (legendEl) {
+            const limList = (dashData && dashData.fao_limits_table && dashData.fao_limits_table[stPhenCrop]) || [];
+            const fmtRow = (code, label, unit) => {
+                const row = limList.find(x => x.kod === code);
+                if (!row) return '';
+                const chips = ['S1', 'S2', 'S3', 'N1', 'N2']
+                    .filter(c => row[c] && row[c] !== '—')
+                    .map(c => `<span class="phen-fao-chip">${clsPill(c)} <span>${row[c]} ${unit}</span></span>`)
+                    .join('');
+                return `<div class="phen-fao-row"><span class="phen-fao-row-lbl">${label}:</span>${chips}</div>`;
+            };
+            legendEl.innerHTML =
+                fmtRow(pm.tCode, `🌡️ ${pm.tCode} (${tempType}) Eşikleri`, '°C') +
+                fmtRow(pm.yCode, `💧 ${pm.yCode} Yağış Eşikleri`, 'mm');
+        }
+
+        const tVals = rows.map(r => r[pm.tKey]);
+        const tClasses = tVals.map(v => classifyClimateFao(stPhenCrop, pm.tCode, v));
+        const tBounds = computeFaoYBounds(tVals, tBands, false);
+
+        makeChart('c2_stPhenTemp', 'c2_stPhenTemp', {
+            type: 'line',
+            data: {
+                labels: lbls,
+                datasets: [{
+                    label: `${pm.tCode} (${tempType})`,
+                    data: tVals,
+                    borderColor: '#1e293b',
+                    backgroundColor: '#1e293b',
+                    borderWidth: 2.3,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 1.8,
+                    pointBackgroundColor: tClasses.map(c => (FAO_CLS_STYLE[c] ? FAO_CLS_STYLE[c].solid : '#64748b')),
+                    spanGaps: true,
+                    tension: 0.2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { min: tBounds.min, max: tBounds.max, title: { display: true, text: 'Sıcaklık (°C)' } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    faoYBands: tBands,
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                const c = tClasses[ctx.dataIndex];
+                                return `${pm.tCode}: ${fmtTr(ctx.parsed.y, 2)} °C${c ? ' · ' + c + ' (' + faoScore(c) + ' puan)' : ''}`;
+                            }
+                        }
+                    }
+                }
+            },
+            plugins: [faoYBandsPlugin]
+        });
+
+        const yVals = rows.map(r => r[pm.yKey]);
+        const yClasses = yVals.map(v => classifyClimateFao(stPhenCrop, pm.yCode, v));
+        const yBounds = computeFaoYBounds(yVals, yBands, true);
+
+        makeChart('c2_stPhenRain', 'c2_stPhenRain', {
+            type: 'bar',
+            data: {
+                labels: lbls,
+                datasets: [{
+                    label: `${pm.yCode} Yağış`,
+                    data: yVals,
+                    backgroundColor: yClasses.map(c => (FAO_CLS_STYLE[c] ? FAO_CLS_STYLE[c].solid : '#64748b')),
+                    borderColor: '#0f172a',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { min: yBounds.min, max: yBounds.max, title: { display: true, text: 'Yağış (mm)' } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    faoYBands: yBands,
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                const c = yClasses[ctx.dataIndex];
+                                return `${pm.yCode}: ${fmtTr(ctx.parsed.y, 1)} mm${c ? ' · ' + c + ' (' + faoScore(c) + ' puan)' : ''}`;
+                            }
+                        }
+                    }
+                }
+            },
+            plugins: [faoYBandsPlugin]
+        });
+    } else {
+        document.getElementById('titleC2StPhenTemp').textContent = `🌡️ ${cropTitle} (${tempType}) Fenolojik Sıcaklık Seyri (°C)`;
+        document.getElementById('titleC2StPhenRain').textContent = `💧 ${cropTitle} Fenolojik Yağış Seyri (mm)`;
+        if (legendEl) {
+            legendEl.innerHTML = `<div class="phen-fao-row"><span><b>Bilgi:</b> Tüm 4 evre karşılaştırma görünümündesiniz. Her evrenin yatay <b>S1 / S2 / S3 / N1 / N2</b> FAO uygunluk eşik bantlarını grafik üzerinde görmek için yukarıdan <b>Çiçeklenme (FS)</b>, <b>Vejetatif (VS)</b>, <b>Olgunlaşma (RS)</b> veya <b>Toplam (GC)</b> butonunu seçin; tüm sınıflar aşağıdaki yıllık matriste listelenmektedir.</span></div>`;
+        }
+
+        makeChart('c2_stPhenTemp', 'c2_stPhenTemp', {
+            type: 'line',
+            data: {
+                labels: lbls,
+                datasets: [
+                    { label: 'Olgunlaşma (RS)', data: rows.map(r => r.trs), param: 'TRS', borderColor: '#dc2626', borderWidth: 2.5, spanGaps: true, tension: 0.2 },
+                    { label: 'Çiçeklenme (FS)', data: rows.map(r => r.tfs), param: 'TFS', borderColor: '#ea580c', borderWidth: 2.5, spanGaps: true, tension: 0.2 },
+                    { label: 'Büyüme (GC)',     data: rows.map(r => r.tgc), param: 'TGC', borderColor: '#2563eb', borderWidth: 2.5, spanGaps: true, tension: 0.2 },
+                    { label: 'Vejetatif (VS)',  data: rows.map(r => r.tvs), param: 'TVS', borderColor: '#0d9488', borderWidth: 2.5, spanGaps: true, tension: 0.2 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { title: { display: true, text: 'Sıcaklık (°C)' } } },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => {
+                                const c = classifyClimateFao(stPhenCrop, ctx.dataset.param, ctx.parsed.y);
+                                return `${ctx.dataset.label}: ${fmtTr(ctx.parsed.y, 2)} °C${c ? ' [' + c + ']' : ''}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        makeChart('c2_stPhenRain', 'c2_stPhenRain', {
+            type: 'bar',
+            data: {
+                labels: lbls,
+                datasets: [
+                    { label: 'Vejetatif (YVS)',  data: rows.map(r => r.yvs), param: 'YVS', backgroundColor: '#0284c7' },
+                    { label: 'Çiçeklenme (YFS)', data: rows.map(r => r.yfs), param: 'YFS', backgroundColor: '#f59e0b' },
+                    { label: 'Olgunlaşma (YRS)', data: rows.map(r => r.yrs), param: 'YRS', backgroundColor: '#dc2626' },
+                    { label: 'Toplam (YGC)',     data: rows.map(r => r.ygc), param: 'YGC', backgroundColor: '#1e3a8a' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { min: 0, title: { display: true, text: 'Yağış (mm)' } } },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => {
+                                const c = classifyClimateFao(stPhenCrop, ctx.dataset.param, ctx.parsed.y);
+                                return `${ctx.dataset.label}: ${fmtTr(ctx.parsed.y, 1)} mm${c ? ' [' + c + ']' : ''}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    if (tblEl) {
+        const hl = (ph) => (stPhenPhase === ph ? 'phen-col-hl' : '');
+        const cellHtml = (val, dec, unit, param, ph) => {
+            if (val === null || val === undefined || !Number.isFinite(Number(val))) {
+                return `<td class="${hl(ph)}">-</td>`;
+            }
+            const c = classifyClimateFao(stPhenCrop, param, val);
+            return `<td class="${hl(ph)}"><span class="phen-cell-val">${fmtTr(val, dec)}${unit} ${c ? clsPill(c) : ''}</span></td>`;
+        };
+        const bodyRows = rows.map(r => `
+            <tr>
+                <td><b>${r.yil}</b></td>
+                ${cellHtml(r.tvs, 2, '°', 'TVS', 'VS')}
+                ${cellHtml(r.yvs, 1, ' mm', 'YVS', 'VS')}
+                ${cellHtml(r.tfs, 2, '°', 'TFS', 'FS')}
+                ${cellHtml(r.yfs, 1, ' mm', 'YFS', 'FS')}
+                ${cellHtml(r.trs, 2, '°', 'TRS', 'RS')}
+                ${cellHtml(r.yrs, 1, ' mm', 'YRS', 'RS')}
+                ${cellHtml(r.tgc, 2, '°', 'TGC', 'GC')}
+                ${cellHtml(r.ygc, 1, ' mm', 'YGC', 'GC')}
+            </tr>
+        `).join('');
+
+        let avgRow = '';
+        if (activeStationMeta) {
+            const suf = isBu ? '_b' : '_ac';
+            avgRow = `
+                <tr class="row-subtotal">
+                    <td>10 Yıl Ort. (Model)</td>
+                    ${cellHtml(activeStationMeta['tvs' + suf], 2, '°', 'TVS', 'VS')}
+                    ${cellHtml(activeStationMeta['yvs' + suf], 1, ' mm', 'YVS', 'VS')}
+                    ${cellHtml(activeStationMeta['tfs' + suf], 2, '°', 'TFS', 'FS')}
+                    ${cellHtml(activeStationMeta['yfs' + suf], 1, ' mm', 'YFS', 'FS')}
+                    ${cellHtml(activeStationMeta['trs' + suf], 2, '°', 'TRS', 'RS')}
+                    ${cellHtml(activeStationMeta['yrs' + suf], 1, ' mm', 'YRS', 'RS')}
+                    ${cellHtml(activeStationMeta['tgc' + suf], 2, '°', 'TGC', 'GC')}
+                    ${cellHtml(activeStationMeta['ygc' + suf], 1, ' mm', 'YGC', 'GC')}
+                </tr>
+            `;
+        }
+
+        tblEl.innerHTML = `
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Sezon Yılı</th>
+                        <th class="${hl('VS')}">TVS (°C)</th><th class="${hl('VS')}">YVS</th>
+                        <th class="${hl('FS')}">TFS (°C)</th><th class="${hl('FS')}">YFS</th>
+                        <th class="${hl('RS')}">TRS (°C)</th><th class="${hl('RS')}">YRS</th>
+                        <th class="${hl('GC')}">TGC (°C)</th><th class="${hl('GC')}">YGC</th>
+                    </tr>
+                </thead>
+                <tbody>${bodyRows}${avgRow}</tbody>
+            </table>
+        `;
+    }
+}
+
+window.setSoilThematic = function (key) {
+    soilThematicKey = key;
+    ['ph', 'om', 'ec', 'egim', 'kirec', 'tekstur', 'derinlik', 'baki'].forEach(k => {
+        const b = document.getElementById('btnSoilTh_' + k);
+        if (b) b.classList.toggle('active', k === key);
     });
+    renderSoilKarne();
+};
 
-    makeChart('c2_stPhenRain', 'c2_stPhenRain', {
+window.setSoilThematicCrop = function (crop) {
+    soilThematicCrop = crop;
+    const bBu = document.getElementById('btnSoilThCropBu');
+    const bAy = document.getElementById('btnSoilThCropAy');
+    if (bBu) bBu.classList.toggle('active', crop === 'BUGDAY');
+    if (bAy) bAy.classList.toggle('active', crop === 'AYCICEGI');
+    renderSoilKarne();
+};
+
+const FAO_SUIT_CLASSES = ['S1', 'S2', 'S3', 'N1', 'N2'];
+const FAO_SUIT_META = {
+    S1: { color: '#1a9641', label: 'Yüksek Uygun' },
+    S2: { color: '#a6d96a', label: 'Orta Uygun' },
+    S3: { color: '#fdae61', label: 'Düşük Uygun' },
+    N1: { color: '#d7191c', label: 'Geçici Uygun Değil' },
+    N2: { color: '#991b1b', label: 'Sürekli Uygun Değil' }
+};
+
+function getSoilFaoRangeMap(crop, faoKod) {
+    const out = { S1: '—', S2: '—', S3: '—', N1: '—', N2: '—' };
+    if (!faoKod || !dashData || !dashData.fao_limits_table) return out;
+    const row = (dashData.fao_limits_table[crop] || []).find(r => r.kod === faoKod);
+    if (!row) return out;
+    FAO_SUIT_CLASSES.forEach(c => {
+        let txt = String(row[c] || '—').trim();
+        if (faoKod === 'PH' && crop === 'BUGDAY' && txt === '6,5 – 7 / 7 – 7,5') txt = '6,5 – 7,5';
+        out[c] = txt;
+    });
+    return out;
+}
+
+function shortFaoTick(cls, rangeTxt) {
+    const t = String(rangeTxt || '—').trim();
+    if (t === '—') return [cls, '—'];
+    const compact = t.length > 16 ? t.slice(0, 15).trim() + '…' : t;
+    return [cls, compact];
+}
+
+const SOIL_THEMATIC_CFG = {
+    ph: {
+        type: 'num', faoKod: 'PH', clsKey: 'Toprak pH Sınıfı',
+        title: 'Toprak Reaksiyonu (pH) — Dağılım ve Bölgesel Özet (n = 283)', unit: '', dec: 2,
+        getVal: p => Number(p.ph),
+        bins: [
+            { label: '< 5,5 (Kuvvetli Asidik)',   test: v => v < 5.5,              color: '#dc2626' },
+            { label: '5,5 – 6,5 (Hafif Asidik)',   test: v => v >= 5.5 && v < 6.5,  color: '#f59e0b' },
+            { label: '6,5 – 7,5 (Nötr / İdeal)',   test: v => v >= 6.5 && v <= 7.5, color: '#16a34a' },
+            { label: '7,5 – 8,2 (Hafif Alkali)',   test: v => v > 7.5 && v <= 8.2,  color: '#0284c7' },
+            { label: '> 8,2 (Kuvvetli Alkali)',    test: v => v > 8.2,              color: '#6d28d9' }
+        ]
+    },
+    om: {
+        type: 'num', faoKod: 'OM', clsKey: 'Organik Madde Sınıfı',
+        title: 'Organik Madde (OM, %) — Dağılım ve Bölgesel Özet (n = 283)', unit: '%', dec: 2,
+        getVal: p => Number(p.om),
+        bins: [
+            { label: '< %1,0 (Çok Düşük)',  test: v => v < 1.0,              color: '#dc2626' },
+            { label: '%1,0 – 1,5 (Düşük)',  test: v => v >= 1.0 && v < 1.5,  color: '#f59e0b' },
+            { label: '%1,5 – 2,0 (Orta)',   test: v => v >= 1.5 && v < 2.0,  color: '#eab308' },
+            { label: '%2,0 – 3,0 (İyi)',    test: v => v >= 2.0 && v < 3.0,  color: '#84cc16' },
+            { label: '≥ %3,0 (Yüksek)',     test: v => v >= 3.0,             color: '#15803d' }
+        ]
+    },
+    ec: {
+        type: 'num', faoKod: 'EC', clsKey: 'Tuzluluk (EC) Sınıfı',
+        title: 'Elektriksel İletkenlik (EC, dS/m) — Tuzluluk Dağılımı (n = 283)', unit: 'dS/m', dec: 3,
+        getVal: p => Number(p.ec || 0) / 1000.0,
+        bins: [
+            { label: '< 0,10 dS/m (Çok Düşük)',  test: v => v < 0.10,               color: '#16a34a' },
+            { label: '0,10 – 0,20 dS/m',         test: v => v >= 0.10 && v < 0.20,  color: '#65a30d' },
+            { label: '0,20 – 0,40 dS/m',         test: v => v >= 0.20 && v < 0.40,  color: '#eab308' },
+            { label: '0,40 – 1,00 dS/m',         test: v => v >= 0.40 && v < 1.00,  color: '#f97316' },
+            { label: '≥ 1,00 dS/m (Tuzlu)',      test: v => v >= 1.00,              color: '#dc2626' }
+        ]
+    },
+    egim: {
+        type: 'num', faoKod: 'EGIM', clsKey: 'Eğim Sınıfı',
+        title: 'Arazi Eğimi (%, 100 m Tampon Ort.) — Dağılım ve Özet (n = 283)', unit: '%', dec: 2,
+        getVal: p => Number(p.ortalama_egim || p.egim || 0),
+        bins: [
+            { label: '< %3 (Düz / Hafif)',   test: v => v < 3,             color: '#16a34a' },
+            { label: '%3 – 6 (Hafif Eğimli)',test: v => v >= 3 && v < 6,   color: '#84cc16' },
+            { label: '%6 – 12 (Orta)',       test: v => v >= 6 && v < 12,  color: '#f59e0b' },
+            { label: '%12 – 20 (Dik)',       test: v => v >= 12 && v < 20, color: '#ea580c' },
+            { label: '≥ %20 (Çok Dik)',      test: v => v >= 20,           color: '#b91c1c' }
+        ]
+    },
+    kirec: {
+        type: 'num', faoKod: null, clsKey: null,
+        title: 'Kireç Oranı (%) — Tanımlayıcı Dağılım (Model Dışı Yardımcı Kriter, n = 283)', unit: '%', dec: 1,
+        getVal: p => Number(p['kireç'] || 0),
+        bins: [
+            { label: '< %2 (Az Kireçli)',    test: v => v < 2,             color: '#0284c7' },
+            { label: '%2 – 5 (Kireçli)',     test: v => v >= 2 && v < 5,   color: '#16a34a' },
+            { label: '%5 – 15 (Orta)',       test: v => v >= 5 && v < 15,  color: '#eab308' },
+            { label: '%15 – 25 (Fazla)',     test: v => v >= 15 && v < 25, color: '#f97316' },
+            { label: '≥ %25 (Çok Fazla)',    test: v => v >= 25,           color: '#991b1b' }
+        ]
+    },
+    tekstur: {
+        type: 'cat', faoKod: 'TEKSTUR', clsKey: 'Toprak Tekstür Sınıfı',
+        title: 'Toprak Tekstürü (Bünye) — Sınıf Dağılımı (n = 283)',
+        getCat: p => (String(p.texture || '').trim() || String(p.t || 'Diğer').trim()),
+        colors: { 'C L': '#78350f', 'S C L': '#b45309', 'C': '#451a03', 'S L': '#f59e0b', 'L': '#10b981', 'Si L': '#0284c7', 'S C': '#ea580c', 'Si C': '#7c3aed', 'Si C L': '#0d9488', 'L S': '#eab308', 'S': '#fbbf24' }
+    },
+    derinlik: {
+        type: 'cat', faoKod: 'DERINLIK', clsKey: 'Toprak Derinliği Sınıfı',
+        title: 'Toprak Derinliği — Sınıf Dağılımı (n = 283)',
+        getCat: p => {
+            const d = String(p.derinlik_val || '').trim();
+            const mp = { A: 'A — Derin (>90 cm)', B: 'B — Orta (50–90 cm)', C: 'C — Sığ (20–50 cm)', D: 'D — Çok Sığ (<20 cm)' };
+            return mp[d] || d;
+        },
+        colors: { 'A — Derin (>90 cm)': '#1a9641', 'B — Orta (50–90 cm)': '#a6d96a', 'C — Sığ (20–50 cm)': '#fdae61', 'D — Çok Sığ (<20 cm)': '#d7191c' }
+    },
+    baki: {
+        type: 'cat', faoKod: 'BAKI', clsKey: 'Bakı Sınıfı',
+        title: 'Arazi Bakısı (100 m Ortalama Yön) — Dağılım (n = 283)',
+        getCat: p => String(p.ortalama_baki_yon || p.aspect_direction || 'Belirsiz').trim(),
+        colors: { 'Güney': '#1a9641', 'Güneydoğu': '#65a30d', 'Güneybatı': '#84cc16', 'Doğu': '#0284c7', 'Batı': '#2563eb', 'Kuzeydoğu': '#f59e0b', 'Kuzeybatı': '#ea580c', 'Kuzey': '#dc2626', 'Düz': '#64748b' }
+    }
+};
+
+function renderSoilThematicStatsAndChart(features, cropPropsById = {}) {
+    const cfg = SOIL_THEMATIC_CFG[soilThematicKey] || SOIL_THEMATIC_CFG.ph;
+    const titleEl = document.getElementById('titleSoilThematic');
+    const legEl = document.getElementById('soilMapLegend');
+    const statsEl = document.getElementById('soilThematicStats');
+    const isFao = Boolean(cfg.clsKey && cfg.faoKod);
+    const cropLabel = soilThematicCrop === 'BUGDAY' ? 'Buğday' : 'Ayçiçeği';
+
+    if (titleEl) {
+        if (isFao) {
+            const baseTitle = cfg.title.split(' — ')[0];
+            titleEl.textContent = `${baseTitle} — ${cropLabel} FAO Uygunluk Sınıf Dağılımı (n = 283)`;
+        } else {
+            titleEl.textContent = cfg.title;
+        }
+    }
+
+    if (isFao) {
+        const ranges = getSoilFaoRangeMap(soilThematicCrop, cfg.faoKod);
+        const getCls = (id) => {
+            const cp = cropPropsById[String(id)];
+            const raw = cp ? String(cp[cfg.clsKey] || '').trim() : '';
+            return FAO_SUIT_CLASSES.includes(raw) ? raw : 'N2';
+        };
+        const clsCounts = {};
+        FAO_SUIT_CLASSES.forEach(c => { clsCounts[c] = 0; });
+        features.forEach(f => { clsCounts[getCls(f.properties.id)]++; });
+        const totalN = Math.max(1, features.length);
+        const s12Count = clsCounts.S1 + clsCounts.S2;
+
+        if (legEl) {
+            legEl.innerHTML = FAO_SUIT_CLASSES.map(c => {
+                const rTxt = ranges[c];
+                const cnt = clsCounts[c];
+                const dimStyle = (rTxt === '—' && cnt === 0) ? 'opacity:0.5;' : '';
+                const rPart = rTxt !== '—' ? ` (${rTxt})` : ' (Tanımsız)';
+                return `<span class="legend-item" style="${dimStyle}"><span class="legend-dot" style="background:${FAO_SUIT_META[c].color};"></span><b>${c}</b>${rPart}: ${cnt}</span>`;
+            }).join('');
+        }
+
+        makeChart('c2_soilThematicDist', 'c2_soilThematicDist', {
+            type: 'bar',
+            data: {
+                labels: FAO_SUIT_CLASSES.map(c => shortFaoTick(c, ranges[c])),
+                datasets: [{
+                    label: 'Nokta Sayısı',
+                    data: FAO_SUIT_CLASSES.map(c => clsCounts[c]),
+                    backgroundColor: FAO_SUIT_CLASSES.map(c => FAO_SUIT_META[c].color),
+                    borderColor: '#1e293b',
+                    borderWidth: 0.8,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => {
+                                const c = FAO_SUIT_CLASSES[items[0].dataIndex];
+                                const rTxt = ranges[c];
+                                return `${c} — ${FAO_SUIT_META[c].label}${rTxt !== '—' ? ' (' + rTxt + ')' : ''}`;
+                            },
+                            label: ctx => `${ctx.parsed.y} nokta (%${fmtTr((ctx.parsed.y / totalN) * 100, 1)})`
+                        }
+                    }
+                },
+                scales: { y: { min: 0, title: { display: true, text: 'Nokta Sayısı (n = 283)' } } }
+            }
+        });
+
+        if (cfg.type === 'num') {
+            const vals = features.map(f => ({
+                kod: f.properties.kod,
+                bolge: regionFromKod(f.properties.kod),
+                v: cfg.getVal(f.properties),
+                cls: getCls(f.properties.id)
+            })).filter(x => Number.isFinite(x.v));
+            const sorted = vals.slice().sort((a, b) => a.v - b.v);
+            const n = sorted.length;
+            const q = (p) => {
+                const pos = (n - 1) * p;
+                const lo = Math.floor(pos), hi = Math.ceil(pos);
+                return sorted[lo].v + (sorted[hi].v - sorted[lo].v) * (pos - lo);
+            };
+            const minIt = sorted[0], maxIt = sorted[n - 1];
+            const q1 = q(0.25), med = q(0.50), q3 = q(0.75);
+            const mean = vals.reduce((s, x) => s + x.v, 0) / n;
+            const sd = Math.sqrt(vals.reduce((s, x) => s + Math.pow(x.v - mean, 2), 0) / n);
+            const uStr = cfg.unit ? ' ' + cfg.unit : '';
+
+            const regOrder = ['Tekirdağ', 'Edirne', 'Kırklareli', 'İstanbul (Avrupa)', 'Çanakkale (Gelibolu)'];
+            const regRows = regOrder.map(reg => {
+                const items = vals.filter(x => x.bolge === reg);
+                if (!items.length) return '';
+                const arr = items.map(x => x.v).sort((a, b) => a - b);
+                const rMean = arr.reduce((s, v) => s + v, 0) / arr.length;
+                const rMed  = arr[Math.floor(arr.length / 2)];
+                const rS12  = items.filter(x => x.cls === 'S1' || x.cls === 'S2').length;
+                const rS12Pct = (rS12 / items.length) * 100;
+                return `<tr><td><b>${reg}</b> (${arr.length})</td><td>${fmtTr(arr[0], cfg.dec)}</td><td>${fmtTr(rMed, cfg.dec)}</td><td><b>${fmtTr(rMean, cfg.dec)}</b></td><td>${fmtTr(arr[arr.length - 1], cfg.dec)}</td><td><b>%${fmtTr(rS12Pct, 1)}</b> (${rS12})</td></tr>`;
+            }).join('');
+
+            if (statsEl) {
+                statsEl.innerHTML = `
+                    <div class="stat-strip-6">
+                        <div class="mini-kpi"><div class="mini-kpi-lbl">En Küçük (Min)</div><div class="mini-kpi-val">${fmtTr(minIt.v, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Nokta: ${minIt.kod} · ${minIt.cls}</div></div>
+                        <div class="mini-kpi"><div class="mini-kpi-lbl">%25 Çeyrek (Q1)</div><div class="mini-kpi-val">${fmtTr(q1, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Alt %25 sınırı</div></div>
+                        <div class="mini-kpi"><div class="mini-kpi-lbl">Ortanca (Medyan)</div><div class="mini-kpi-val">${fmtTr(med, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Merkezi değer</div></div>
+                        <div class="mini-kpi"><div class="mini-kpi-lbl">Ortalama ± SS</div><div class="mini-kpi-val">${fmtTr(mean, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">±${fmtTr(sd, cfg.dec)} std. sapma</div></div>
+                        <div class="mini-kpi"><div class="mini-kpi-lbl">%75 Çeyrek (Q3)</div><div class="mini-kpi-val">${fmtTr(q3, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Üst %25 sınırı</div></div>
+                        <div class="mini-kpi"><div class="mini-kpi-lbl">En Büyük (Max)</div><div class="mini-kpi-val">${fmtTr(maxIt.v, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Nokta: ${maxIt.kod} · ${maxIt.cls}</div></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="dash-table">
+                            <thead><tr><th>Alt Bölge (n)</th><th>Min</th><th>Ortanca</th><th>Ortalama</th><th>Max</th><th>S1+S2 Payı (${cropLabel})</th></tr></thead>
+                            <tbody>${regRows}</tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        } else {
+            const catMap = {};
+            features.forEach(f => {
+                const cName = cfg.getCat(f.properties);
+                const faoC = getCls(f.properties.id);
+                if (!catMap[cName]) catMap[cName] = { cnt: 0, fao: faoC };
+                catMap[cName].cnt++;
+            });
+            const entries = Object.entries(catMap).sort((a, b) => b[1].cnt - a[1].cnt);
+            const top = entries[0] || ['-', { cnt: 0, fao: 'S1' }];
+
+            if (statsEl) {
+                statsEl.innerHTML = `
+                    <div class="karne-kpis" style="margin-top:10px;">
+                        <div class="mini-kpi"><div class="mini-kpi-lbl">Baskın Sınıf</div><div class="mini-kpi-val">${top[0]}</div><div class="mini-kpi-sub">${top[1].cnt} nokta (%${fmtTr((top[1].cnt / totalN) * 100, 1)}) · ${top[1].fao}</div></div>
+                        <div class="mini-kpi"><div class="mini-kpi-lbl">S1 + S2 Uygunluk Payı</div><div class="mini-kpi-val">%${fmtTr((s12Count / totalN) * 100, 1)}</div><div class="mini-kpi-sub">${s12Count} / ${totalN} nokta (${cropLabel})</div></div>
+                        <div class="mini-kpi"><div class="mini-kpi-lbl">Toplam Ham Sınıf</div><div class="mini-kpi-val">${entries.length} sınıf</div><div class="mini-kpi-sub">En seyrek: ${entries[entries.length - 1][0]} (${entries[entries.length - 1][1].cnt})</div></div>
+                    </div>
+                    <div class="table-wrap" style="max-height:175px; overflow-y:auto;">
+                        <table class="dash-table">
+                            <thead><tr><th>Ham Sınıf</th><th>FAO Sınıfı (${cropLabel})</th><th>Nokta Sayısı (n)</th><th>Bölge Payı (%)</th></tr></thead>
+                            <tbody>
+                                ${entries.map(([k, info]) => `
+                                    <tr>
+                                        <td><b>${k}</b></td>
+                                        <td>${clsPill(info.fao)}</td>
+                                        <td>${info.cnt}</td>
+                                        <td>%${fmtTr((info.cnt / totalN) * 100, 1)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+        return;
+    }
+
+    // Yardımcı / Model dışı sayısal kriter (Kireç %) için tanımlayıcı dağılım
+    const vals = features.map(f => ({ kod: f.properties.kod, bolge: regionFromKod(f.properties.kod), v: cfg.getVal(f.properties) }))
+        .filter(x => Number.isFinite(x.v));
+    const sorted = vals.slice().sort((a, b) => a.v - b.v);
+    const n = sorted.length;
+    const q = (p) => {
+        const pos = (n - 1) * p;
+        const lo = Math.floor(pos), hi = Math.ceil(pos);
+        return sorted[lo].v + (sorted[hi].v - sorted[lo].v) * (pos - lo);
+    };
+    const minIt = sorted[0], maxIt = sorted[n - 1];
+    const q1 = q(0.25), med = q(0.50), q3 = q(0.75);
+    const mean = vals.reduce((s, x) => s + x.v, 0) / n;
+    const sd = Math.sqrt(vals.reduce((s, x) => s + Math.pow(x.v - mean, 2), 0) / n);
+    const uStr = cfg.unit ? ' ' + cfg.unit : '';
+
+    const binCounts = cfg.bins.map(b => vals.filter(x => b.test(x.v)).length);
+    if (legEl) {
+        legEl.innerHTML = cfg.bins.map((b, i) =>
+            `<span class="legend-item"><span class="legend-dot" style="background:${b.color};"></span>${b.label} (${binCounts[i]})</span>`
+        ).join('') + `<span class="legend-item" style="color:#64748b;">ℹ️ Kireç 15 AHP/FAO kriteri dışındadır; pH yorumunda yardımcı parametre olarak izlenir.</span>`;
+    }
+
+    makeChart('c2_soilThematicDist', 'c2_soilThematicDist', {
         type: 'bar',
         data: {
-            labels: lbls,
-            datasets: [
-                { label: 'Vejetatif (YVS)',  data: rows.map(r => r.yvs), backgroundColor: '#0284c7' },
-                { label: 'Çiçeklenme (YFS)', data: rows.map(r => r.yfs), backgroundColor: '#f59e0b' },
-                { label: 'Olgunlaşma (YRS)', data: rows.map(r => r.yrs), backgroundColor: '#dc2626' },
-                { label: 'Toplam (YGC)',     data: rows.map(r => r.ygc), backgroundColor: '#1e3a8a' }
-            ]
+            labels: cfg.bins.map(b => b.label.split(' (')[0]),
+            datasets: [{ label: 'Nokta Sayısı', data: binCounts, backgroundColor: cfg.bins.map(b => b.color) }]
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, title: { display: true, text: 'Yağış (mm)' } } } }
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => `${ctx.parsed.y} nokta (%${fmtTr((ctx.parsed.y / n) * 100, 1)})` } }
+            },
+            scales: { y: { min: 0, title: { display: true, text: 'Nokta Sayısı (n = 283)' } } }
+        }
     });
+
+    const regOrder = ['Tekirdağ', 'Edirne', 'Kırklareli', 'İstanbul (Avrupa)', 'Çanakkale (Gelibolu)'];
+    const regRows = regOrder.map(reg => {
+        const arr = vals.filter(x => x.bolge === reg).map(x => x.v).sort((a, b) => a - b);
+        if (!arr.length) return '';
+        const rMean = arr.reduce((s, v) => s + v, 0) / arr.length;
+        const rMed  = arr[Math.floor(arr.length / 2)];
+        return `<tr><td><b>${reg}</b> (${arr.length})</td><td>${fmtTr(arr[0], cfg.dec)}</td><td>${fmtTr(rMed, cfg.dec)}</td><td><b>${fmtTr(rMean, cfg.dec)}</b></td><td>${fmtTr(arr[arr.length - 1], cfg.dec)}</td></tr>`;
+    }).join('');
+
+    if (statsEl) {
+        statsEl.innerHTML = `
+            <div class="stat-strip-6">
+                <div class="mini-kpi"><div class="mini-kpi-lbl">En Küçük (Min)</div><div class="mini-kpi-val">${fmtTr(minIt.v, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Nokta: ${minIt.kod}</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">%25 Çeyrek (Q1)</div><div class="mini-kpi-val">${fmtTr(q1, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Alt %25 sınırı</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Ortanca (Medyan)</div><div class="mini-kpi-val">${fmtTr(med, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Merkezi değer</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Ortalama ± SS</div><div class="mini-kpi-val">${fmtTr(mean, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">±${fmtTr(sd, cfg.dec)} std. sapma</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">%75 Çeyrek (Q3)</div><div class="mini-kpi-val">${fmtTr(q3, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Üst %25 sınırı</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">En Büyük (Max)</div><div class="mini-kpi-val">${fmtTr(maxIt.v, cfg.dec)}${uStr}</div><div class="mini-kpi-sub">Nokta: ${maxIt.kod}</div></div>
+            </div>
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead><tr><th>Alt Bölge (n)</th><th>Min</th><th>Ortanca</th><th>Ortalama</th><th>Max</th></tr></thead>
+                    <tbody>${regRows}</tbody>
+                </table>
+            </div>
+        `;
+    }
 }
 
 window.renderSoilKarne = async function () {
@@ -888,19 +1695,48 @@ window.renderSoilKarne = async function () {
         const pid = String(sel.value);
         const tf = features.find(x => String(x.properties.id) === pid) || features[0];
         const tp = tf.properties;
-        const bp = (buGj.features.find(x => String(x.properties.id) === pid) || {}).properties || {};
-        const ap = (ayGj.features.find(x => String(x.properties.id) === pid) || {}).properties || {};
 
+        const buById = {}, ayById = {};
+        (buGj.features || []).forEach(x => { buById[String(x.properties.id)] = x.properties; });
+        (ayGj.features || []).forEach(x => { ayById[String(x.properties.id)] = x.properties; });
+        const bp = buById[pid] || {};
+        const ap = ayById[pid] || {};
+        const cropPropsById = (soilThematicCrop === 'BUGDAY') ? buById : ayById;
+
+        const cfg = SOIL_THEMATIC_CFG[soilThematicKey] || SOIL_THEMATIC_CFG.ph;
         renderMiniMap({
             id: 'mapKarneSoil',
             features,
             selectedId: tp.id,
-            accentColor: '#b45309',
+            accentColor: '#0f172a',
             getId: x => x.properties.id,
-            getLabel: x => `${x.properties.kod} (${regionFromKod(x.properties.kod)})`,
-            getDotColor: () => '#a16207',
+            getLabel: x => {
+                const p = x.properties;
+                const valTxt = cfg.type === 'num'
+                    ? `${fmtTr(cfg.getVal(p), cfg.dec)}${cfg.unit ? ' ' + cfg.unit : ''}`
+                    : cfg.getCat(p);
+                if (cfg.clsKey) {
+                    const cp = cropPropsById[String(p.id)];
+                    const cls = cp ? String(cp[cfg.clsKey] || '').trim() : '';
+                    return `${p.kod} (${regionFromKod(p.kod)}) · ${valTxt}${cls ? ' [' + cls + ']' : ''}`;
+                }
+                return `${p.kod} (${regionFromKod(p.kod)}) · ${valTxt}`;
+            },
+            getDotColor: x => {
+                const p = x.properties;
+                if (cfg.clsKey) {
+                    const cp = cropPropsById[String(p.id)];
+                    const cls = cp ? String(cp[cfg.clsKey] || '').trim() : '';
+                    return (FAO_SUIT_META[cls] && FAO_SUIT_META[cls].color) || '#64748b';
+                }
+                const v = cfg.getVal(p);
+                const b = cfg.bins.find(bn => bn.test(v));
+                return b ? b.color : '#64748b';
+            },
             onSelect: (fid) => { sel.value = fid; renderSoilKarne(); }
         });
+
+        renderSoilThematicStatsAndChart(features, cropPropsById);
 
         const phVal = Number(tp.ph || 0);
         const phNote = phVal < 6.5 ? 'Asidik' : (phVal <= 7.5 ? 'Nötr / İdeal' : (phVal <= 8.2 ? 'Hafif Alkali' : 'Kuvvetli Alkali'));
@@ -2240,11 +3076,12 @@ window.renderProjPointKarne = async function () {
         const baseGj = await loadStaticJson(`data/harita_${projPointCrop}.json`);
         const baseP = (baseGj.features.find(x => String(x.properties.id) === pid) || {}).properties || {};
 
+        const projBundle = await loadStaticJson(`data/projeksiyon/${projPointCrop}_${activeSc}.json`);
         let futP = {};
         if (activeMod === 'Topluluk') {
             const gcms = ['CNRM-ESM2-1', 'EC-Earth3', 'MPI-ESM1-2-HR'];
-            const gjs = await Promise.all(gcms.map(m => loadStaticJson(`data/projeksiyon/${projPointCrop}_${activeSc}_${m}_${activeDon}.json`)));
-            const pts = gjs.map(g => (g.features.find(x => String(x.properties.id) === pid) || {}).properties || {});
+            const gjs = gcms.map(m => projBundle[`${m}_${activeDon}`] || { features: [] });
+            const pts = gjs.map(g => ((g.features || []).find(x => String(x.properties.id) === pid) || {}).properties || {});
             const weights = dashData.ahp_weights_exact || [];
             futP = Object.assign({}, pts[0]);
             weights.forEach(w => {
@@ -2257,8 +3094,8 @@ window.renderProjPointKarne = async function () {
             futP.puan = avgPuan.toFixed(2);
             futP['Genel Uygunluk Sınıfı'] = clsFromScore(avgPuan);
         } else {
-            const fGj = await loadStaticJson(`data/projeksiyon/${projPointCrop}_${activeSc}_${activeMod}_${activeDon}.json`);
-            futP = (fGj.features.find(x => String(x.properties.id) === pid) || {}).properties || {};
+            const fGj = projBundle[`${activeMod}_${activeDon}`] || { features: [] };
+            futP = ((fGj.features || []).find(x => String(x.properties.id) === pid) || {}).properties || {};
         }
 
         const dPuan = Number(futP.puan) - Number(baseP.puan);
@@ -2602,7 +3439,7 @@ function renderTabYontem() {
 
 async function initDashboard() {
     try {
-        const res = await fetch('data/dashboard_data.json?v=12', { cache: 'no-store' });
+        const res = await fetch('data/dashboard_data.json?v=18', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         dashData = await res.json();
         renderTabContent('ozet');

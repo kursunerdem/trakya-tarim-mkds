@@ -5,6 +5,7 @@
 // =============================================================================
 (function () {
     const _origFetch = window.fetch.bind(window);
+    const projBundleCache = {};
 
     function showReadOnlyToast(msg) {
         let el = document.getElementById('roToast');
@@ -61,16 +62,19 @@
             return urun === 'aycicek' ? 'data/verim_dogrulama_aycicegi.json' : 'data/verim_dogrulama_bugday.json';
         }
 
-        if (tur === 'harita_projeksiyon') {
-            const tablo = p.get('tablo') || '';
-            const urun = tablo.includes('aycicegi') ? 'aycicegi' : 'bugday';
-            const senaryo = p.get('senaryo') || 'ssp585';
-            const model = p.get('model') || 'CNRM-ESM2-1';
-            const donem = p.get('gelecek_donem') || '2080-2099';
-            return `data/projeksiyon/${urun}_${senaryo}_${model}_${donem}.json`;
-        }
-
         return null;
+    }
+
+    function getProjBundle(urun, senaryo) {
+        const key = `${urun}_${senaryo}`;
+        if (!projBundleCache[key]) {
+            projBundleCache[key] = _origFetch(`data/projeksiyon/${key}.json?v=18`, { method: 'GET' })
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                });
+        }
+        return projBundleCache[key];
     }
 
     const WRITE_ENDPOINTS = new Set([
@@ -92,6 +96,21 @@
                     status: 'readonly',
                     message: 'Bu canlı vitrin salt-okunurdur; veritabanı değişiklikleri yalnızca yerel tam sürümde yapılabilir.'
                 });
+            }
+
+            if (tur === 'harita_projeksiyon') {
+                const tablo = u.searchParams.get('tablo') || '';
+                const urun = tablo.includes('aycicegi') ? 'aycicegi' : 'bugday';
+                const senaryo = u.searchParams.get('senaryo') || 'ssp585';
+                const model = u.searchParams.get('model') || 'CNRM-ESM2-1';
+                const donem = u.searchParams.get('gelecek_donem') || '2080-2099';
+                return getProjBundle(urun, senaryo)
+                    .then(bundle => {
+                        const gj = bundle && bundle[`${model}_${donem}`];
+                        if (!gj) return mockJsonResponse({ status: 'error', message: `Projeksiyon bulunamadı: ${model}_${donem}` });
+                        return mockJsonResponse(gj);
+                    })
+                    .catch(err => mockJsonResponse({ status: 'error', message: err.message }));
             }
 
             const targetPath = resolveStaticPath(urlStr);

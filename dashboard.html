@@ -8,7 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=11">
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=16">
 </head>
 <body>
 
@@ -307,20 +307,44 @@
                 </div>
             </div>
 
-            <!-- Yatay Toprak & Topoğrafya Nokta Karnesi (283 Nokta) -->
+            <!-- Yatay Toprak & Topoğrafya Tematik Harita, Dağılım & Nokta Karnesi (283 Nokta) -->
             <div class="card" style="margin-bottom:18px;">
                 <div class="card-header">
                     <div>
-                        <h2 class="card-title">🪨 Toprak &amp; Topoğrafya Nokta Karnesi (283 Nokta)</h2>
-                        <p class="card-sub">Seçili örnekleme noktasının 7 model kriteri (pH, OM, EC, Tekstür, Derinlik, Eğim, Bakı) ve haritadaki konumu</p>
+                        <h2 class="card-title">🪨 Toprak &amp; Topoğrafya Tematik Harita, Dağılım &amp; Nokta Karnesi (283 Nokta)</h2>
+                        <p class="card-sub">7 model kriteri seçili ürünün resmi FAO uygunluk sınıf aralıklarına (S1–N2) göre renklendirilir ve gruplanır; Kireç (%) açıklayıcı yardımcı parametre olarak sunulur</p>
+                    </div>
+                    <div class="pill-group">
+                        <button id="btnSoilThCropBu" class="pill-btn active" onclick="setSoilThematicCrop('BUGDAY')">🌾 Buğday (FAO)</button>
+                        <button id="btnSoilThCropAy" class="pill-btn" onclick="setSoilThematicCrop('AYCICEGI')">🌻 Ayçiçeği (FAO)</button>
                     </div>
                 </div>
-                <div class="karne-bar">
-                    <label for="selSoilPoint" style="font-size:12px; font-weight:700; color:#475569;">Nokta Seç:</label>
-                    <select id="selSoilPoint" class="karne-select" onchange="renderSoilKarne()"></select>
+                <div class="pill-group" style="margin-bottom:14px;">
+                    <button id="btnSoilTh_ph" class="pill-btn active" onclick="setSoilThematic('ph')">🧪 pH</button>
+                    <button id="btnSoilTh_om" class="pill-btn" onclick="setSoilThematic('om')">🌿 Organik Madde (%)</button>
+                    <button id="btnSoilTh_ec" class="pill-btn" onclick="setSoilThematic('ec')">🧂 Tuzluluk EC (dS/m)</button>
+                    <button id="btnSoilTh_egim" class="pill-btn" onclick="setSoilThematic('egim')">⛰️ Arazi Eğimi (%)</button>
+                    <button id="btnSoilTh_kirec" class="pill-btn" onclick="setSoilThematic('kirec')">🪨 Kireç (%)</button>
+                    <button id="btnSoilTh_tekstur" class="pill-btn" onclick="setSoilThematic('tekstur')">🧱 Toprak Tekstürü</button>
+                    <button id="btnSoilTh_derinlik" class="pill-btn" onclick="setSoilThematic('derinlik')">📏 Toprak Derinliği</button>
+                    <button id="btnSoilTh_baki" class="pill-btn" onclick="setSoilThematic('baki')">🧭 Arazi Bakısı</button>
                 </div>
                 <div class="karne-horiz-grid">
-                    <div id="mapKarneSoil" class="karne-map"></div>
+                    <div>
+                        <div id="mapKarneSoil" class="karne-map"></div>
+                        <div id="soilMapLegend" class="map-legend-strip"></div>
+                    </div>
+                    <div>
+                        <div class="subchart-title" id="titleSoilThematic" style="margin-bottom:8px;">Toprak Reaksiyonu (pH) — Aralık Dağılımı (n = 283)</div>
+                        <div class="chart-wrap" style="height:215px;"><canvas id="c2_soilThematicDist"></canvas></div>
+                        <div id="soilThematicStats"></div>
+                    </div>
+                </div>
+                <div class="crop-season-box">
+                    <div class="karne-bar">
+                        <label for="selSoilPoint" style="font-size:12px; font-weight:700; color:#475569;">Seçili Örnekleme Noktası (7 Kriter + Buğday/Ayçiçeği Puanları):</label>
+                        <select id="selSoilPoint" class="karne-select" onchange="renderSoilKarne()"></select>
+                    </div>
                     <div id="soilKarneBody" style="font-size:12.5px; color:#475569;">Yükleniyor...</div>
                 </div>
             </div>
@@ -418,23 +442,31 @@
 
                 <!-- Alt Panel 3: Fenolojik Dönem Seyri -->
                 <div id="stPanelPhen" class="studio-subpanel">
-                    <div class="studio-toolbar" style="justify-content:space-between;">
-                        <div style="font-size:12.5px; color:#334155;" id="subStPhenNote">WMO ≥%80 sezon tamlığı şartını sağlayan yılların Vejetatif (VS), Çiçeklenme (FS), Olgunlaşma (RS) ve Toplam (GC) seyri</div>
+                    <div class="studio-toolbar" style="justify-content:space-between; gap:10px; flex-wrap:wrap;">
                         <div class="pill-group">
                             <button id="btnStPhenBu" class="pill-btn active" onclick="setStationPhenCrop('BUGDAY')">🌾 Buğday (Tmean &amp; Yağış)</button>
                             <button id="btnStPhenAy" class="pill-btn" onclick="setStationPhenCrop('AYCICEGI')">🌻 Ayçiçeği (Tmax &amp; Yağış)</button>
                         </div>
+                        <div class="pill-group">
+                            <button id="btnStPh_FS"  class="pill-btn active" onclick="setStationPhenPhase('FS')">Çiçeklenme (FS)</button>
+                            <button id="btnStPh_VS"  class="pill-btn" onclick="setStationPhenPhase('VS')">Vejetatif (VS)</button>
+                            <button id="btnStPh_RS"  class="pill-btn" onclick="setStationPhenPhase('RS')">Olgunlaşma (RS)</button>
+                            <button id="btnStPh_GC"  class="pill-btn" onclick="setStationPhenPhase('GC')">Toplam (GC)</button>
+                            <button id="btnStPh_ALL" class="pill-btn" onclick="setStationPhenPhase('ALL')">Tümü (4 Evre)</button>
+                        </div>
                     </div>
+                    <div id="stPhenFaoLegend" class="phen-fao-legend"></div>
                     <div class="charts-grid" style="margin-bottom:0;">
                         <div class="subchart-box">
                             <div class="subchart-title" id="titleC2StPhenTemp">🌡️ Fenolojik Dönem Sıcaklıkları (°C)</div>
-                            <div class="chart-wrap"><canvas id="c2_stPhenTemp"></canvas></div>
+                            <div class="chart-wrap" style="height:310px;"><canvas id="c2_stPhenTemp"></canvas></div>
                         </div>
                         <div class="subchart-box">
                             <div class="subchart-title" id="titleC2StPhenRain">💧 Fenolojik Dönem Yağışları (mm)</div>
-                            <div class="chart-wrap"><canvas id="c2_stPhenRain"></canvas></div>
+                            <div class="chart-wrap" style="height:310px;"><canvas id="c2_stPhenRain"></canvas></div>
                         </div>
                     </div>
+                    <div id="stPhenFaoTable" class="table-wrap" style="margin-top:14px;"></div>
                 </div>
             </div>
             </div>
@@ -992,6 +1024,6 @@
         </section>
     </main>
 
-    <script src="assets/js/dashboard.js?v=12" charset="UTF-8"></script>
+    <script src="assets/js/dashboard.js?v=18" charset="UTF-8"></script>
 </body>
 </html>

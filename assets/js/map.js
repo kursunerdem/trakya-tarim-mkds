@@ -10,6 +10,11 @@ const googleHybrid  = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&
 const googleStreets = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0','mt1','mt2','mt3'] });
 const openTopoMap   = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 });
 const esriTerrain   = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 13 });
+const esriLight     = L.layerGroup([
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }),
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 })
+]);
+const blankWhite    = L.layerGroup();
 
 // Veri katmanları
 const layerMatrisPtAycicek  = L.layerGroup().addTo(map);
@@ -31,7 +36,9 @@ const baseLayers = {
     "Hibrit": googleHybrid,
     "Sokak": googleStreets, 
     "Topografya": openTopoMap, 
-    "Kabartma": esriTerrain
+    "Kabartma": esriTerrain,
+    "Sade Açık (Minimal)": esriLight,
+    "Düz Beyaz": blankWhite
 };
 const groupedOverlays = {
     "Ayçiçeği Karşılaştırma": {
