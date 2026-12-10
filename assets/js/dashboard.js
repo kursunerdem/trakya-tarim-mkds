@@ -11,6 +11,7 @@ let soilRegDistMode = 'tex';
 let ahpCrop = 'bu';
 let freqCrop = 'bu';
 let whatIfCrop = 'bugday';
+let kriterMapCrop = 'bugday';
 let verimCrop = 'bugday';
 let projFilter = { senaryo: 'ssp585', model: 'Topluluk', donem: '2080-2099' };
 let phenCrop = 'bugday';
@@ -74,7 +75,7 @@ const phenBandsPlugin = {
 
 async function loadStaticJson(relPath) {
     if (dataCache[relPath]) return dataCache[relPath];
-    const res = await fetch(`${relPath}?v=10`, { cache: 'no-store' });
+    const res = await fetch(`${relPath}?v=12`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${relPath})`);
     const parsed = await res.json();
     dataCache[relPath] = parsed;
@@ -1477,6 +1478,7 @@ function renderTabKriterler() {
     renderAhp15Chart();
     renderFreqChart();
     renderWhatIfChart();
+    renderKriterPointKarne();
 
     const plainSensLbls = [
         'Referans (İklim %77)',
@@ -1514,6 +1516,144 @@ function renderTabKriterler() {
         }
     });
 }
+
+window.setKriterMapCrop = function (crop) {
+    kriterMapCrop = crop;
+    document.getElementById('btnC3MapBu').classList.toggle('active', crop === 'bugday');
+    document.getElementById('btnC3MapAy').classList.toggle('active', crop === 'aycicegi');
+    renderKriterPointKarne();
+};
+
+function faoColor(cls) {
+    const c = String(cls || '').trim();
+    if (c === 'S1') return '#1a9641';
+    if (c === 'S2') return '#a6d96a';
+    if (c === 'S3') return '#fdae61';
+    if (c === 'N1') return '#d7191c';
+    return '#991b1b';
+}
+
+window.renderKriterPointKarne = async function () {
+    const sel = document.getElementById('selKriterPoint');
+    const body = document.getElementById('kriterKarneBody');
+    if (!sel || !body) return;
+
+    try {
+        const [topGj, buGj, ayGj] = await Promise.all([
+            loadStaticJson('data/harita_toprak.json'),
+            loadStaticJson('data/harita_bugday.json'),
+            loadStaticJson('data/harita_aycicegi.json')
+        ]);
+        const features = (topGj.features || []).slice().sort((a, b) =>
+            String(a.properties.kod).localeCompare(String(b.properties.kod), 'tr', { numeric: true })
+        );
+        const buMap = {}, ayMap = {};
+        (buGj.features || []).forEach(f => { buMap[String(f.properties.id)] = f.properties; });
+        (ayGj.features || []).forEach(f => { ayMap[String(f.properties.id)] = f.properties; });
+
+        if (!sel.options.length) {
+            sel.innerHTML = features.map(f => {
+                const p = f.properties;
+                const bp = buMap[String(p.id)] || {};
+                const ap = ayMap[String(p.id)] || {};
+                return `<option value="${p.id}">${p.kod} — ${regionFromKod(p.kod)} (B: ${fmtTr(bp.puan, 1)} ${bp['Genel Uygunluk Sınıfı'] || ''} | A: ${fmtTr(ap.puan, 1)} ${ap['Genel Uygunluk Sınıfı'] || ''})</option>`;
+            }).join('');
+            const t06 = features.find(x => String(x.properties.id) === '205' || x.properties.kod === 'T06');
+            if (t06) sel.value = String(t06.properties.id);
+        }
+
+        const pid = String(sel.value);
+        const tf = features.find(x => String(x.properties.id) === pid) || features[0];
+        const tp = tf.properties;
+        const bp = buMap[pid] || {};
+        const ap = ayMap[pid] || {};
+
+        renderMiniMap({
+            id: 'mapKarneKriter',
+            features,
+            selectedId: tp.id,
+            accentColor: '#0f172a',
+            getId: x => x.properties.id,
+            getLabel: x => {
+                const idS = String(x.properties.id);
+                const b = buMap[idS] || {}, a = ayMap[idS] || {};
+                return `${x.properties.kod} (${regionFromKod(x.properties.kod)}) · B: ${fmtTr(b.puan, 1)} (${b['Genel Uygunluk Sınıfı'] || '-'}) | A: ${fmtTr(a.puan, 1)} (${a['Genel Uygunluk Sınıfı'] || '-'})`;
+            },
+            getDotColor: x => {
+                const idS = String(x.properties.id);
+                const pr = kriterMapCrop === 'bugday' ? (buMap[idS] || {}) : (ayMap[idS] || {});
+                return faoColor(pr['Genel Uygunluk Sınıfı']);
+            },
+            onSelect: (fid) => { sel.value = fid; renderKriterPointKarne(); }
+        });
+
+        const weights = dashData.ahp_weights_exact || [];
+        const climW = weights.filter(w => w.grup === 'T' || w.grup === 'P');
+        const landW = weights.filter(w => w.grup === 'S' || w.grup === 'G');
+
+        const buildGroupRows = (items) => {
+            let sW = 0, sBu = 0, sAy = 0, html = '';
+            items.forEach(w => {
+                const bCls = bp[w.cls_key] || 'N2';
+                const aCls = ap[w.cls_key] || 'N2';
+                const bK = w.w * faoScore(bCls);
+                const aK = w.w * faoScore(aCls);
+                sW += w.w; sBu += bK; sAy += aK;
+                html += `
+                    <tr>
+                        <td><b>${w.ad}</b></td>
+                        <td>%${fmtTr(w.w * 100, 2)}</td>
+                        <td>${fmtCriterionVal(bp[w.val_key], w.unit)}<br>${clsPill(bCls)} <b>${fmtTr(bK, 2)} p</b></td>
+                        <td>${fmtCriterionVal(ap[w.val_key], w.unit)}<br>${clsPill(aCls)} <b>${fmtTr(aK, 2)} p</b></td>
+                    </tr>
+                `;
+            });
+            return { html, sW, sBu, sAy };
+        };
+
+        const gClim = buildGroupRows(climW);
+        const gLand = buildGroupRows(landW);
+        const buFin = Number(bp.puan || (gClim.sBu + gLand.sBu));
+        const ayFin = Number(ap.puan || (gClim.sAy + gLand.sAy));
+        const buCls = bp['Genel Uygunluk Sınıfı'] || clsFromScore(buFin);
+        const ayCls = ap['Genel Uygunluk Sınıfı'] || clsFromScore(ayFin);
+
+        body.innerHTML = `
+            <div class="karne-kpis">
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Nokta &amp; Bölge</div><div class="mini-kpi-val">${tp.kod} (id=${tp.id})</div><div class="mini-kpi-sub">${regionFromKod(tp.kod)}</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">🌾 Buğday Nihai Puan</div><div class="mini-kpi-val">${fmtTr(buFin, 2)} ${clsPill(buCls)}</div><div class="mini-kpi-sub">İklim ${fmtTr(gClim.sBu, 2)} · Arazi ${fmtTr(gLand.sBu, 2)}</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">🌻 Ayçiçeği Nihai Puan</div><div class="mini-kpi-val">${fmtTr(ayFin, 2)} ${clsPill(ayCls)}</div><div class="mini-kpi-sub">İklim ${fmtTr(gClim.sAy, 2)} · Arazi ${fmtTr(gLand.sAy, 2)}</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Harita Renk Modu</div><div class="mini-kpi-val">${kriterMapCrop === 'bugday' ? 'Buğday' : 'Ayçiçeği'}</div><div class="mini-kpi-sub">283 Nokta · 5-NN IDW + Toprak</div></div>
+            </div>
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead><tr><th>Kriter (5-NN İklim / Toprak)</th><th>Ağırlık</th><th>🌾 Buğday (Değer · Sınıf · Katkı)</th><th>🌻 Ayçiçeği (Değer · Sınıf · Katkı)</th></tr></thead>
+                    <tbody>
+                        <tr style="background:#eff6ff;"><td colspan="4" style="font-weight:700; color:#1e3a8a;">🌡️ Enterpole Edilmiş İklim Verileri (8 Kriter — 5-NN Jeodezik IDW)</td></tr>
+                        ${gClim.html}
+                        <tr class="row-subtotal">
+                            <td>İklim Ara Toplamı</td><td>%${fmtTr(gClim.sW * 100, 2)}</td>
+                            <td><b>${fmtTr(gClim.sBu, 2)} p</b></td><td><b>${fmtTr(gClim.sAy, 2)} p</b></td>
+                        </tr>
+                        <tr style="background:#fefce8;"><td colspan="4" style="font-weight:700; color:#854d0e;">🪨 Toprak &amp; Topoğrafya Kriterleri (7 Kriter)</td></tr>
+                        ${gLand.html}
+                        <tr class="row-subtotal">
+                            <td>Toprak + Topo Ara Toplamı</td><td>%${fmtTr(gLand.sW * 100, 2)}</td>
+                            <td><b>${fmtTr(gLand.sBu, 2)} p</b></td><td><b>${fmtTr(gLand.sAy, 2)} p</b></td>
+                        </tr>
+                        <tr class="row-total">
+                            <td>GENEL TOPLAM (Nihai AHP Puanı)</td><td>%100,00</td>
+                            <td>${clsPill(buCls)} <b>${fmtTr(buFin, 2)} p</b></td>
+                            <td>${clsPill(ayCls)} <b>${fmtTr(ayFin, 2)} p</b></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        `;
+    } catch (e) {
+        body.textContent = 'Kriter harita karnesi yüklenemedi: ' + e.message;
+    }
+};
 
 // =============================================================================
 // SEKME 4: SAHA VERİM DOĞRULAMASI
@@ -2462,7 +2602,7 @@ function renderTabYontem() {
 
 async function initDashboard() {
     try {
-        const res = await fetch('data/dashboard_data.json?v=10', { cache: 'no-store' });
+        const res = await fetch('data/dashboard_data.json?v=12', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         dashData = await res.json();
         renderTabContent('ozet');

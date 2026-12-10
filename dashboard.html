@@ -8,7 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=9">
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=11">
 </head>
 <body>
 
@@ -554,6 +554,28 @@
                 </div>
                 <div class="chart-wrap"><canvas id="c3_ahpSens"></canvas></div>
             </div>
+
+            <!-- Yatay Enterpole İklim + Toprak + AHP Puan Haritası ve 15 Kriter Karnesi -->
+            <div class="card" style="margin-top:18px;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">🗺️ Nokta Bazlı Enterpole İklim, Toprak &amp; AHP Puan Haritası (283 Nokta — Buğday &amp; Ayçiçeği)</h2>
+                        <p class="card-sub">Noktalar seçili ürünün FAO uygunluk sınıfına göre renklendirilir (S1 Yeşil · S2 Açık Yeşil · S3 Turuncu); bir noktaya tıklayarak tüm 15 enterpole iklim ve toprak kriterini inceleyin</p>
+                    </div>
+                    <div class="pill-group">
+                        <button id="btnC3MapBu" class="pill-btn active" onclick="setKriterMapCrop('bugday')">🌾 Harita: Buğday</button>
+                        <button id="btnC3MapAy" class="pill-btn" onclick="setKriterMapCrop('aycicegi')">🌻 Harita: Ayçiçeği</button>
+                    </div>
+                </div>
+                <div class="karne-bar">
+                    <label for="selKriterPoint" style="font-size:12px; font-weight:700; color:#475569;">Nokta Seç (283 Nokta):</label>
+                    <select id="selKriterPoint" class="karne-select" onchange="renderKriterPointKarne()"></select>
+                </div>
+                <div class="karne-horiz-grid">
+                    <div id="mapKarneKriter" class="karne-map"></div>
+                    <div id="kriterKarneBody" style="font-size:12px; color:#475569;">Yükleniyor...</div>
+                </div>
+            </div>
         </section>
 
         <!-- ================================================================ -->
@@ -970,6 +992,6 @@
         </section>
     </main>
 
-    <script src="assets/js/dashboard.js?v=10" charset="UTF-8"></script>
+    <script src="assets/js/dashboard.js?v=12" charset="UTF-8"></script>
 </body>
 </html>
