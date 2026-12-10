@@ -6,7 +6,9 @@
     <title>Trakya Tarımsal Uygunluk &amp; İklim Değişikliği MKDS — Analiz Dashboard'u</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=4">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=9">
 </head>
 <body>
 
@@ -229,7 +231,31 @@
                     </div>
                     <div class="chart-wrap"><canvas id="c2_hotDays"></canvas></div>
                 </div>
+            </div>
 
+            <!-- 10 Yıllık Bölgesel Günlük Klimatoloji & Fenolojik Evre Bantları (45 İstasyon Ort.) -->
+            <div class="card" style="margin-bottom:18px;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">📅 Trakya Geneli 10 Yıllık Günlük Klimatoloji — Buğday &amp; Ayçiçeği Fenolojik Evreleri (45 İstasyon Ort.)</h2>
+                        <p class="card-sub">45 kalite kontrollü MGM istasyonunun 2014–2024 takvim günü ortalamalarıyla tüm ürün büyüme döngüsü ve ara dönemler</p>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="subchart-title">🌾 Ekmeklik Kışlık Buğday — 10 Yıllık Ortalama Günlük Sıcaklık (Tmean) &amp; Yağış ve Ara Dönemler (10 Kas – 09 Tem)</div>
+                    <div id="ribbonC2RegBu" class="phase-ribbon"></div>
+                    <div class="chart-wrap" style="height:310px;"><canvas id="c2_regClimBu"></canvas></div>
+                </div>
+
+                <div class="crop-season-box">
+                    <div class="subchart-title">🌻 Yağlık Ayçiçeği — 11 Yıllık Ortalama Günlük Maks. Sıcaklık (Tmax) &amp; Yağış ve Ara Dönemler (15 Mar – 17 Tem)</div>
+                    <div id="ribbonC2RegAy" class="phase-ribbon"></div>
+                    <div class="chart-wrap" style="height:310px;"><canvas id="c2_regClimAy"></canvas></div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
                 <!-- Yeni: Toprak ve Topoğrafya Grafikleri -->
                 <div class="card">
                     <div class="card-header">
@@ -281,35 +307,136 @@
                 </div>
             </div>
 
-            <!-- Dinamik İstasyon ve Toprak Nokta Karneleri -->
-            <div class="charts-grid">
-                <div class="card">
-                    <div class="card-header">
-                        <div>
-                            <h2 class="card-title">🌡️ İstasyon Bazlı İklim Karnesi (45 Aktif MGM İstasyonu)</h2>
-                            <p class="card-sub">2014–2024 kalite kontrollü gözlem serilerinden fenolojik evre ortalamaları</p>
-                        </div>
+            <!-- Yatay Toprak & Topoğrafya Nokta Karnesi (283 Nokta) -->
+            <div class="card" style="margin-bottom:18px;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">🪨 Toprak &amp; Topoğrafya Nokta Karnesi (283 Nokta)</h2>
+                        <p class="card-sub">Seçili örnekleme noktasının 7 model kriteri (pH, OM, EC, Tekstür, Derinlik, Eğim, Bakı) ve haritadaki konumu</p>
                     </div>
-                    <div class="karne-bar">
-                        <label for="selStation" style="font-size:12px; font-weight:700; color:#475569;">İstasyon Seç:</label>
+                </div>
+                <div class="karne-bar">
+                    <label for="selSoilPoint" style="font-size:12px; font-weight:700; color:#475569;">Nokta Seç:</label>
+                    <select id="selSoilPoint" class="karne-select" onchange="renderSoilKarne()"></select>
+                </div>
+                <div class="karne-horiz-grid">
+                    <div id="mapKarneSoil" class="karne-map"></div>
+                    <div id="soilKarneBody" style="font-size:12.5px; color:#475569;">Yükleniyor...</div>
+                </div>
+            </div>
+
+            <!-- İstasyon Keşif Bölgesi (Sabit Seçim Çubuğu + Yatay İstasyon Karnesi + Zaman Serisi Stüdyosu) -->
+            <div class="station-explorer-zone">
+                <div class="sticky-station-bar">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1 1 320px;">
+                        <label for="selStation" style="font-size:12.5px; font-weight:700; color:#0f172a; white-space:nowrap;">🌡️ İstasyon Seç (45 Aktif MGM):</label>
                         <select id="selStation" class="karne-select" onchange="renderStationKarne()"></select>
                     </div>
-                    <div id="stationKarneBody" style="font-size:12.5px; color:#475569;">Yükleniyor...</div>
+                    <div id="stickyStationBadge" style="font-size:12px; font-weight:600; color:#334155;">Yükleniyor...</div>
                 </div>
 
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title">🪨 Toprak &amp; Topoğrafya Nokta Karnesi (283 Nokta)</h2>
-                            <p class="card-sub">Seçili örnekleme noktasının laboratuvar toprak, DEM topoğrafya ve mevcut uygunluk profili</p>
+                            <h2 class="card-title">🌡️ İstasyon Bazlı İklim Karnesi (45 Aktif MGM İstasyonu)</h2>
+                            <p class="card-sub">2014–2024 kalite kontrollü gözlem serilerinden fenolojik evre ortalamaları ve istasyon konumu</p>
                         </div>
                     </div>
-                    <div class="karne-bar">
-                        <label for="selSoilPoint" style="font-size:12px; font-weight:700; color:#475569;">Nokta Seç:</label>
-                        <select id="selSoilPoint" class="karne-select" onchange="renderSoilKarne()"></select>
+                    <div class="karne-horiz-grid">
+                        <div id="mapKarneStation" class="karne-map"></div>
+                        <div id="stationKarneBody" style="font-size:12.5px; color:#475569;">Yükleniyor...</div>
                     </div>
-                    <div id="soilKarneBody" style="font-size:12.5px; color:#475569;">Yükleniyor...</div>
                 </div>
+
+                <!-- Seçili İstasyon İklim Zaman Serisi Stüdyosu (2014–2024) -->
+                <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title" id="titleStStudio">📈 Seçili İstasyon İklim Zaman Serisi Stüdyosu (2014–2024)</h2>
+                        <p class="card-sub" id="subStStudio">Yukarıdan seçtiğiniz veya haritadan tıkladığınız istasyonun 4 katmanlı QC temizlemeli gözlem verileri</p>
+                    </div>
+                    <div class="pill-group">
+                        <button id="btnStModeRange" class="pill-btn active" onclick="setStationStudioMode('range')">📅 Tarih Aralığı (Günlük/Aylık)</button>
+                        <button id="btnStModeYearly" class="pill-btn" onclick="setStationStudioMode('yearly')">📊 Yıllık Değişim (2014–2024)</button>
+                        <button id="btnStModePhen" class="pill-btn" onclick="setStationStudioMode('phenology')">🌾 Fenolojik Dönem Seyri</button>
+                    </div>
+                </div>
+
+                <!-- Alt Panel 1: Tarih Aralığı + Ürün Fenoloji Bantları -->
+                <div id="stPanelRange" class="studio-subpanel active">
+                    <div class="studio-toolbar">
+                        <label for="stDateStart" style="font-size:12px; font-weight:700; color:#475569;">Başlangıç:</label>
+                        <input type="date" id="stDateStart" class="date-input" min="2014-01-01" max="2024-11-14" value="2024-01-01" onchange="renderStationRangeChart()">
+                        <label for="stDateEnd" style="font-size:12px; font-weight:700; color:#475569;">Bitiş:</label>
+                        <input type="date" id="stDateEnd" class="date-input" min="2014-01-01" max="2024-11-14" value="2024-11-14" onchange="renderStationRangeChart()">
+                        <div class="year-pill-bar" style="margin-left:auto;">
+                            <button id="btnStYr2014" class="year-pill-btn" onclick="selectStationYear(2014)">2014</button>
+                            <button id="btnStYr2015" class="year-pill-btn" onclick="selectStationYear(2015)">2015</button>
+                            <button id="btnStYr2016" class="year-pill-btn" onclick="selectStationYear(2016)">2016</button>
+                            <button id="btnStYr2017" class="year-pill-btn" onclick="selectStationYear(2017)">2017</button>
+                            <button id="btnStYr2018" class="year-pill-btn" onclick="selectStationYear(2018)">2018</button>
+                            <button id="btnStYr2019" class="year-pill-btn" onclick="selectStationYear(2019)">2019</button>
+                            <button id="btnStYr2020" class="year-pill-btn" onclick="selectStationYear(2020)">2020</button>
+                            <button id="btnStYr2021" class="year-pill-btn" onclick="selectStationYear(2021)">2021</button>
+                            <button id="btnStYr2022" class="year-pill-btn" onclick="selectStationYear(2022)">2022</button>
+                            <button id="btnStYr2023" class="year-pill-btn" onclick="selectStationYear(2023)">2023</button>
+                            <button id="btnStYr2024" class="year-pill-btn active" onclick="selectStationYear(2024)">2024</button>
+                            <button id="btnStYrAll"  class="year-pill-btn" onclick="selectStationYear('all')">Tüm 10 Yıl</button>
+                        </div>
+                    </div>
+                    <div id="stRangeKpis" class="karne-kpis"></div>
+                    <div class="chart-wrap-tall"><canvas id="c2_stRange"></canvas></div>
+
+                    <!-- Seçili Yıl Buğday Fenoloji Bantlı Günlük Grafiği -->
+                    <div class="crop-season-box">
+                        <div class="subchart-title" id="titleC2CropBu">🌾 Ekmeklik Kışlık Buğday — 2023–2024 Sezonu Günlük Sıcaklık (Tmean) &amp; Yağış ve Ara Dönemler</div>
+                        <div id="ribbonC2CropBu" class="phase-ribbon"></div>
+                        <div class="chart-wrap" style="height:310px;"><canvas id="c2_stCropBu"></canvas></div>
+                    </div>
+
+                    <!-- Seçili Yıl Ayçiçeği Fenoloji Bantlı Günlük Grafiği -->
+                    <div class="crop-season-box">
+                        <div class="subchart-title" id="titleC2CropAy">🌻 Yağlık Ayçiçeği — 2024 Sezonu Günlük Maks. Sıcaklık (Tmax) &amp; Yağış ve Ara Dönemler</div>
+                        <div id="ribbonC2CropAy" class="phase-ribbon"></div>
+                        <div class="chart-wrap" style="height:310px;"><canvas id="c2_stCropAy"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Alt Panel 2: Yıllık Değişim -->
+                <div id="stPanelYearly" class="studio-subpanel">
+                    <div class="charts-grid" style="margin-bottom:0;">
+                        <div class="subchart-box">
+                            <div class="subchart-title">🌧️ Yıllık Toplam Yağış (mm) ve Ort./Maks. Sıcaklık (°C)</div>
+                            <div class="chart-wrap"><canvas id="c2_stYearly"></canvas></div>
+                        </div>
+                        <div class="subchart-box">
+                            <div class="subchart-title">🔥 Yıllık Sıcak Gün (≥ 30 °C) ve Aşırı Sıcak Gün (≥ 35 °C) Sayısı</div>
+                            <div class="chart-wrap"><canvas id="c2_stYearlyHot"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alt Panel 3: Fenolojik Dönem Seyri -->
+                <div id="stPanelPhen" class="studio-subpanel">
+                    <div class="studio-toolbar" style="justify-content:space-between;">
+                        <div style="font-size:12.5px; color:#334155;" id="subStPhenNote">WMO ≥%80 sezon tamlığı şartını sağlayan yılların Vejetatif (VS), Çiçeklenme (FS), Olgunlaşma (RS) ve Toplam (GC) seyri</div>
+                        <div class="pill-group">
+                            <button id="btnStPhenBu" class="pill-btn active" onclick="setStationPhenCrop('BUGDAY')">🌾 Buğday (Tmean &amp; Yağış)</button>
+                            <button id="btnStPhenAy" class="pill-btn" onclick="setStationPhenCrop('AYCICEGI')">🌻 Ayçiçeği (Tmax &amp; Yağış)</button>
+                        </div>
+                    </div>
+                    <div class="charts-grid" style="margin-bottom:0;">
+                        <div class="subchart-box">
+                            <div class="subchart-title" id="titleC2StPhenTemp">🌡️ Fenolojik Dönem Sıcaklıkları (°C)</div>
+                            <div class="chart-wrap"><canvas id="c2_stPhenTemp"></canvas></div>
+                        </div>
+                        <div class="subchart-box">
+                            <div class="subchart-title" id="titleC2StPhenRain">💧 Fenolojik Dönem Yağışları (mm)</div>
+                            <div class="chart-wrap"><canvas id="c2_stPhenRain"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             </div>
         </section>
 
@@ -395,19 +522,19 @@
                     <div class="slider-box">
                         <div class="slider-row">
                             <div class="slider-head"><span>🌡️ Sıcaklık Grubu (TVS, TFS, TRS, TGC)</span><span class="slider-pct" id="wiLblT">%38,6</span></div>
-                            <input type="range" id="wiSliderT" class="slider-track" min="5" max="80" step="0.5" value="38.6" oninput="onWhatIfSlider()">
+                            <input type="range" id="wiSliderT" class="slider-track" min="0" max="100" step="0.1" value="38.6" oninput="onWhatIfSlider('T')">
                         </div>
                         <div class="slider-row">
                             <div class="slider-head"><span>🌧️ Yağış Grubu (YVS, YFS, YRS, YGC)</span><span class="slider-pct" id="wiLblP">%38,6</span></div>
-                            <input type="range" id="wiSliderP" class="slider-track" min="5" max="80" step="0.5" value="38.6" oninput="onWhatIfSlider()">
+                            <input type="range" id="wiSliderP" class="slider-track" min="0" max="100" step="0.1" value="38.6" oninput="onWhatIfSlider('P')">
                         </div>
                         <div class="slider-row">
                             <div class="slider-head"><span>🪨 Toprak Grubu (OM, pH, Tekstür, EC, Derinlik)</span><span class="slider-pct" id="wiLblS">%16,9</span></div>
-                            <input type="range" id="wiSliderS" class="slider-track" min="2" max="70" step="0.5" value="16.9" oninput="onWhatIfSlider()">
+                            <input type="range" id="wiSliderS" class="slider-track" min="0" max="100" step="0.1" value="16.9" oninput="onWhatIfSlider('S')">
                         </div>
                         <div class="slider-row">
                             <div class="slider-head"><span>⛰️ Topografya Grubu (Eğim, Bakı)</span><span class="slider-pct" id="wiLblG">%5,9</span></div>
-                            <input type="range" id="wiSliderG" class="slider-track" min="1" max="50" step="0.5" value="5.9" oninput="onWhatIfSlider()">
+                            <input type="range" id="wiSliderG" class="slider-track" min="0" max="100" step="0.1" value="5.9" oninput="onWhatIfSlider('G')">
                         </div>
                         <div style="font-size:11.5px; color:#475569; margin-top:4px;" id="wiNormNote">Normalize edilmiş paylar: Sıcaklık %38,6 · Yağış %38,6 · Toprak %16,9 · Topoğrafya %5,9</div>
                     </div>
@@ -521,6 +648,7 @@
                     <label for="selVerimPoint" style="font-size:12px; font-weight:700; color:#475569;">Doğrulama Noktası Seç:</label>
                     <select id="selVerimPoint" class="karne-select" onchange="renderVerimPointKarne()"></select>
                 </div>
+                <div id="mapKarneVerim" class="karne-map"></div>
                 <div id="verimPointKarneBody" style="font-size:12.5px; color:#475569;">Yükleniyor...</div>
             </div>
         </section>
@@ -558,7 +686,7 @@
             <!-- BÖLÜM B: DİNAMİK ETKİLEŞİMLİ KEŞİF ALANI -->
             <div class="section-divider dynamic">🎛️ BÖLÜM B — Dinamik Senaryo, Model ve Dönem Keşif Alanı (Aşağıdaki Tüm Kartlar, Grafikler ve Tablolar Seçiminize Göre Anlık Güncellenir)</div>
 
-            <div class="filter-panel">
+            <div class="filter-panel sticky-proj-bar">
                 <div class="filter-3col">
                     <div>
                         <span class="filter-box-lbl">1. İklim Senaryosu (SSP)</span>
@@ -697,6 +825,7 @@
                     <label for="selProjPoint" style="font-size:12px; font-weight:700; color:#475569;">Nokta Seç:</label>
                     <select id="selProjPoint" class="karne-select" onchange="renderProjPointKarne()"></select>
                 </div>
+                <div id="mapKarneProj" class="karne-map"></div>
                 <div id="projPointKarneBody" style="font-size:12.5px; color:#475569;">Yükleniyor...</div>
             </div>
 
@@ -812,6 +941,7 @@
                         <label for="selCalcPoint" style="font-size:12px; font-weight:700; color:#475569;">Hesaplanacak Noktayı Seç (283 Nokta):</label>
                         <select id="selCalcPoint" class="karne-select" onchange="renderCalcPointKarne()"></select>
                     </div>
+                    <div id="mapKarneCalc" class="karne-map"></div>
                     <div id="calcPointKpis" class="karne-kpis"></div>
                     <div class="table-wrap">
                         <table class="dash-table" id="tblSampleT06">
@@ -840,6 +970,6 @@
         </section>
     </main>
 
-    <script src="assets/js/dashboard.js?v=4" charset="UTF-8"></script>
+    <script src="assets/js/dashboard.js?v=10" charset="UTF-8"></script>
 </body>
 </html>

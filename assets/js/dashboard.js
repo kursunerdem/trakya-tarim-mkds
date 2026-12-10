@@ -18,17 +18,134 @@ let critSeriesCrop = 'bugday';
 let projPointCrop = 'bugday';
 let projShowAllRows = false;
 let limitCrop = 'BUGDAY';
+let stStudioMode = 'range';
+let stPhenCrop = 'BUGDAY';
+let selectedStationYear = 2024;
+let activeStationMeta = null;
+let activeStationSeries = null;
 
 const charts = {};
 const dataCache = {};
+const miniMaps = {};
+
+const phenBandsPlugin = {
+    id: 'phenBandsPlugin',
+    beforeDatasetsDraw(chart) {
+        const bands = (chart.options && chart.options.plugins && chart.options.plugins.phenBands) || [];
+        const xScale = chart.scales && chart.scales.x;
+        const area = chart.chartArea;
+        if (!bands.length || !xScale || !area) return;
+        const ctx = chart.ctx;
+        const nTicks = (chart.data && chart.data.labels) ? chart.data.labels.length : 0;
+        const stepHalf = nTicks > 1 ? Math.abs(xScale.getPixelForValue(1) - xScale.getPixelForValue(0)) / 2 : 0;
+
+        ctx.save();
+        bands.forEach(b => {
+            if (b.startIdx < 0 || b.endIdx < b.startIdx) return;
+            const rawX1 = xScale.getPixelForValue(b.startIdx) - stepHalf;
+            const rawX2 = xScale.getPixelForValue(b.endIdx) + stepHalf;
+            const x1 = Math.max(area.left, rawX1);
+            const x2 = Math.min(area.right, rawX2);
+            const w = x2 - x1;
+            if (w <= 1) return;
+
+            ctx.fillStyle = b.bg;
+            ctx.fillRect(x1, area.top, w, area.bottom - area.top);
+
+            ctx.strokeStyle = b.border;
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(x1, area.top);
+            ctx.lineTo(x1, area.bottom);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (w >= 46) {
+                ctx.fillStyle = b.textColor || '#0f172a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(b.label, x1 + w / 2, area.top + 14);
+            }
+        });
+        ctx.restore();
+    }
+};
 
 async function loadStaticJson(relPath) {
     if (dataCache[relPath]) return dataCache[relPath];
-    const res = await fetch(`${relPath}?v=4`, { cache: 'no-store' });
+    const res = await fetch(`${relPath}?v=10`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${relPath})`);
     const parsed = await res.json();
     dataCache[relPath] = parsed;
     return parsed;
+}
+
+function renderMiniMap({ id, features, selectedId, accentColor = '#2563eb', getId, getLabel, getDotColor, onSelect }) {
+    const el = document.getElementById(id);
+    if (!el || typeof L === 'undefined') return;
+
+    if (!miniMaps[id]) {
+        const map = L.map(id, { zoomControl: true, attributionControl: false, scrollWheelZoom: false }).setView([41.32, 27.35], 8);
+        const gHybrid  = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] }).addTo(map);
+        const gSat     = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] });
+        const gStreets = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] });
+        const oTopo    = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 });
+        L.control.layers({
+            '🛰️ Hibrit': gHybrid,
+            '🌍 Uydu': gSat,
+            '🗺️ Sokak': gStreets,
+            '⛰️ Topoğrafya': oTopo
+        }, null, { collapsed: true, position: 'topright' }).addTo(map);
+        const layer = L.layerGroup().addTo(map);
+        miniMaps[id] = { map, layer };
+    }
+
+    const { map, layer } = miniMaps[id];
+    layer.clearLayers();
+
+    let selLatLon = null;
+    let selLabel = '';
+    const sid = String(selectedId);
+
+    (features || []).forEach(f => {
+        const coords = f.geometry && f.geometry.coordinates;
+        if (!coords || coords.length < 2) return;
+        const fid = String(getId(f));
+        const lat = Number(coords[1]), lon = Number(coords[0]);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+        const lbl = getLabel(f);
+        if (fid === sid) {
+            selLatLon = [lat, lon];
+            selLabel = lbl;
+            return;
+        }
+        const dotColor = getDotColor ? getDotColor(f) : '#38bdf8';
+        const mk = L.circleMarker([lat, lon], {
+            radius: 4.5,
+            weight: 1.4,
+            color: '#ffffff',
+            fillColor: dotColor,
+            fillOpacity: 0.85
+        });
+        mk.bindTooltip(lbl, { direction: 'top', offset: [0, -4] });
+        mk.on('click', () => { if (onSelect) onSelect(fid); });
+        mk.addTo(layer);
+    });
+
+    if (selLatLon) {
+        const selMk = L.circleMarker(selLatLon, {
+            radius: 8.5,
+            weight: 2.5,
+            color: '#ffffff',
+            fillColor: accentColor,
+            fillOpacity: 1
+        });
+        selMk.bindTooltip(selLabel, { permanent: true, direction: 'top', offset: [0, -8] });
+        selMk.addTo(layer);
+        map.setView(selLatLon, 9, { animate: false });
+    }
+    setTimeout(() => map.invalidateSize(), 80);
 }
 
 function fmtTr(val, dec = 2) {
@@ -115,6 +232,7 @@ window.openDashTab = function (tabId) {
     if (btn) btn.classList.add('active');
 
     if (dashData) renderTabContent(tabId);
+    setTimeout(() => Object.values(miniMaps).forEach(m => m && m.map && m.map.invalidateSize()), 120);
 };
 
 function renderTabContent(tabId) {
@@ -352,6 +470,20 @@ window.renderStationKarne = async function () {
         }
         const f = features.find(x => String(x.properties.id) === String(sel.value)) || features[0];
         const p = f.properties;
+        const badgeEl = document.getElementById('stickyStationBadge');
+        if (badgeEl) {
+            badgeEl.innerHTML = `Rakım: <b>${p.rakim} m</b> &nbsp;·&nbsp; Buğday GC: <b>${fmtTr(p.tgc_b, 2)} °C / ${fmtTr(p.ygc_b, 1)} mm</b> &nbsp;·&nbsp; Ayçiçeği FS: <b>${fmtTr(p.tfs_ac, 2)} °C / ${fmtTr(p.yfs_ac, 1)} mm</b>`;
+        }
+        renderMiniMap({
+            id: 'mapKarneStation',
+            features,
+            selectedId: p.id,
+            accentColor: '#2563eb',
+            getId: x => x.properties.id,
+            getLabel: x => `${x.properties.istasyon_adi} (${x.properties.id})`,
+            getDotColor: () => '#60a5fa',
+            onSelect: (fid) => { sel.value = fid; renderStationKarne(); }
+        });
         body.innerHTML = `
             <div class="karne-kpis">
                 <div class="mini-kpi"><div class="mini-kpi-lbl">İstasyon &amp; Rakım</div><div class="mini-kpi-val">${p.istasyon_adi}</div><div class="mini-kpi-sub">Kod: ${p.id} · ${p.rakim} m</div></div>
@@ -371,10 +503,365 @@ window.renderStationKarne = async function () {
                 </table>
             </div>
         `;
+        loadAndRenderStationStudio(p);
     } catch (e) {
         body.textContent = 'İstasyon verisi yüklenemedi: ' + e.message;
     }
 };
+
+window.setStationStudioMode = function (mode) {
+    stStudioMode = mode;
+    document.getElementById('btnStModeRange').classList.toggle('active', mode === 'range');
+    document.getElementById('btnStModeYearly').classList.toggle('active', mode === 'yearly');
+    document.getElementById('btnStModePhen').classList.toggle('active', mode === 'phenology');
+    document.getElementById('stPanelRange').classList.toggle('active', mode === 'range');
+    document.getElementById('stPanelYearly').classList.toggle('active', mode === 'yearly');
+    document.getElementById('stPanelPhen').classList.toggle('active', mode === 'phenology');
+    renderActiveStationStudioCharts();
+};
+
+window.selectStationYear = function (yr) {
+    for (let y = 2014; y <= 2024; y++) {
+        const b = document.getElementById('btnStYr' + y);
+        if (b) b.classList.toggle('active', yr !== 'all' && Number(yr) === y);
+    }
+    const bAll = document.getElementById('btnStYrAll');
+    if (bAll) bAll.classList.toggle('active', yr === 'all');
+
+    const sEl = document.getElementById('stDateStart');
+    const eEl = document.getElementById('stDateEnd');
+    if (yr === 'all') {
+        sEl.value = '2014-01-01';
+        eEl.value = '2024-11-14';
+    } else {
+        const yNum = Number(yr);
+        selectedStationYear = yNum;
+        sEl.value = `${yNum}-01-01`;
+        eEl.value = (yNum === 2024) ? '2024-11-14' : `${yNum}-12-31`;
+    }
+    renderStationRangeChart();
+};
+
+function renderStationCropSeasonCharts() {
+    if (!activeStationSeries) return;
+    const daily = activeStationSeries.daily || [];
+    const yr = selectedStationYear || 2024;
+
+    const buildCropBandChart = ({ canvasId, chartKey, titleId, ribbonId, titleText, startDate, endDate, tempIdx, tempLabel, phases }) => {
+        const titleEl = document.getElementById(titleId);
+        const ribEl = document.getElementById(ribbonId);
+        if (titleEl) titleEl.textContent = titleText;
+
+        const rows = daily.filter(r => r[0] >= startDate && r[0] <= endDate);
+        if (!rows.length) {
+            if (ribEl) ribEl.innerHTML = '<span class="phase-chip">Bu sezon için istasyonda yeterli günlük kayıt yok</span>';
+            killChart(chartKey);
+            return;
+        }
+
+        const bands = [];
+        const chips = [];
+        const rowPhaseNames = rows.map(() => '');
+
+        let gcSumT = 0, gcCntT = 0, gcRain = 0;
+        rows.forEach(r => {
+            if (r[tempIdx] !== null && r[tempIdx] !== undefined) { gcSumT += r[tempIdx]; gcCntT++; }
+            if (r[3] !== null && r[3] !== undefined) gcRain += r[3];
+        });
+
+        phases.forEach(ph => {
+            let sIdx = -1, eIdx = -1, sumT = 0, cntT = 0, sumR = 0;
+            rows.forEach((r, idx) => {
+                if (r[0] >= ph.from && r[0] <= ph.to) {
+                    if (sIdx === -1) sIdx = idx;
+                    eIdx = idx;
+                    rowPhaseNames[idx] = ph.label;
+                    if (r[tempIdx] !== null && r[tempIdx] !== undefined) { sumT += r[tempIdx]; cntT++; }
+                    if (r[3] !== null && r[3] !== undefined) sumR += r[3];
+                }
+            });
+            if (sIdx >= 0 && eIdx >= sIdx) {
+                bands.push({
+                    startIdx: sIdx,
+                    endIdx: eIdx,
+                    label: ph.shortLabel,
+                    bg: ph.bg,
+                    border: ph.border,
+                    textColor: ph.textColor
+                });
+                const tStr = cntT ? `${fmtTr(sumT / cntT, 1)} °C` : '-';
+                chips.push(`<span class="phase-chip ${ph.chipCls}">${ph.label} (${ph.dates}): ${tStr} · ${fmtTr(sumR, 1)} mm</span>`);
+            }
+        });
+        chips.push(`<span class="phase-chip ph-gc">Toplam Döngü (GC): ${gcCntT ? fmtTr(gcSumT / gcCntT, 1) + ' °C' : '-'} · ${fmtTr(gcRain, 1)} mm</span>`);
+        if (ribEl) ribEl.innerHTML = chips.join('');
+
+        const xLabels = rows.map(r => `${r[0].slice(8, 10)}.${r[0].slice(5, 7)}`);
+        makeChart(chartKey, canvasId, {
+            data: {
+                labels: xLabels,
+                datasets: [
+                    { type: 'bar',  label: 'Günlük Yağış (mm)', data: rows.map(r => r[3] ?? 0), backgroundColor: '#2563eb', yAxisID: 'yR', order: 2 },
+                    { type: 'line', label: tempLabel,           data: rows.map(r => r[tempIdx]), borderColor: '#dc2626', backgroundColor: '#dc2626', borderWidth: 2.2, pointRadius: 0, spanGaps: true, tension: 0.15, yAxisID: 'yT', order: 1 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                layout: { padding: { top: 6 } },
+                scales: {
+                    x: { ticks: { maxTicksLimit: 14 } },
+                    yR: { type: 'linear', position: 'left', min: 0, title: { display: true, text: 'Günlük Yağış (mm)' } },
+                    yT: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: tempLabel } }
+                },
+                plugins: {
+                    phenBands: bands,
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => {
+                                const idx = items[0].dataIndex;
+                                const ph = rowPhaseNames[idx] ? ` — ${rowPhaseNames[idx]}` : '';
+                                return `${rows[idx][0]}${ph}`;
+                            }
+                        }
+                    }
+                }
+            },
+            plugins: [phenBandsPlugin]
+        });
+    };
+
+    const harvY = (yr === 2014) ? 2015 : yr;
+    const sowY  = harvY - 1;
+    const buNote = (yr === 2014) ? '2014–2015 Sezonu (İlk Tam Kışlık Döngü)' : `${sowY}–${harvY} Sezonu`;
+
+    buildCropBandChart({
+        canvasId: 'c2_stCropBu',
+        chartKey: 'c2_stCropBu',
+        titleId: 'titleC2CropBu',
+        ribbonId: 'ribbonC2CropBu',
+        titleText: `🌾 Ekmeklik Kışlık Buğday — ${buNote} Günlük Ortalama Sıcaklık (Tmean) & Yağış ve Ara Dönemler (10 Kas – 09 Tem)`,
+        startDate: `${sowY}-11-10`,
+        endDate:   `${harvY}-07-09`,
+        tempIdx: 1,
+        tempLabel: 'Ort. Sıcaklık Tmean (°C)',
+        phases: [
+            { label: 'Vejetatif (VS)',    shortLabel: 'Vejetatif (VS)', dates: '10 Kas–09 Mar', from: `${sowY}-11-10`,  to: `${harvY}-03-09`, bg: 'rgba(13, 148, 136, 0.11)',  border: 'rgba(13, 148, 136, 0.55)',  textColor: '#0f766e', chipCls: 'ph-vs' },
+            { label: 'Ara Dönem (Bahar)', shortLabel: 'Ara Dönem',      dates: '10 Mar–30 Nis', from: `${harvY}-03-10`, to: `${harvY}-04-30`, bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(100, 116, 139, 0.50)', textColor: '#475569', chipCls: 'ph-gap' },
+            { label: 'Çiçeklenme (FS)',   shortLabel: 'Çiçeklenme (FS)',dates: '01 May–14 Haz', from: `${harvY}-05-01`, to: `${harvY}-06-14`, bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(217, 119, 6, 0.65)',   textColor: '#b45309', chipCls: 'ph-fs' },
+            { label: 'Olgunlaşma (RS)',   shortLabel: 'Olgunlaşma (RS)',dates: '15 Haz–09 Tem', from: `${harvY}-06-15`, to: `${harvY}-07-09`, bg: 'rgba(220, 38, 38, 0.13)',  border: 'rgba(220, 38, 38, 0.60)',   textColor: '#b91c1c', chipCls: 'ph-rs' }
+        ]
+    });
+
+    buildCropBandChart({
+        canvasId: 'c2_stCropAy',
+        chartKey: 'c2_stCropAy',
+        titleId: 'titleC2CropAy',
+        ribbonId: 'ribbonC2CropAy',
+        titleText: `🌻 Yağlık Ayçiçeği — ${yr} Sezonu Günlük Maksimum Sıcaklık (Tmax) & Yağış ve Ara Dönemler (15 Mar – 17 Tem)`,
+        startDate: `${yr}-03-15`,
+        endDate:   `${yr}-07-17`,
+        tempIdx: 2,
+        tempLabel: 'Maks. Sıcaklık Tmax (°C)',
+        phases: [
+            { label: 'Vejetatif (VS)',    shortLabel: 'Vejetatif (VS)', dates: '15 Mar–18 May', from: `${yr}-03-15`, to: `${yr}-05-18`, bg: 'rgba(13, 148, 136, 0.11)',  border: 'rgba(13, 148, 136, 0.55)',  textColor: '#0f766e', chipCls: 'ph-vs' },
+            { label: 'Çiçeklenme (FS)',   shortLabel: 'Çiçeklenme (FS)',dates: '19 May–07 Haz', from: `${yr}-05-19`, to: `${yr}-06-07`, bg: 'rgba(245, 158, 11, 0.18)', border: 'rgba(217, 119, 6, 0.70)',   textColor: '#b45309', chipCls: 'ph-fs' },
+            { label: 'Ara Dönem',         shortLabel: 'Ara Dönem',      dates: '08 Haz–27 Haz', from: `${yr}-06-08`, to: `${yr}-06-27`, bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(100, 116, 139, 0.50)', textColor: '#475569', chipCls: 'ph-gap' },
+            { label: 'Olgunlaşma (RS)',   shortLabel: 'Olgunlaşma (RS)',dates: '28 Haz–17 Tem', from: `${yr}-06-28`, to: `${yr}-07-17`, bg: 'rgba(220, 38, 38, 0.13)',  border: 'rgba(220, 38, 38, 0.60)',   textColor: '#b91c1c', chipCls: 'ph-rs' }
+        ]
+    });
+}
+
+window.setStationPhenCrop = function (crop) {
+    stPhenCrop = crop;
+    document.getElementById('btnStPhenBu').classList.toggle('active', crop === 'BUGDAY');
+    document.getElementById('btnStPhenAy').classList.toggle('active', crop === 'AYCICEGI');
+    renderStationPhenCharts();
+};
+
+async function loadAndRenderStationStudio(stProps) {
+    activeStationMeta = stProps;
+    const titleEl = document.getElementById('titleStStudio');
+    if (titleEl) titleEl.textContent = `📈 ${stProps.istasyon_adi} (${stProps.id} · Rakım ${stProps.rakim} m) — İklim Zaman Serisi Stüdyosu`;
+    try {
+        activeStationSeries = await loadStaticJson(`data/istasyon_gunluk/${stProps.id}.json`);
+        renderActiveStationStudioCharts();
+    } catch (e) {
+        const subEl = document.getElementById('subStStudio');
+        if (subEl) subEl.textContent = 'İstasyon günlük serisi yüklenemedi: ' + e.message;
+    }
+}
+
+function renderActiveStationStudioCharts() {
+    if (!activeStationSeries) return;
+    if (stStudioMode === 'range') renderStationRangeChart();
+    else if (stStudioMode === 'yearly') renderStationYearlyCharts();
+    else if (stStudioMode === 'phenology') renderStationPhenCharts();
+}
+
+window.renderStationRangeChart = function () {
+    if (!activeStationSeries) return;
+    const sEl = document.getElementById('stDateStart');
+    const eEl = document.getElementById('stDateEnd');
+    let dStart = sEl.value || '2024-01-01';
+    let dEnd   = eEl.value || '2024-11-14';
+    if (dStart > dEnd) { const tmp = dStart; dStart = dEnd; dEnd = tmp; }
+    const endYr = Number(dEnd.slice(0, 4));
+    if (dStart.slice(0, 4) === dEnd.slice(0, 4) && endYr >= 2014 && endYr <= 2024) {
+        selectedStationYear = endYr;
+    }
+
+    const rows = (activeStationSeries.daily || []).filter(r => r[0] >= dStart && r[0] <= dEnd);
+    let sumRain = 0, sumTm = 0, cntTm = 0, maxTx = -999, cnt30 = 0, cnt35 = 0;
+    rows.forEach(r => {
+        if (r[1] !== null && r[1] !== undefined) { sumTm += r[1]; cntTm++; }
+        if (r[2] !== null && r[2] !== undefined) {
+            if (r[2] > maxTx) maxTx = r[2];
+            if (r[2] >= 30) cnt30++;
+            if (r[2] >= 35) cnt35++;
+        }
+        if (r[3] !== null && r[3] !== undefined) sumRain += r[3];
+    });
+    const avgTm = cntTm > 0 ? (sumTm / cntTm) : null;
+
+    document.getElementById('stRangeKpis').innerHTML = `
+        <div class="mini-kpi"><div class="mini-kpi-lbl">Seçili Aralık &amp; Gün</div><div class="mini-kpi-val">${rows.length} gün</div><div class="mini-kpi-sub">${dStart} → ${dEnd}</div></div>
+        <div class="mini-kpi"><div class="mini-kpi-lbl">Toplam QC Yağış</div><div class="mini-kpi-val">${fmtTr(sumRain, 1)} mm</div><div class="mini-kpi-sub">Şüpheli taşmalar ayıklanmıştır</div></div>
+        <div class="mini-kpi"><div class="mini-kpi-lbl">Dönem Ort. Sıcaklığı</div><div class="mini-kpi-val">${avgTm !== null ? fmtTr(avgTm, 2) + ' °C' : 'Veri Yok'}</div><div class="mini-kpi-sub">En Yüksek Tmax: ${maxTx > -900 ? fmtTr(maxTx, 1) + ' °C' : '-'}</div></div>
+        <div class="mini-kpi"><div class="mini-kpi-lbl">Sıcak Gün Sayısı</div><div class="mini-kpi-val">≥30°C: ${cnt30} gün</div><div class="mini-kpi-sub">Aşırı (≥35°C): ${cnt35} gün</div></div>
+    `;
+
+    const isMonthly = rows.length > 400;
+    const subEl = document.getElementById('subStStudio');
+    if (subEl) {
+        subEl.textContent = isMonthly
+            ? `Aylık Özet Modu (${rows.length} gün → aylara toplulaştırıldı) · 4 katmanlı QC temizlemeli gözlem verisi`
+            : `Günlük Gözlem Modu (${rows.length} gün) · 4 katmanlı QC temizlemeli günlük Tmean, Tmax ve Yağış`;
+    }
+
+    let labels = [], tmeanData = [], tmaxData = [], rainData = [];
+    if (isMonthly) {
+        const buckets = new Map();
+        rows.forEach(r => {
+            const ym = r[0].slice(0, 7);
+            if (!buckets.has(ym)) buckets.set(ym, { tmS: 0, tmN: 0, txS: 0, txN: 0, prS: 0 });
+            const b = buckets.get(ym);
+            if (r[1] !== null) { b.tmS += r[1]; b.tmN++; }
+            if (r[2] !== null) { b.txS += r[2]; b.txN++; }
+            if (r[3] !== null) { b.prS += r[3]; }
+        });
+        buckets.forEach((b, ym) => {
+            labels.push(ym);
+            tmeanData.push(b.tmN ? Number((b.tmS / b.tmN).toFixed(2)) : null);
+            tmaxData.push(b.txN ? Number((b.txS / b.txN).toFixed(2)) : null);
+            rainData.push(Number(b.prS.toFixed(1)));
+        });
+    } else {
+        labels = rows.map(r => r[0]);
+        tmeanData = rows.map(r => r[1]);
+        tmaxData  = rows.map(r => r[2]);
+        rainData  = rows.map(r => r[3] ?? 0);
+    }
+
+    makeChart('c2_stRange', 'c2_stRange', {
+        data: {
+            labels,
+            datasets: [
+                { type: 'bar',  label: isMonthly ? 'Aylık Yağış (mm)' : 'Günlük Yağış (mm)', data: rainData,  backgroundColor: '#3b82f6', yAxisID: 'yR', order: 3 },
+                { type: 'line', label: 'Maks. Sıcaklık Tmax (°C)', data: tmaxData,  borderColor: '#dc2626', backgroundColor: '#dc2626', borderWidth: 2, pointRadius: isMonthly ? 2.5 : 0, spanGaps: true, yAxisID: 'yT', order: 1 },
+                { type: 'line', label: 'Ort. Sıcaklık Tmean (°C)', data: tmeanData, borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2, pointRadius: isMonthly ? 2 : 0,   spanGaps: true, yAxisID: 'yT', order: 2 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                yR: { type: 'linear', position: 'left',  min: 0, title: { display: true, text: isMonthly ? 'Aylık Yağış (mm)' : 'Günlük Yağış (mm)' } },
+                yT: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Sıcaklık (°C)' } }
+            }
+        }
+    });
+
+    renderStationCropSeasonCharts();
+};
+
+function renderStationYearlyCharts() {
+    const yrs = activeStationSeries.yearly || [];
+    const lbls = yrs.map(y => Number(y.yil) === 2024 ? '2024*' : String(y.yil));
+    makeChart('c2_stYearly', 'c2_stYearly', {
+        data: {
+            labels: lbls,
+            datasets: [
+                { type: 'bar',  label: 'Yıllık Yağış (mm)',  data: yrs.map(y => y.rain),  backgroundColor: '#3b82f6', yAxisID: 'yR', order: 3 },
+                { type: 'line', label: 'Ort. Tmax (°C)',     data: yrs.map(y => y.tmax),  borderColor: '#dc2626', borderWidth: 2.5, pointRadius: 3.5, yAxisID: 'yT', order: 1 },
+                { type: 'line', label: 'Ort. Tmean (°C)',    data: yrs.map(y => y.tmean), borderColor: '#f59e0b', borderWidth: 2.5, pointRadius: 3.5, yAxisID: 'yT', order: 2 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                yR: { type: 'linear', position: 'left', min: 0, title: { display: true, text: 'Yağış (mm)' } },
+                yT: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Sıcaklık (°C)' } }
+            }
+        }
+    });
+
+    makeChart('c2_stYearlyHot', 'c2_stYearlyHot', {
+        type: 'bar',
+        data: {
+            labels: lbls,
+            datasets: [
+                { label: 'Sıcak Gün (≥ 30 °C)',       data: yrs.map(y => y.g30), backgroundColor: '#f59e0b' },
+                { label: 'Aşırı Sıcak Gün (≥ 35 °C)', data: yrs.map(y => y.g35), backgroundColor: '#b91c1c' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 0, title: { display: true, text: 'Gün Sayısı / Yıl' } } }
+        }
+    });
+}
+
+function renderStationPhenCharts() {
+    if (!activeStationSeries) return;
+    const isBu = stPhenCrop === 'BUGDAY';
+    const rows = (activeStationSeries.phenology && activeStationSeries.phenology[stPhenCrop]) || [];
+    const lbls = rows.map(r => r.yil);
+    document.getElementById('titleC2StPhenTemp').textContent = `🌡️ ${isBu ? 'Buğday (Tmean)' : 'Ayçiçeği (Tmax)'} Fenolojik Sıcaklık Seyri (°C)`;
+    document.getElementById('titleC2StPhenRain').textContent = `💧 ${isBu ? 'Buğday' : 'Ayçiçeği'} Fenolojik Yağış Seyri (mm)`;
+
+    makeChart('c2_stPhenTemp', 'c2_stPhenTemp', {
+        type: 'line',
+        data: {
+            labels: lbls,
+            datasets: [
+                { label: 'Olgunlaşma (RS)', data: rows.map(r => r.trs), borderColor: '#dc2626', borderWidth: 2.5, spanGaps: true, tension: 0.2 },
+                { label: 'Çiçeklenme (FS)', data: rows.map(r => r.tfs), borderColor: '#ea580c', borderWidth: 2.5, spanGaps: true, tension: 0.2 },
+                { label: 'Büyüme (GC)',     data: rows.map(r => r.tgc), borderColor: '#2563eb', borderWidth: 2.5, spanGaps: true, tension: 0.2 },
+                { label: 'Vejetatif (VS)',  data: rows.map(r => r.tvs), borderColor: '#0d9488', borderWidth: 2.5, spanGaps: true, tension: 0.2 }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: 'Sıcaklık (°C)' } } } }
+    });
+
+    makeChart('c2_stPhenRain', 'c2_stPhenRain', {
+        type: 'bar',
+        data: {
+            labels: lbls,
+            datasets: [
+                { label: 'Vejetatif (YVS)',  data: rows.map(r => r.yvs), backgroundColor: '#0284c7' },
+                { label: 'Çiçeklenme (YFS)', data: rows.map(r => r.yfs), backgroundColor: '#f59e0b' },
+                { label: 'Olgunlaşma (YRS)', data: rows.map(r => r.yrs), backgroundColor: '#dc2626' },
+                { label: 'Toplam (YGC)',     data: rows.map(r => r.ygc), backgroundColor: '#1e3a8a' }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, title: { display: true, text: 'Yağış (mm)' } } } }
+    });
+}
 
 window.renderSoilKarne = async function () {
     const sel = document.getElementById('selSoilPoint');
@@ -403,18 +890,70 @@ window.renderSoilKarne = async function () {
         const bp = (buGj.features.find(x => String(x.properties.id) === pid) || {}).properties || {};
         const ap = (ayGj.features.find(x => String(x.properties.id) === pid) || {}).properties || {};
 
+        renderMiniMap({
+            id: 'mapKarneSoil',
+            features,
+            selectedId: tp.id,
+            accentColor: '#b45309',
+            getId: x => x.properties.id,
+            getLabel: x => `${x.properties.kod} (${regionFromKod(x.properties.kod)})`,
+            getDotColor: () => '#a16207',
+            onSelect: (fid) => { sel.value = fid; renderSoilKarne(); }
+        });
+
+        const phVal = Number(tp.ph || 0);
+        const phNote = phVal < 6.5 ? 'Asidik' : (phVal <= 7.5 ? 'Nötr / İdeal' : (phVal <= 8.2 ? 'Hafif Alkali' : 'Kuvvetli Alkali'));
+        const omVal = Number(tp.om || 0);
+        const omNote = omVal >= 2.0 ? 'Yeterli / İyi' : (omVal >= 1.0 ? 'Orta-Düşük' : 'Düşük');
         const kil = Number(tp.f__kil || 0), silt = Number(tp.f_silt || 0), kum = Number(tp.f_kum || 0);
         const ecDs = Number(tp.ec || 0) / 1000.0;
+        const ecNote = ecDs <= 0.40 ? 'Tuzsuz' : (ecDs <= 2.0 ? 'Hafif Tuzlu' : 'Yüksek Tuzluluk');
         const egimOrt = Number(tp.ortalama_egim || tp.egim || 0);
         const bakiYon = tp.ortalama_baki_yon || tp.aspect_direction || '-';
-        const is98 = (tp.verim_analiz === true || tp.verim_analiz === 't');
+        const bakiDeg = tp.ortalama_baki !== null && tp.ortalama_baki !== undefined ? fmtTr(tp.ortalama_baki, 0) + '°' : '-';
+        const depMap = { A: 'Derin (>90 cm)', B: 'Orta (50–90 cm)', C: 'Sığ (20–50 cm)', D: 'Çok Sığ (<20 cm)' };
+        const depTxt = depMap[String(tp.derinlik_val || '').trim()] || tp.derinlik_val || '-';
+
+        const wByCode = {};
+        (dashData.ahp_weights_exact || []).forEach(w => { wByCode[w.kod] = w; });
+        const critRows = [
+            { kod: 'w_toprak_ph',       ad: 'Toprak Reaksiyonu (pH)',    val: fmtTr(phVal, 2),                 desc: `${phNote} (Kireç: %${fmtTr(tp['kireç'], 2)})` },
+            { kod: 'w_toprak_om',       ad: 'Organik Madde (OM)',        val: `%${fmtTr(omVal, 2)}`,           desc: omNote },
+            { kod: 'w_toprak_ec',       ad: 'Elektriksel İletkenlik (EC)',val: `${fmtTr(ecDs, 3)} dS/m`,       desc: `${ecNote} (Ham: ${fmtTr(tp.ec, 1)} µS/cm)` },
+            { kod: 'w_toprak_tekstur',  ad: 'Toprak Tekstürü (Bünye)',   val: tp.texture || '-',               desc: `${tp.t || '-'} (Kil %${fmtTr(kil,1)} · Silt %${fmtTr(silt,1)} · Kum %${fmtTr(kum,1)})` },
+            { kod: 'w_toprak_derinlik', ad: 'Toprak Derinliği',          val: `${tp.derinlik_val} (${tp.td} cm)`, desc: depTxt },
+            { kod: 'w_topo_egim',       ad: 'Arazi Eğimi',               val: `%${fmtTr(egimOrt, 2)}`,         desc: `100 m tampon ortalama eğimi (noktasal: %${fmtTr(tp.egim, 2)})` },
+            { kod: 'w_topo_baki',       ad: 'Arazi Bakısı (Yön)',        val: bakiYon,                         desc: `100 m ortalama bakı açısı: ${bakiDeg}` }
+        ];
+
+        let sumBu7 = 0, sumAy7 = 0;
+        const rowsHtml = critRows.map(cr => {
+            const wm = wByCode[cr.kod];
+            const cKey = wm ? wm.cls_key : '';
+            const wVal = wm ? wm.w : 0;
+            const buCls = bp[cKey] || '-';
+            const ayCls = ap[cKey] || '-';
+            const buK = wVal * faoScore(buCls);
+            const ayK = wVal * faoScore(ayCls);
+            sumBu7 += buK;
+            sumAy7 += ayK;
+            return `
+                <tr>
+                    <td><b>${cr.ad}</b></td>
+                    <td><b>${cr.val}</b></td>
+                    <td>${cr.desc}</td>
+                    <td>${clsPill(buCls)} &nbsp;<b>${fmtTr(buK, 2)} p</b></td>
+                    <td>${clsPill(ayCls)} &nbsp;<b>${fmtTr(ayK, 2)} p</b></td>
+                </tr>
+            `;
+        }).join('');
 
         body.innerHTML = `
             <div class="karne-kpis">
-                <div class="mini-kpi"><div class="mini-kpi-lbl">Nokta &amp; Bölge</div><div class="mini-kpi-val">${tp.kod} (id=${tp.id})</div><div class="mini-kpi-sub">${regionFromKod(tp.kod)} · ${is98 ? '98 Doğrulama Noktası' : 'Genel Ağ'}</div></div>
-                <div class="mini-kpi"><div class="mini-kpi-lbl">Buğday Uygunluğu</div><div class="mini-kpi-val">${fmtTr(bp.puan, 2)} ${clsPill(bp['Genel Uygunluk Sınıfı'])}</div><div class="mini-kpi-sub">pH ${fmtTr(tp.ph, 2)} (${bp['Toprak pH Sınıfı'] || '-'})</div></div>
-                <div class="mini-kpi"><div class="mini-kpi-lbl">Ayçiçeği Uygunluğu</div><div class="mini-kpi-val">${fmtTr(ap.puan, 2)} ${clsPill(ap['Genel Uygunluk Sınıfı'])}</div><div class="mini-kpi-sub">OM %${fmtTr(tp.om, 2)} (${ap['Organik Madde Sınıfı'] || '-'})</div></div>
-                <div class="mini-kpi"><div class="mini-kpi-lbl">Topoğrafya &amp; EC</div><div class="mini-kpi-val">%${fmtTr(egimOrt, 2)} Eğim</div><div class="mini-kpi-sub">Bakı: ${bakiYon} · EC ${fmtTr(ecDs, 3)} dS/m</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Nokta &amp; Bölge</div><div class="mini-kpi-val">${tp.kod} (id=${tp.id})</div><div class="mini-kpi-sub">${regionFromKod(tp.kod)}</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Toprak Reaksiyonu (pH)</div><div class="mini-kpi-val">${fmtTr(phVal, 2)}</div><div class="mini-kpi-sub">${phNote} · Kireç %${fmtTr(tp['kireç'], 1)}</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Organik Madde (OM)</div><div class="mini-kpi-val">%${fmtTr(omVal, 2)}</div><div class="mini-kpi-sub">${omNote}</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Tuzluluk (EC)</div><div class="mini-kpi-val">${fmtTr(ecDs, 3)} dS/m</div><div class="mini-kpi-sub">${ecNote}</div></div>
             </div>
             <div class="comp-bar-wrap">
                 <div style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px;">Toprak Bünye Bileşimi — Tekstür: ${tp.texture || tp.t} (${tp.t || '-'}) · Derinlik: ${tp.derinlik_val} (${tp.td} cm)</div>
@@ -427,8 +966,20 @@ window.renderSoilKarne = async function () {
                     <span>🟫 Kil: %${fmtTr(kil, 1)}</span>
                     <span>🟦 Silt: %${fmtTr(silt, 1)}</span>
                     <span>🟨 Kum: %${fmtTr(kum, 1)}</span>
-                    <span>🧂 Kireç: %${fmtTr(tp['kireç'], 1)}</span>
                 </div>
+            </div>
+            <div class="table-wrap">
+                <table class="dash-table">
+                    <thead><tr><th>Model Toprak &amp; Topoğrafya Kriteri</th><th>Ölçüm Değeri</th><th>Özellik / Açıklama</th><th>Buğday (Sınıf · Katkı)</th><th>Ayçiçeği (Sınıf · Katkı)</th></tr></thead>
+                    <tbody>
+                        ${rowsHtml}
+                        <tr class="row-subtotal">
+                            <td colspan="3">Toprak + Topoğrafya Toplam Katkısı (Maks. 22,80 puan)</td>
+                            <td><b>${fmtTr(sumBu7, 2)} p</b></td>
+                            <td><b>${fmtTr(sumAy7, 2)} p</b></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         `;
     } catch (e) {
@@ -526,6 +1077,8 @@ function renderTabMevcut() {
         }
     });
 
+    renderRegionalCropClimatology();
+
     renderSoilDistChart();
     renderSoilRegDistChart();
 
@@ -553,6 +1106,128 @@ function renderTabMevcut() {
 
     renderStationKarne();
     renderSoilKarne();
+}
+
+function renderRegionalCropClimatology() {
+    const regClim = dashData.regional_crop_daily_climatology;
+    if (!regClim) return;
+
+    const drawClimatologyBandChart = ({ rows, canvasId, chartKey, ribbonId, tempLabel, isCrossYear, phases }) => {
+        const ribEl = document.getElementById(ribbonId);
+        if (!rows || !rows.length) {
+            if (ribEl) ribEl.innerHTML = '<span class="phase-chip">Klimatoloji verisi bulunamadı</span>';
+            killChart(chartKey);
+            return;
+        }
+        const sortKey = (md) => (isCrossYear && md >= '11-10') ? ('0-' + md) : ((isCrossYear ? '1-' : '') + md);
+
+        const bands = [];
+        const chips = [];
+        const rowPhaseNames = rows.map(() => '');
+
+        let gcSumT = 0, gcCntT = 0, gcRain = 0;
+        rows.forEach(r => {
+            if (r[1] !== null && r[1] !== undefined) { gcSumT += r[1]; gcCntT++; }
+            if (r[2] !== null && r[2] !== undefined) gcRain += r[2];
+        });
+
+        phases.forEach(ph => {
+            const skFrom = sortKey(ph.from);
+            const skTo   = sortKey(ph.to);
+            let sIdx = -1, eIdx = -1, sumT = 0, cntT = 0, sumR = 0;
+            rows.forEach((r, idx) => {
+                const k = sortKey(r[0]);
+                if (k >= skFrom && k <= skTo) {
+                    if (sIdx === -1) sIdx = idx;
+                    eIdx = idx;
+                    rowPhaseNames[idx] = ph.label;
+                    if (r[1] !== null && r[1] !== undefined) { sumT += r[1]; cntT++; }
+                    if (r[2] !== null && r[2] !== undefined) sumR += r[2];
+                }
+            });
+            if (sIdx >= 0 && eIdx >= sIdx) {
+                bands.push({
+                    startIdx: sIdx,
+                    endIdx: eIdx,
+                    label: ph.shortLabel,
+                    bg: ph.bg,
+                    border: ph.border,
+                    textColor: ph.textColor
+                });
+                const tStr = cntT ? `${fmtTr(sumT / cntT, 1)} °C` : '-';
+                chips.push(`<span class="phase-chip ${ph.chipCls}">${ph.label} (${ph.dates}): ${tStr} · ${fmtTr(sumR, 1)} mm</span>`);
+            }
+        });
+        chips.push(`<span class="phase-chip ph-gc">10-11 Yıllık GC Ort.: ${gcCntT ? fmtTr(gcSumT / gcCntT, 2) + ' °C' : '-'} · ${fmtTr(gcRain, 1)} mm</span>`);
+        if (ribEl) ribEl.innerHTML = chips.join('');
+
+        const xLabels = rows.map(r => `${r[0].slice(3, 5)}.${r[0].slice(0, 2)}`);
+        makeChart(chartKey, canvasId, {
+            data: {
+                labels: xLabels,
+                datasets: [
+                    { type: 'bar',  label: 'Günlük Ort. Yağış (mm)', data: rows.map(r => r[2] ?? 0), backgroundColor: '#2563eb', yAxisID: 'yR', order: 2 },
+                    { type: 'line', label: tempLabel,                 data: rows.map(r => r[1]), borderColor: '#dc2626', backgroundColor: '#dc2626', borderWidth: 2.5, pointRadius: 0, spanGaps: true, tension: 0.25, yAxisID: 'yT', order: 1 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                layout: { padding: { top: 6 } },
+                scales: {
+                    x: { ticks: { maxTicksLimit: 14 } },
+                    yR: { type: 'linear', position: 'left', min: 0, title: { display: true, text: 'Günlük Ort. Yağış (mm)' } },
+                    yT: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: tempLabel } }
+                },
+                plugins: {
+                    phenBands: bands,
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => {
+                                const idx = items[0].dataIndex;
+                                const md = rows[idx][0];
+                                const ph = rowPhaseNames[idx] ? ` — ${rowPhaseNames[idx]}` : '';
+                                return `${md.slice(3, 5)}.${md.slice(0, 2)} (45 İstasyon Ort.)${ph}`;
+                            },
+                            label: (ctx) => `${ctx.dataset.label}: ${fmtTr(ctx.parsed.y, 2)}`
+                        }
+                    }
+                }
+            },
+            plugins: [phenBandsPlugin]
+        });
+    };
+
+    drawClimatologyBandChart({
+        rows: regClim.bugday || [],
+        canvasId: 'c2_regClimBu',
+        chartKey: 'c2_regClimBu',
+        ribbonId: 'ribbonC2RegBu',
+        tempLabel: 'Ort. Sıcaklık Tmean (°C)',
+        isCrossYear: true,
+        phases: [
+            { label: 'Vejetatif (VS)',    shortLabel: 'Vejetatif (VS)', dates: '10 Kas–09 Mar', from: '11-10', to: '03-09', bg: 'rgba(13, 148, 136, 0.11)',  border: 'rgba(13, 148, 136, 0.55)',  textColor: '#0f766e', chipCls: 'ph-vs' },
+            { label: 'Ara Dönem (Bahar)', shortLabel: 'Ara Dönem',      dates: '10 Mar–30 Nis', from: '03-10', to: '04-30', bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(100, 116, 139, 0.50)', textColor: '#475569', chipCls: 'ph-gap' },
+            { label: 'Çiçeklenme (FS)',   shortLabel: 'Çiçeklenme (FS)',dates: '01 May–14 Haz', from: '05-01', to: '06-14', bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(217, 119, 6, 0.65)',   textColor: '#b45309', chipCls: 'ph-fs' },
+            { label: 'Olgunlaşma (RS)',   shortLabel: 'Olgunlaşma (RS)',dates: '15 Haz–09 Tem', from: '06-15', to: '07-09', bg: 'rgba(220, 38, 38, 0.13)',  border: 'rgba(220, 38, 38, 0.60)',   textColor: '#b91c1c', chipCls: 'ph-rs' }
+        ]
+    });
+
+    drawClimatologyBandChart({
+        rows: regClim.aycicegi || [],
+        canvasId: 'c2_regClimAy',
+        chartKey: 'c2_regClimAy',
+        ribbonId: 'ribbonC2RegAy',
+        tempLabel: 'Maks. Sıcaklık Tmax (°C)',
+        isCrossYear: false,
+        phases: [
+            { label: 'Vejetatif (VS)',    shortLabel: 'Vejetatif (VS)', dates: '15 Mar–18 May', from: '03-15', to: '05-18', bg: 'rgba(13, 148, 136, 0.11)',  border: 'rgba(13, 148, 136, 0.55)',  textColor: '#0f766e', chipCls: 'ph-vs' },
+            { label: 'Çiçeklenme (FS)',   shortLabel: 'Çiçeklenme (FS)',dates: '19 May–07 Haz', from: '05-19', to: '06-07', bg: 'rgba(245, 158, 11, 0.18)', border: 'rgba(217, 119, 6, 0.70)',   textColor: '#b45309', chipCls: 'ph-fs' },
+            { label: 'Ara Dönem',         shortLabel: 'Ara Dönem',      dates: '08 Haz–27 Haz', from: '06-08', to: '06-27', bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(100, 116, 139, 0.50)', textColor: '#475569', chipCls: 'ph-gap' },
+            { label: 'Olgunlaşma (RS)',   shortLabel: 'Olgunlaşma (RS)',dates: '28 Haz–17 Tem', from: '06-28', to: '07-17', bg: 'rgba(220, 38, 38, 0.13)',  border: 'rgba(220, 38, 38, 0.60)',   textColor: '#b91c1c', chipCls: 'ph-rs' }
+        ]
+    });
 }
 
 // =============================================================================
@@ -596,7 +1271,32 @@ window.applyWhatIfPreset = function (preset) {
     renderWhatIfChart();
 };
 
-window.onWhatIfSlider = function () {
+window.onWhatIfSlider = function (changedKey) {
+    const els = {
+        T: document.getElementById('wiSliderT'),
+        P: document.getElementById('wiSliderP'),
+        S: document.getElementById('wiSliderS'),
+        G: document.getElementById('wiSliderG')
+    };
+    const keys = ['T', 'P', 'S', 'G'];
+    if (changedKey && els[changedKey]) {
+        const val = Math.max(0, Math.min(100, Number(els[changedKey].value)));
+        const rem = 100 - val;
+        const others = keys.filter(k => k !== changedKey);
+        const otherVals = others.map(k => Math.max(0, Number(els[k].value)));
+        const otherSum = otherVals.reduce((a, b) => a + b, 0);
+        let assigned = 0;
+        others.forEach((k, idx) => {
+            let nextV = otherSum > 0 ? (otherVals[idx] / otherSum) * rem : rem / 3;
+            nextV = Math.round(nextV * 10) / 10;
+            if (idx === others.length - 1) {
+                nextV = Math.max(0, Number((rem - assigned).toFixed(1)));
+            } else {
+                assigned += nextV;
+            }
+            els[k].value = nextV;
+        });
+    }
     renderWhatIfChart();
 };
 
@@ -848,6 +1548,16 @@ window.renderVerimPointKarne = async function () {
 
         const f = feats.find(x => String(x.properties.id) === String(sel.value)) || feats[0];
         const p = f.properties;
+        renderMiniMap({
+            id: 'mapKarneVerim',
+            features: feats,
+            selectedId: p.id,
+            accentColor: '#0f172a',
+            getId: x => x.properties.id,
+            getLabel: x => `${x.properties.kod} (${x.properties.eslesme_durumu}: M ${x.properties.model_sinif} / G ${x.properties.gozlem_sinif})`,
+            getDotColor: x => x.properties.yonlu_fark == 0 ? '#16a34a' : (x.properties.yonlu_fark > 0 ? '#2563eb' : '#dc2626'),
+            onSelect: (fid) => { sel.value = fid; renderVerimPointKarne(); }
+        });
         const unitNote = verimCrop === 'bugday' ? 'kg/da' : 'kg/da';
         const matchCls = p.yonlu_fark == 0 ? 'b-low' : (p.yonlu_fark > 0 ? 'b-med' : 'b-high');
         const methodTxt = p.aktarim_yontemi === '5NN_IDW' ? '5-NN Yedek IDW (5 km boş)' : `5 km IDW (${p.parsel_sayisi_5km} parsel)`;
@@ -1376,6 +2086,17 @@ window.renderProjPointKarne = async function () {
         const tf = features.find(x => String(x.properties.id) === pid) || features[0];
         const tp = tf.properties;
 
+        renderMiniMap({
+            id: 'mapKarneProj',
+            features,
+            selectedId: tp.id,
+            accentColor: '#7c3aed',
+            getId: x => x.properties.id,
+            getLabel: x => `${x.properties.kod} (${regionFromKod(x.properties.kod)})`,
+            getDotColor: () => '#8b5cf6',
+            onSelect: (fid) => { sel.value = fid; renderProjPointKarne(); }
+        });
+
         const baseGj = await loadStaticJson(`data/harita_${projPointCrop}.json`);
         const baseP = (baseGj.features.find(x => String(x.properties.id) === pid) || {}).properties || {};
 
@@ -1628,6 +2349,17 @@ window.renderCalcPointKarne = async function () {
         const bp = (buGj.features.find(x => String(x.properties.id) === pid) || {}).properties || {};
         const ap = (ayGj.features.find(x => String(x.properties.id) === pid) || {}).properties || {};
 
+        renderMiniMap({
+            id: 'mapKarneCalc',
+            features,
+            selectedId: tp.id,
+            accentColor: '#0d9488',
+            getId: x => x.properties.id,
+            getLabel: x => `${x.properties.kod} (${regionFromKod(x.properties.kod)})`,
+            getDotColor: () => '#14b8a6',
+            onSelect: (fid) => { sel.value = fid; renderCalcPointKarne(); }
+        });
+
         const weights = dashData.ahp_weights_exact || [];
         const groups = [
             { title: 'Ara Toplam: İklim Grubu (8 Kriter)', codes: ['T', 'P'] },
@@ -1730,7 +2462,7 @@ function renderTabYontem() {
 
 async function initDashboard() {
     try {
-        const res = await fetch('data/dashboard_data.json?v=4', { cache: 'no-store' });
+        const res = await fetch('data/dashboard_data.json?v=10', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         dashData = await res.json();
         renderTabContent('ozet');
