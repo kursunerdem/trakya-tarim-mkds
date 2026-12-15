@@ -1,0 +1,17 @@
+# Yerel Vendor Kütüphaneleri (U5 — Karar 15, Seçenek B)
+
+Bu dizin, daha önce sürümsüz CDN adreslerinden yüklenen tarayıcı kütüphanelerinin **2026-12-15** tarihinde CDN'den çözümlenen birebir aynı sürümlerini (UMD dist kopyalarını) içerir. Hiçbir paket daha yeni bir sürüme yükseltilmemiştir.
+
+## İndirilen Paketler
+
+| Paket | Sürüm | Yerel Dosya | Kaynak Adres | İndirme Tarihi | SHA256 | Lisans | Dosya Türü |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `@turf/turf` | `7.5.1` | `turf@7.5.1/turf.min.js` | `https://unpkg.com/@turf/turf@7.5.1/turf.min.js` (sürümsüz: `https://unpkg.com/@turf/turf/turf.min.js`) | `2026-12-15` | `dba0043584973ce7c0c7e3758ab9a6f9cd30ae7d65e3a97a7931d86f664e92ae` | MIT (`turf@7.5.1/LICENSE`) | UMD |
+| `chart.js` | `4.6.3` | `chart.js@4.6.3/chart.umd.min.js` | `https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js` (sürümsüz: `https://cdn.jsdelivr.net/npm/chart.js`) | `2026-12-15` | `aa7281a46b2bee72d57d87f710ff7d4e085b6c44681b0eb79556dd2513c96ea8` | MIT (`chart.js@4.6.3/LICENSE.md`) | UMD |
+| `shpjs` | `6.2.0` | `shpjs@6.2.0/shp.min.js` | `https://unpkg.com/shpjs@6.2.0/dist/shp.min.js` (sürümsüz: `https://unpkg.com/shpjs@latest/dist/shp.min.js`) | `2026-12-15` | `3380a08babfcc8411e5fa7693a4cc443627e43200b0489c81173a55ff1439ca0` | MIT (`shpjs@6.2.0/license.md`) | UMD |
+
+## `leaflet.markercluster` Hakkında Not (ADIM 2b-d)
+
+- Sürümsüz `https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js` adresi `2.0.0` sürümüne (`/@2.0.0/dist/leaflet.markercluster.js`, ESM — satır 5 `import*as e from"leaflet";`) yönlenmektedir.
+- Proje genelindeki JS dosyalarında (`assets/js/` ve `yayin_github_pages/assets/js/`) `markerClusterGroup`, `MarkerClusterGroup` veya `cluster` kümeleme çağrısı **hiç kullanılmamaktadır** (`0` eşleşme).
+- ADIM 2b(d) kuralı gereğince `leaflet.markercluster` bu dizine **alınmamış**, yalnızca HTML dosyalarındaki kullanılmayan 3 etiketinin kaldırılması önerilmiştir.
