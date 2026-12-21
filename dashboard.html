@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trakya Tarımsal Uygunluk &amp; İklim Değişikliği MKDS — Analiz Dashboard'u</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="assets/vendor/chart.js@4.6.3/chart.umd.min.js" charset="UTF-8"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -506,7 +506,7 @@ body {
 .cls-S2 { background: #65a30d; }
 .cls-S3 { background: #ea580c; }
 .cls-N1 { background: #dc2626; }
-.cls-N2 { background: #991b1b; }
+.cls-N2 { background: #8B0000; }
 
 .delta-pos { color: #15803d; font-weight: 700; }
 .delta-neg { color: #b91c1c; font-weight: 700; }
@@ -832,7 +832,7 @@ body {
             <div>
                 <h1 class="hero-title">TR21 Trakya Bölgesi Ekmeklik Buğday ve Yağlık Ayçiçeği — Çok Kriterli Analiz Dashboard'u</h1>
                 <p class="hero-sub">
-                    283 toprak noktası, 45 kalite kontrollü MGM istasyonu (2014–2024), 182.642 tekil kuru tarım parseli (2015–2024 ÇKS) ve 3 CMIP6 iklim modelinin (2020–2099) etkileşimli sonuç portalı.
+                    283 toprak noktası, 37 model-aktif kalite kontrollü MGM istasyonu (≥5 geçerli yıl; 38 <code>kullan=true</code>, 2014–2024), 234.240 tekil kuru tarım parseli (2015–2024 ÇKS) ve 3 CMIP6 iklim modelinin (2020–2099) etkileşimli sonuç portalı.
                 </p>
             </div>
             <a href="index.html" class="map-cta">🗺️ Haritada İncele</a>
@@ -861,17 +861,17 @@ body {
                 </div>
                 <div class="kpi-card k-blue">
                     <div class="kpi-label">Gözlemsel İklim Ağı</div>
-                    <div class="kpi-val">45 Aktif İstasyon</div>
-                    <div class="kpi-note">4 Katmanlı QC · 2014–2024 serisi</div>
+                    <div class="kpi-val">37 Model İstasyonu</div>
+                    <div class="kpi-note">QC ≥%90 + F1/F2 · 2014–2024 serisi</div>
                 </div>
                 <div class="kpi-card k-purple">
                     <div class="kpi-label">ÇKS Doğrulama Havuzu</div>
-                    <div class="kpi-val">182.642 Parsel</div>
-                    <div class="kpi-note">Tekil kuru tarım · 2015–2024</div>
+                    <div class="kpi-val">234.240 Parsel</div>
+                    <div class="kpi-note">Tekil kuru tarım · Kırklareli doğrulama dışı</div>
                 </div>
                 <div class="kpi-card k-green">
-                    <div class="kpi-label">98 Nokta Saha Uyumu</div>
-                    <div class="kpi-val">%71,4 / %72,5</div>
+                    <div class="kpi-label">94 Nokta Saha Uyumu</div>
+                    <div class="kpi-val">%80,9 / %75,5</div>
                     <div class="kpi-note">Buğday / Ayçiçeği Tam · %100 ±1 Komşu</div>
                 </div>
             </div>
@@ -880,23 +880,23 @@ body {
             <div class="kpi-grid-4">
                 <div class="kpi-card k-green">
                     <div class="kpi-label">Buğday (Geçmiş Dönem → SSP2-4.5)</div>
-                    <div class="kpi-val">80,28 → 79,63</div>
-                    <div class="kpi-note">İyimser senaryo 2080–99 · n(S1): 159 → 126 (-%20,8)</div>
+                    <div class="kpi-val">80,63 → 79,74</div>
+                    <div class="kpi-note">İyimser senaryo 2080–99 · n(S1): 165 → 130 (-%21,2)</div>
                 </div>
                 <div class="kpi-card k-red">
                     <div class="kpi-label">Buğday (Geçmiş Dönem → SSP5-8.5)</div>
-                    <div class="kpi-val">80,28 → 74,98</div>
-                    <div class="kpi-note">Kötümser senaryo 2080–99 · n(S1): 159 → 27 (-%83,0)</div>
+                    <div class="kpi-val">80,63 → 75,05</div>
+                    <div class="kpi-note">Kötümser senaryo 2080–99 · n(S1): 165 → 27 (-%83,6)</div>
                 </div>
                 <div class="kpi-card k-blue">
                     <div class="kpi-label">Ayçiçeği (Geçmiş Dönem → SSP2-4.5)</div>
-                    <div class="kpi-val">62,53 → 64,05</div>
-                    <div class="kpi-note">İyimser senaryo 2080–99 · n(S2): 203 → 251 (+%23,6)</div>
+                    <div class="kpi-val">62,86 → 63,97</div>
+                    <div class="kpi-note">İyimser senaryo 2080–99 · n(S2): 210 → 247 (+%17,6)</div>
                 </div>
                 <div class="kpi-card k-amber">
                     <div class="kpi-label">Ayçiçeği (Geçmiş Dönem → SSP5-8.5)</div>
-                    <div class="kpi-val">62,53 → 58,67</div>
-                    <div class="kpi-note">Kötümser senaryo 2080–99 · n(S3): 80 → 179 (+%123,8)</div>
+                    <div class="kpi-val">62,86 → 58,60</div>
+                    <div class="kpi-note">Kötümser senaryo 2080–99 · n(S3): 73 → 180 (+%146,6)</div>
                 </div>
             </div>
 
@@ -915,15 +915,15 @@ body {
                     <h2 class="card-title">Tezin Ana Bulgusu: İki Üründeki İklimsel Kırılma Neden Farklı?</h2>
                     <div class="takeaway-box">
                         <h4>🌾 Ekmeklik Kışlık Buğday — Dirençli Ama S1 Alanı Daralıyor</h4>
-                        <p>Kışlık buğday Trakya'nın kış/ilkbahar yağışlarından yararlandığı için geçmiş dönemde noktaların <b>%56,2</b>'sinde (n(S1)=159) <b>S1 Çok Uygun</b> sınıfındadır. <b>SSP2-4.5 (iyimser senaryo)</b> altında 126 noktada S1 korunurken, <b>SSP5-8.5 (kötümser senaryo, 2080–2099)</b> sonunda sıcaklık stresiyle S1 alanı <b>27 noktaya</b> çekilir; buna rağmen hiçbir nokta S3'e düşmez.</p>
+                        <p>Kışlık buğday Trakya'nın kış/ilkbahar yağışlarından yararlandığı için geçmiş dönemde noktaların <b>%58,3</b>'ünde (n(S1)=165) <b>S1 Çok Uygun</b> sınıfındadır. <b>SSP2-4.5 (iyimser senaryo)</b> altında 130 noktada S1 korunurken, <b>SSP5-8.5 (kötümser senaryo, 2080–2099)</b> sonunda sıcaklık stresiyle S1 alanı <b>27 noktaya</b> çekilir; buna rağmen hiçbir nokta S3'e düşmez.</p>
                     </div>
                     <div class="takeaway-box amber">
                         <h4>🌻 Yağlık Ayçiçeği — Çiçeklenme Su Açığı ve Yaz Sıcaklığı Darboğazı</h4>
-                        <p>Ayçiçeğinin çiçeklenme dönemi Temmuz kuraklığına rastladığı için 283 noktanın tamamı (%100) <b>YFS N1</b> sınıfında kalır (hiç S1 yoktur). <b>SSP2-4.5 (iyimser senaryo)</b> ılımlı ısınmayla puanı <b>64,05</b>'e taşısa da, <b>SSP5-8.5 (kötümser senaryo)</b> sonunda 30–36 °C aşırı yaz sıcaklığı nedeniyle <b>S3 oranı %28,3'ten %63,3'e</b> (n(S3)=179) çıkar.</p>
+                        <p>Ayçiçeğinin çiçeklenme dönemi Temmuz kuraklığına rastladığı için 283 noktanın tamamı (%100) <b>YFS N1</b> sınıfında kalır (hiç S1 yoktur). <b>SSP2-4.5 (iyimser senaryo)</b> ılımlı ısınmayla puanı <b>63,97</b>'ye taşısa da, <b>SSP5-8.5 (kötümser senaryo)</b> sonunda 30–36 °C aşırı yaz sıcaklığı nedeniyle <b>S3 oranı %25,8'den %63,6'ya</b> (n(S3)=180) çıkar.</p>
                     </div>
                     <div class="takeaway-box blue">
                         <h4>📌 Saha Doğrulaması ve Güvenilirlik</h4>
-                        <p>182.642 tekil parsel ve seçilmiş 98 kuru tarım noktasında buğdayda <b>%71,43</b>, ayçiçeğinde <b>%72,45</b> tam uyum ve her iki üründe <b>%100,00</b> (±1 komşu sınıf) uyumu elde edilmiştir.</p>
+                        <p>Kırklareli hariç seçilmiş 94 kuru tarım noktasında buğdayda <b>%80,85</b>, ayçiçeğinde <b>%75,53</b> tam uyum ve her iki üründe <b>%100,00</b> (±1 komşu sınıf) uyumu elde edilmiştir (uygunluk haritalarında 72 Kırklareli noktası korunur).</p>
                     </div>
                 </div>
             </div>
@@ -960,7 +960,7 @@ body {
             <div class="card" style="margin-bottom:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
                 <div>
                     <h2 class="card-title">Geçmiş Dönem Gözlemsel İklim &amp; Toprak Koşulları (2014–2024; n = 283)</h2>
-                    <p class="card-sub">45 aktif MGM istasyonu (WMO ≥%80 tamlık, 50 km Buddy Check) ve 283 ÇEM toprak noktası bulguları</p>
+                    <p class="card-sub">37 model-aktif MGM istasyonu (WMO ≥%90 tamlık, F1+F2, ≥5 geçerli yıl, 50 km Buddy Check) ve 283 ÇEM toprak noktası bulguları</p>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <a href="index.html?tab=matris_bugday" class="map-cta">🌾 Buğday Geçmiş Dönem Haritasını Aç</a>
@@ -974,7 +974,7 @@ body {
                     <div class="card-header">
                         <div>
                             <h2 class="card-title">Trakya Geneli: Ekmeklik Kışlık Buğday Uygunluğu (n = 283)</h2>
-                            <p class="card-sub">Bölge ortalaması <b>80,28 puan</b> (Standart Sapma: ±3,77 — noktaların çoğu 76,5–84,0 bandında) · %56,2 Çok Uygun (S1)</p>
+                            <p class="card-sub">Bölge ortalaması <b>80,63 puan</b> (Standart Sapma: ±3,68 — noktaların çoğu 77,0–84,3 bandında) · %58,3 Çok Uygun (S1)</p>
                         </div>
                     </div>
                     <div class="chart-wrap-sm"><canvas id="c2_allBu"></canvas></div>
@@ -984,7 +984,7 @@ body {
                     <div class="card-header">
                         <div>
                             <h2 class="card-title">Trakya Geneli: Yağlık Ayçiçeği Uygunluğu (n = 283)</h2>
-                            <p class="card-sub">Bölge ortalaması <b>62,53 puan</b> (Standart Sapma: ±4,08 — noktaların çoğu 58,5–66,6 bandında) · Çiçeklenme yağışı nedeniyle S1 yok</p>
+                            <p class="card-sub">Bölge ortalaması <b>62,86 puan</b> (Standart Sapma: ±4,08 — noktaların çoğu 58,8–66,9 bandında) · Çiçeklenme yağışı nedeniyle S1 yok</p>
                         </div>
                     </div>
                     <div class="chart-wrap-sm"><canvas id="c2_allAy"></canvas></div>
@@ -996,7 +996,7 @@ body {
                     <div class="card-header">
                         <div>
                             <h2 class="card-title">İl / Alt Bölge Geçmiş Dönem Uygunluk Puanları (Çizelge 4.1–4.2)</h2>
-                            <p class="card-sub">Buğdayda Tekirdağ (81,76), ayçiçeğinde Edirne (64,79) en yüksek ortalamaya sahiptir</p>
+                            <p class="card-sub">Buğdayda Tekirdağ (81,82), ayçiçeğinde Edirne (65,72) en yüksek ortalamaya sahiptir</p>
                         </div>
                     </div>
                     <div class="chart-wrap"><canvas id="c2_regScores"></canvas></div>
@@ -1020,7 +1020,7 @@ body {
                     <div class="card-header">
                         <div>
                             <h2 class="card-title">10 Yıllık Gözlemsel Sıcaklık ve Yağış (2014–2024)</h2>
-                            <p class="card-sub">45 aktif istasyon ortalamaları (*2024 serisi 14 Kasım'a kadar)</p>
+                            <p class="card-sub">37 model-aktif istasyon ortalamaları (*2024 serisi 14 Kasım'a kadar)</p>
                         </div>
                     </div>
                     <div class="chart-wrap"><canvas id="c2_climTrend"></canvas></div>
@@ -1037,12 +1037,12 @@ body {
                 </div>
             </div>
 
-            <!-- 10 Yıllık Bölgesel Günlük Klimatoloji & Fenolojik Evre Bantları (45 İstasyon Ort.) -->
+            <!-- 10 Yıllık Bölgesel Günlük Klimatoloji & Fenolojik Evre Bantları (38 İstasyon Ort.) -->
             <div class="card" style="margin-bottom:18px;">
                 <div class="card-header">
                     <div>
-                        <h2 class="card-title">📅 Trakya Geneli 10 Yıllık Günlük Klimatoloji — Buğday &amp; Ayçiçeği Fenolojik Evreleri (45 İstasyon Ort.)</h2>
-                        <p class="card-sub">45 kalite kontrollü MGM istasyonunun 2014–2024 takvim günü ortalamalarıyla tüm ürün büyüme döngüsü ve ara dönemler</p>
+                        <h2 class="card-title">📅 Trakya Geneli 10 Yıllık Günlük Klimatoloji — Buğday &amp; Ayçiçeği Fenolojik Evreleri (38 İstasyon Ort.)</h2>
+                        <p class="card-sub">38 kalite kontrollü MGM istasyonunun 2014–2024 takvim günü ortalamalarıyla tüm ürün büyüme döngüsü ve ara dönemler</p>
                     </div>
                 </div>
 
@@ -1156,7 +1156,7 @@ body {
             <div class="station-explorer-zone">
                 <div class="sticky-station-bar">
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1 1 320px;">
-                        <label for="selStation" style="font-size:12.5px; font-weight:700; color:#0f172a; white-space:nowrap;">🌡️ İstasyon Seç (45 Aktif MGM):</label>
+                        <label for="selStation" style="font-size:12.5px; font-weight:700; color:#0f172a; white-space:nowrap;">🌡️ İstasyon Seç (37 Model-Aktif MGM):</label>
                         <select id="selStation" class="karne-select" onchange="renderStationKarne()"></select>
                     </div>
                     <div id="stickyStationBadge" style="font-size:12px; font-weight:600; color:#334155;">Yükleniyor...</div>
@@ -1165,7 +1165,7 @@ body {
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title">🌡️ İstasyon Bazlı İklim Karnesi (45 Aktif MGM İstasyonu)</h2>
+                            <h2 class="card-title">🌡️ İstasyon Bazlı İklim Karnesi (37 Model-Aktif MGM İstasyonu)</h2>
                             <p class="card-sub">2014–2024 kalite kontrollü gözlem serilerinden fenolojik evre ortalamaları ve istasyon konumu</p>
                         </div>
                     </div>
@@ -1419,13 +1419,13 @@ body {
         <section id="dtab-verim" class="dash-panel">
             <div class="card" style="margin-bottom:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
                 <div>
-                    <h2 class="card-title">Kadastral Parsel Verim Doğrulaması (182.642 Parsel &amp; n = 98 Kuru Tarım Noktası)</h2>
-                    <p class="card-sub">5 km Jeodezik IDW (p=2, T06 dışta kaldığı için 5-NN yedek) ve yönlü kısıt ceza teşhisi</p>
+                    <h2 class="card-title">Kadastral Parsel Verim Doğrulaması (Kırklareli Hariç — n = 94 Kuru Tarım Noktası)</h2>
+                    <p class="card-sub">5 km Jeodezik IDW (p=2, T06 dışta kaldığı için 5-NN yedek) ve yönlü kısıt ceza teşhisi · Kırklareli (72 nokta) uygunluk haritalarında korunur</p>
                 </div>
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                     <div class="pill-group">
-                        <button id="btnV4Bu" class="pill-btn active" onclick="setVerimCrop('bugday')">🌾 Buğday (n=98 / 170)</button>
-                        <button id="btnV4Ay" class="pill-btn" onclick="setVerimCrop('aycicegi')">🌻 Ayçiçeği (n=98 / 165)</button>
+                        <button id="btnV4Bu" class="pill-btn active" onclick="setVerimCrop('bugday')">🌾 Buğday (n=94 / 120)</button>
+                        <button id="btnV4Ay" class="pill-btn" onclick="setVerimCrop('aycicegi')">🌻 Ayçiçeği (n=94 / 118)</button>
                     </div>
                     <a id="lnkVerimMap" href="index.html?tab=verim&urun=bugday" class="map-cta">🗺️ Doğrulama Haritasında Aç</a>
                 </div>
@@ -1437,7 +1437,7 @@ body {
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title" id="titleC4Pen">n = 98 Kriter Bazlı Puan Cezası Teşhisi</h2>
+                            <h2 class="card-title" id="titleC4Pen">n = 94 Kriter Bazlı Puan Cezası Teşhisi</h2>
                             <p class="card-sub" id="subC4Pen">Gerçek Verim &gt; Model vs Tam Uyum gruplarının ortalama puan kaybı</p>
                         </div>
                     </div>
@@ -1447,7 +1447,7 @@ body {
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title" id="titleC4Mat">4×4 Karışıklık Matrisi ve Yönlü Sapma (n = 98)</h2>
+                            <h2 class="card-title" id="titleC4Mat">4×4 Karışıklık Matrisi ve Yönlü Sapma (n = 94)</h2>
                             <p class="card-sub">Model gerçek çiftçi verimine göre ihtiyatlı (muhafazakâr) tahmin üretmektedir</p>
                         </div>
                     </div>
@@ -1459,7 +1459,7 @@ body {
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title">TR21 İllerine Göre Analiz Edilen ÇKS Parsel Sayıları (Toplam 182.642)</h2>
+                            <h2 class="card-title">TR21 İllerine Göre Analiz Edilen ÇKS Parsel Sayıları (Toplam 234.240)</h2>
                             <p class="card-sub">Her ilde kalite filtreli buğday ve ayçiçeği parsel sayıları ile ortalama kuru tarım verimleri</p>
                         </div>
                     </div>
@@ -1469,8 +1469,8 @@ body {
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title" id="titleC4MatchIller">TR21 İllerine Göre Saha Doğrulama Eşleşmesi (n = 98)</h2>
-                            <p class="card-sub" id="subC4MatchIller">Tekirdağ (64), Edirne (30) ve Kırklareli (4) doğrulama noktalarında sınıf eşleşme dağılımı</p>
+                            <h2 class="card-title" id="titleC4MatchIller">TR21 İllerine Göre Saha Doğrulama Eşleşmesi (n = 94, Kırklareli hariç)</h2>
+                            <p class="card-sub" id="subC4MatchIller">Tekirdağ (64) ve Edirne (30) doğrulama noktalarında sınıf eşleşme dağılımı (Kırklareli yalnız 2024 verisi nedeniyle hariç)</p>
                         </div>
                     </div>
                     <div class="chart-wrap"><canvas id="c4_matchIller"></canvas></div>
@@ -1497,7 +1497,7 @@ body {
             <div class="card">
                 <div class="card-header">
                     <div>
-                        <h2 class="card-title">🔎 Dinamik Saha Doğrulama Nokta Karnesi (n = 98 Kuru Tarım Noktası)</h2>
+                        <h2 class="card-title">🔎 Dinamik Saha Doğrulama Nokta Karnesi (n = 94 Kuru Tarım Noktası, Kırklareli hariç)</h2>
                         <p class="card-sub">Seçilen noktada Model Puan/Sınıf vs. 5 km ÇKS IDW Gerçek Verim karşılaştırması ve o noktayı düşüren ilk 5 kriter cezası</p>
                     </div>
                 </div>
@@ -1703,7 +1703,7 @@ body {
                 <div class="card-header">
                     <div>
                         <h2 class="card-title">Geçmiş ve Gelecek Dönem Bölge Alansal Ortalaması Uygunluk Değişimi</h2>
-                        <p class="card-sub">Yukarıdaki Senaryo / Model / Dönem seçimine göre otomatik süzülür (sarı satır aktif seçimi gösterir; gözlem satırı 45 aktif MGM istasyonunu temel alır)</p>
+                        <p class="card-sub">Yukarıdaki Senaryo / Model / Dönem seçimine göre otomatik süzülür (sarı satır aktif seçimi gösterir; gözlem satırı 37 model-aktif MGM istasyonunu temel alır)</p>
                     </div>
                     <div class="pill-group">
                         <button id="btnTblFilt" class="pill-btn active" onclick="setProjTableAll(false)">Seçiliye Göre Süz</button>
@@ -1728,7 +1728,7 @@ body {
                     <div class="method-head"><span class="step-num">1</span><span>Veri Havuzu ve 4 Katmanlı İklim Kalite Kontrolü (QC)</span></div>
                     <div class="method-row"><b>Ne Yaptık?</b> Trakya bütününü temsil eden 283 ÇEM toprak örnekleme noktası ve 12,5 m ALOS PALSAR topoğrafya (100 m yarıçaplı ortalama eğim/bakı) verileri, 2014–2024 arası günlük MGM iklim gözlemleriyle birleştirildi.</div>
                     <div class="method-row"><b>Neden Bu Yöntem?</b> Hatalı veya eksik meteoroloji verileri IDW enterpolasyonu ile çevre tarım noktalarını bozar; örneğin ölü yağış sensörlü 17436 (Enez Feneri) ve 18395 istasyonundaki olağanüstü taşma kayıtları ayıklanmıştır.</div>
-                    <div class="method-formula">WMO Tamlık ≥ %80 · Aktif Yağışlı Gün ≥ %5 · Günlük ≤ 250 mm · Spatial Buddy Check ≤ 50 km (≥ 25 mm komşu doğrulaması) → 45/46 Aktif İstasyon</div>
+                    <div class="method-formula">WMO Tamlık ≥ %90 · F1 (İstasyon-Yıl Yağışlı Gün ≥ %5) · F2 (0 mm 50 km/3 Komşu Kontrolü) · Günlük ≤ 250 mm → 38/56 Aktif İstasyon</div>
                 </div>
 
                 <div class="method-card">
@@ -1746,10 +1746,10 @@ body {
                 </div>
 
                 <div class="method-card" style="border-top-color:#16a34a;">
-                    <div class="method-head"><span class="step-num">4</span><span>182.642 ÇKS Parseli &amp; 98 Kuru Tarım Noktası Saha Doğrulaması</span></div>
-                    <div class="method-row"><b>Ne Yaptık?</b> Edirne, Tekirdağ ve Kırklareli ÇKS kayıtlarından yalnızca kuru tarım beyanları <code>(parsel, ürün, yıl)</code> bazında tekilleştirilerek 182.642 kaliteli parsel elde edildi ve danışman seçimiyle ayrılan 98 kuru tarım noktasında sınandı.</div>
-                    <div class="method-row"><b>Neden Bu Yöntem?</b> 0,5–15 km ölçek duyarlılığı testi <code>5 km</code> yarıçapının 97–98/98 kapsama ve %66 yerel ağırlıkla en dengeli ölçek olduğunu kanıtladı (T06 buğdayda 6,8 km mesafe nedeniyle otomatik <code>5-NN</code> yedeğine düşer).</div>
-                    <div class="method-formula">5 km Jeodezik IDW (p = 2) · N1+N2 → N (4×4 Karışıklık Matrisi) · Tam Uyum: Buğday %71,43 · Ayçiçeği %72,45 · ±1 Komşu %100</div>
+                    <div class="method-head"><span class="step-num">4</span><span>234.240 ÇKS Parseli &amp; 94 Kuru Tarım Noktası Saha Doğrulaması (Kırklareli hariç)</span></div>
+                    <div class="method-row"><b>Ne Yaptık?</b> Edirne, Tekirdağ ve Kırklareli ÇKS kayıtlarından (Karar 9 deterministik 1:1 ad normalizasyonu sonrası) 234.240 tekil parsel elde edildi; Kırklareli yalnız 2024 verisi içerdiği için doğrulamadan çıkarıldı (uygunluk puanlamasında 72 nokta korunur) ve Edirne + Tekirdağ 94 kuru tarım noktasında hata matrisi ve Genel Doğruluk (OA) ile sınandı.</div>
+                    <div class="method-row"><b>Neden Bu Yöntem?</b> Referans <code>5 km</code> yarıçapında T06 buğdayda 6,8 km mesafe nedeniyle otomatik <code>5-NN</code> yedeğine düşer.</div>
+                    <div class="method-formula">5 km Jeodezik IDW (p = 2) · N1+N2 → N (4×4 Hata Matrisi) · OA: Buğday %85,11 (80/94) · Ayçiçeği %76,60 (72/94)</div>
                 </div>
 
                 <div class="method-card" style="border-top-color:#d97706;">
@@ -2118,7 +2118,7 @@ const FAO_CLS_STYLE = {
     S2: { bandBg: 'rgba(166, 217, 106, 0.22)', solid: '#65a30d', badgeBg: 'rgba(101, 163, 13, 0.88)', line: 'rgba(101, 163, 13, 0.55)' },
     S3: { bandBg: 'rgba(253, 174, 97, 0.20)',  solid: '#ea580c', badgeBg: 'rgba(234, 88, 12, 0.88)',  line: 'rgba(234, 88, 12, 0.50)' },
     N1: { bandBg: 'rgba(215, 25, 28, 0.13)',   solid: '#d7191c', badgeBg: 'rgba(215, 25, 28, 0.85)',  line: 'rgba(215, 25, 28, 0.45)' },
-    N2: { bandBg: 'rgba(153, 27, 27, 0.17)',   solid: '#991b1b', badgeBg: 'rgba(153, 27, 27, 0.88)',  line: 'rgba(153, 27, 27, 0.50)' }
+    N2: { bandBg: 'rgba(139, 0, 0, 0.17)',   solid: '#8B0000', badgeBg: 'rgba(139, 0, 0, 0.88)',  line: 'rgba(139, 0, 0, 0.50)' }
 };
 
 const FAO_CLIMATE_LIMITS = {
@@ -3124,6 +3124,7 @@ function renderStationPhenCharts() {
                     tooltip: {
                         callbacks: {
                             label: (ctx) => {
+                                if (ctx.parsed.y === null || ctx.parsed.y === undefined) return `${pm.tCode}: -`;
                                 const c = tClasses[ctx.dataIndex];
                                 return `${pm.tCode}: ${fmtTr(ctx.parsed.y, 2)} °C${c ? ' · ' + c + ' (' + faoScore(c) + ' puan)' : ''}`;
                             }
@@ -3163,6 +3164,7 @@ function renderStationPhenCharts() {
                     tooltip: {
                         callbacks: {
                             label: (ctx) => {
+                                if (ctx.parsed.y === null || ctx.parsed.y === undefined) return `${pm.yCode}: -`;
                                 const c = yClasses[ctx.dataIndex];
                                 return `${pm.yCode}: ${fmtTr(ctx.parsed.y, 1)} mm${c ? ' · ' + c + ' (' + faoScore(c) + ' puan)' : ''}`;
                             }
@@ -3198,6 +3200,7 @@ function renderStationPhenCharts() {
                     tooltip: {
                         callbacks: {
                             label: ctx => {
+                                if (ctx.parsed.y === null || ctx.parsed.y === undefined) return `${ctx.dataset.label}: -`;
                                 const c = classifyClimateFao(stPhenCrop, ctx.dataset.param, ctx.parsed.y);
                                 return `${ctx.dataset.label}: ${fmtTr(ctx.parsed.y, 2)} °C${c ? ' [' + c + ']' : ''}`;
                             }
@@ -3226,6 +3229,7 @@ function renderStationPhenCharts() {
                     tooltip: {
                         callbacks: {
                             label: ctx => {
+                                if (ctx.parsed.y === null || ctx.parsed.y === undefined) return `${ctx.dataset.label}: -`;
                                 const c = classifyClimateFao(stPhenCrop, ctx.dataset.param, ctx.parsed.y);
                                 return `${ctx.dataset.label}: ${fmtTr(ctx.parsed.y, 1)} mm${c ? ' [' + c + ']' : ''}`;
                             }
@@ -3318,7 +3322,7 @@ const FAO_SUIT_META = {
     S2: { color: '#a6d96a', label: 'Orta Uygun' },
     S3: { color: '#fdae61', label: 'Az Uygun' },
     N1: { color: '#d7191c', label: 'Uygun Değil' },
-    N2: { color: '#991b1b', label: 'Hiç Uygun Değil' }
+    N2: { color: '#8B0000', label: 'Hiç Uygun Değil' }
 };
 
 function getSoilFaoRangeMap(crop, faoKod) {
@@ -3999,7 +4003,7 @@ function renderRegionalCropClimatology() {
                                 const idx = items[0].dataIndex;
                                 const md = rows[idx][0];
                                 const ph = rowPhaseNames[idx] ? ` — ${rowPhaseNames[idx]}` : '';
-                                return `${md.slice(3, 5)}.${md.slice(0, 2)} (45 İstasyon Ort.)${ph}`;
+                                return `${md.slice(3, 5)}.${md.slice(0, 2)} (38 İstasyon Ort.)${ph}`;
                             },
                             label: (ctx) => `${ctx.dataset.label}: ${fmtTr(ctx.parsed.y, 2)}`
                         }
@@ -4235,7 +4239,7 @@ function renderFreqChart() {
                 { label: 'S2 (Orta Uygun)', data: cf.map(r => pct((isAy ? r.ay : r.bu)[1])), raw: cf.map(r => (isAy ? r.ay : r.bu)[1]), backgroundColor: '#a6d96a' },
                 { label: 'S3 (Az Uygun)',   data: cf.map(r => pct((isAy ? r.ay : r.bu)[2])), raw: cf.map(r => (isAy ? r.ay : r.bu)[2]), backgroundColor: '#fdae61' },
                 { label: 'N1 (Uygun Değil)',     data: cf.map(r => pct((isAy ? r.ay : r.bu)[3])), raw: cf.map(r => (isAy ? r.ay : r.bu)[3]), backgroundColor: '#d7191c' },
-                { label: 'N2 (Hiç Uygun Değil)', data: cf.map(r => pct((isAy ? r.ay : r.bu)[4])), raw: cf.map(r => (isAy ? r.ay : r.bu)[4]), backgroundColor: '#7f1d1d' }
+                { label: 'N2 (Hiç Uygun Değil)', data: cf.map(r => pct((isAy ? r.ay : r.bu)[4])), raw: cf.map(r => (isAy ? r.ay : r.bu)[4]), backgroundColor: '#8B0000' }
             ]
         },
         options: {
@@ -4340,7 +4344,7 @@ function faoColor(cls) {
     if (c === 'S2') return '#a6d96a';
     if (c === 'S3') return '#fdae61';
     if (c === 'N1') return '#d7191c';
-    return '#991b1b';
+    return '#8B0000';
 }
 
 window.renderKriterPointKarne = async function () {
@@ -4552,19 +4556,19 @@ function renderTabVerim() {
 
     document.getElementById('verimTabKpis').innerHTML = `
         <div class="kpi-card k-green">
-            <div class="kpi-label">98 Kuru Nokta Tam Uyumu</div>
-            <div class="kpi-val">%${fmtTr(v98.oa_pct, 2)} (${v98.tam_uyum_n}/98)</div>
+            <div class="kpi-label">94 Kuru Nokta Tam Uyumu (Kırklareli hariç)</div>
+            <div class="kpi-val">%${fmtTr(v98.oa_pct, 2)} (${v98.tam_uyum_n}/${v98.n})</div>
             <div class="kpi-note">±1 Komşu Uyumu: %${fmtTr(v98.komsu_pct, 1)} · 5-NN yedek: ${v98.fallback_n}</div>
         </div>
         <div class="kpi-card k-blue">
-            <div class="kpi-label">98 Nokta Yönlü Sapma</div>
+            <div class="kpi-label">94 Nokta Yönlü Sapma</div>
             <div class="kpi-val">G&gt;M: ${v98.gercek_yukari_n} · G&lt;M: ${v98.gercek_asagi_n}</div>
-            <div class="kpi-note">Ort. Verim: ${fmtTr(v98.ort_gozlem_verim, 1)} kg/da · r = ${fmtTr(v98.pearson_r, 4)}</div>
+            <div class="kpi-note">Ort. Verim: ${fmtTr(v98.ort_gozlem_verim, 1)} kg/da · OA: %${fmtTr(v98.oa_pct, 2)}</div>
         </div>
         <div class="kpi-card k-amber">
             <div class="kpi-label">Genel TR21 Havuzu (n=${vGen.n})</div>
-            <div class="kpi-val">%${fmtTr(vGen.tam_pct, 2)} Tam Uyum</div>
-            <div class="kpi-note">±1 Komşu: %${fmtTr(vGen.komsu_pct, 2)} · r = ${fmtTr(vGen.r, 4)}</div>
+            <div class="kpi-val">%${fmtTr(vGen.tam_pct, 2)} Genel Doğruluk (OA)</div>
+            <div class="kpi-note">${vGen.oa_kosegen ? vGen.oa_kosegen + '/' + vGen.n + ' · ' : ''}±1 Komşu: %${fmtTr(vGen.komsu_pct, 2)}</div>
         </div>
         <div class="kpi-card k-teal">
             <div class="kpi-label">TR21 Ort. Parsel Verimi</div>
@@ -4573,10 +4577,10 @@ function renderTabVerim() {
         </div>
     `;
 
-    document.getElementById('titleC4Pen').textContent = `n = 98 Kriter Bazlı Puan Cezası Teşhisi (${cName})`;
+    document.getElementById('titleC4Pen').textContent = `n = ${v98.n} Kriter Bazlı Puan Cezası Teşhisi (${cName}, Kırklareli hariç)`;
     document.getElementById('subC4Pen').textContent = isBu
-        ? 'Buğday (-18,54p ort. ceza): YFS ve OM muhafazakâr (G > M) sapmanın ana etkenidir'
-        : 'Ayçiçeği (-36,51p ort. ceza): YFS 98/98 noktada sabit -16,04p ceza yazar; TFS ve OM ayrıştırır';
+        ? 'Buğday (-17,72p ort. ceza): YFS ve OM muhafazakâr (G > M) sapmanın ana etkenidir'
+        : 'Ayçiçeği (-36,24p ort. ceza): YFS 94/94 noktada sabit -16,04p ceza yazar; TFS ve OM ayrıştırır';
 
     const pens = dashData.penalty_breakdown[verimCrop];
     makeChart('c4_penalty', 'c4_penalty', {
@@ -4597,7 +4601,7 @@ function renderTabVerim() {
         }
     });
 
-    document.getElementById('titleC4Mat').textContent = `4×4 Karışıklık Matrisi ve Yönlü Sapma (${cName}, n = 98)`;
+    document.getElementById('titleC4Mat').textContent = `4×4 Karışıklık Matrisi ve Yönlü Sapma (${cName}, n = ${v98.n})`;
     document.getElementById('verim4InlineBox').innerHTML =
         `<b>Tam Uyum:</b> <span style="color:#15803d;font-weight:700;">${v98.tam_uyum_n} nokta (%${fmtTr(v98.oa_pct, 2)})</span> &nbsp;|&nbsp; ` +
         `<b>Gerçek &gt; Model:</b> <span style="color:#1d4ed8;font-weight:700;">${v98.gercek_yukari_n} (%${fmtTr(v98.gercek_yukari_pct, 2)})</span> &nbsp;|&nbsp; ` +
@@ -4644,9 +4648,9 @@ function renderTabVerim() {
         }
     });
 
-    // Yeni Grafik: TR21 İllerine Göre n=98 Eşleşme Grafiği
+    // Yeni Grafik: TR21 İllerine Göre n=94 (Kırklareli hariç) Eşleşme Grafiği
     const prov98 = (dashData.verim_98_provincial && dashData.verim_98_provincial[verimCrop]) || [];
-    document.getElementById('titleC4MatchIller').textContent = `TR21 İllerine Göre Saha Doğrulama Eşleşmesi (${cName}, n = 98)`;
+    document.getElementById('titleC4MatchIller').textContent = `TR21 İllerine Göre Saha Doğrulama Eşleşmesi (${cName}, n = ${v98.n}, Kırklareli hariç)`;
     makeChart('c4_matchIller', 'c4_matchIller', {
         type: 'bar',
         data: {
@@ -5241,7 +5245,7 @@ function renderProjTable() {
     let rowsHtml = `
         <tr class="row-subtotal">
             <td><b>Gözlem</b></td>
-            <td>45 Aktif MGM İstasyonu</td>
+            <td>37 Model-Aktif MGM İstasyonu</td>
             <td>2014–2024 (Geçmiş)</td>
             <td><b>${fmtTr(buBase, 2)}</b> (n(S1)=${buBaseObj.s1} / n(S2)=${buBaseObj.s2})</td>
             <td><span style="color:#64748b;">Gözlem</span></td>

@@ -6,18 +6,15 @@
     <title>Trakya Tarımsal Uygunluk & İklim Değişikliği MKDS — İnteraktif Harita</title>
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet-measure@3.1.0/dist/leaflet-measure.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-groupedlayercontrol/0.6.1/leaflet.groupedlayercontrol.min.css" />
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-    <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
-    <script src="https://unpkg.com/@turf/turf/turf.min.js"></script>
+    <script src="assets/vendor/turf@7.5.1/turf.min.js" charset="UTF-8"></script>
     <script src="https://unpkg.com/leaflet-measure@3.1.0/dist/leaflet-measure.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-groupedlayercontrol/0.6.1/leaflet.groupedlayercontrol.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="assets/vendor/chart.js@4.6.3/chart.umd.min.js" charset="UTF-8"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -545,7 +542,7 @@ select {
             <div id="tab-toprak" class="tab-content">
                 <h3>🌍 Toprak Örnekleme Noktaları (n = 283)</h3>
                 <div style="background:#f8fafc; padding:12px 14px; border-radius:6px; border:1px solid #e2e8f0; margin-bottom:12px; font-size:12px; color:#475569;">
-                    <b>ÇEM Toprak Veri Seti:</b> 283 toprak noktası (231 TR21 + 28 İstanbul Avrupa + 24 Gelibolu). <b>Verim</b> sütununda işaretli 98 nokta kesin kuru tarım doğrulama noktasını gösterir. Satıra tıklayarak haritada noktaya gidebilirsiniz.
+                    <b>ÇEM Toprak Veri Seti:</b> 283 toprak noktası (231 TR21 + 28 İstanbul Avrupa + 24 Gelibolu). <b>Verim</b> sütununda işaretli 94 nokta (Kırklareli hariç) kesin kuru tarım doğrulama noktasını gösterir. Satıra tıklayarak haritada noktaya gidebilirsiniz.
                 </div>
                 <div style="max-height: calc(100vh - 300px); overflow:auto;">
                     <table class="info-grid" style="font-size: 10.5px; table-layout: fixed; width: 100%; word-wrap: break-word;">
@@ -699,7 +696,7 @@ select {
             <div id="tab-verim" class="tab-content">
                 <h3>📊 Verim Doğrulama (Validasyon)</h3>
                 <p style="font-size:11.5px; color:#555; margin-top:0;">
-                    Seçilmiş <code>98</code> kuru tarım doğrulama noktasında 5 km Jeodezik IDW (dışta 5-NN yedek) ile model–verim hata matrisi.
+                    Seçilmiş <code>94</code> kuru tarım doğrulama noktasında (Kırklareli hariç) 5 km Jeodezik IDW (dışta 5-NN yedek) ile model–verim hata matrisi.
                 </p>
 
                 <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
@@ -736,7 +733,7 @@ select {
 
             <div id="tab-iklim" class="tab-content">
                 <h3>🌡️ İstasyon İklim Analizi</h3>
-                <p style="font-size:12px; color:#666;">45 aktif MGM istasyonunun 2014–2024 dönemi fenolojik göstergelerinin haritada sürekli dağılımını gösterir.</p>
+                <p style="font-size:12px; color:#666;">37 model-aktif MGM istasyonunun (≥5 geçerli yıl; 38 <code>kullan=true</code>) 2014–2024 dönemi fenolojik göstergelerinin haritada sürekli dağılımını gösterir.</p>
 
                 <label style="font-weight:bold; display:block; margin-bottom:5px;">Ürün Seçimi:</label>
                 <select id="iklimUrunFilter" onchange="updateClimateOptions()" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ccc; margin-bottom:15px; background:#eef2f5;">
@@ -1856,8 +1853,8 @@ function renderVerimKpiAndMatrix(data) {
                     <div style="font-size:14px; font-weight:700; color:#b76e00;">%${Number(data.komsu_pct).toFixed(1)} <span style="font-size:11px; font-weight:400;">(${data.komsu_uyum_n}/${data.n})</span></div>
                 </div>
                 <div style="background:#f8f9fa; border:1px solid #dee2e6; border-radius:6px; padding:7px;">
-                    <div style="font-size:10px; color:#555;">Pearson r / Ort. Verim</div>
-                    <div style="font-size:13px; font-weight:700; color:#2c3e50;">r = ${Number(data.pearson_r).toFixed(4)} <span style="font-size:10px; font-weight:400;">(${Number(data.ort_gozlem_verim).toFixed(1)} kg/da)</span></div>
+                    <div style="font-size:10px; color:#555;">Ort. Model Puanı / Verim</div>
+                    <div style="font-size:13px; font-weight:700; color:#2c3e50;">${Number(data.ort_model_puan).toFixed(2)} <span style="font-size:10px; font-weight:400;">(${Number(data.ort_gozlem_verim).toFixed(1)} kg/da)</span></div>
                 </div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-bottom:10px; font-size:10.5px; text-align:center;">
@@ -1945,7 +1942,7 @@ function renderVerimTable(data) {
 
     const feats = (data.geojson && data.geojson.features) ? data.geojson.features : [];
     if (feats.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:10px; color:#666;">Seçili (verim_analiz = true) nokta bulunamadı. 🌍 TOPRAK sekmesinden nokta seçebilirsiniz.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:10px; color:#666;">Seçili (verim_analiz = true, Kırklareli hariç) nokta bulunamadı. 🌍 TOPRAK sekmesinden nokta seçebilirsiniz.</td></tr>';
         return;
     }
 
@@ -2195,12 +2192,20 @@ window.exportVerimDogrulamaCSV = function () {
 // AHP DESTEKLİ HASSAS TARIMSAL ANALİZ - app.js
 // =============================================================================
 
+const SINIF_RENKLERI = Object.freeze({
+    S1: '#1a9641',
+    S2: '#a6d96a',
+    S3: '#fdae61',
+    N1: '#d7191c',
+    N2: '#8B0000'
+});
+
 const UYGUNLUK_SINIFLARI = [
-    { class: "S1", name: "Çok uygun (S1)", color: "#1a9641", min: 80 },
-    { class: "S2", name: "Orta uygun (S2)", color: "#a6d96a", min: 60 },
-    { class: "S3", name: "Az uygun (S3)", color: "#fdae61", min: 40 },
-    { class: "N1", name: "Uygun değil (N1)", color: "#d7191c", min: 20 },
-    { class: "N2", name: "Hiç uygun değil (N2)", color: "#d73027", min: 0 }
+    { class: "S1", name: "Çok uygun (S1)", color: SINIF_RENKLERI.S1, min: 80 },
+    { class: "S2", name: "Orta uygun (S2)", color: SINIF_RENKLERI.S2, min: 60 },
+    { class: "S3", name: "Az uygun (S3)", color: SINIF_RENKLERI.S3, min: 40 },
+    { class: "N1", name: "Uygun değil (N1)", color: SINIF_RENKLERI.N1, min: 20 },
+    { class: "N2", name: "Hiç uygun değil (N2)", color: SINIF_RENKLERI.N2, min: 0 }
 ];
 
 const AHP_SECENEKLER = [
@@ -2323,11 +2328,11 @@ function getColorByClass(cls) {
 }
 
 function getColorByScore(score) {
-    if (score >= 80) return '#1a9641';
-    if (score >= 60) return '#a6d96a';
-    if (score >= 40) return '#fdae61';
-    if (score >= 20) return '#d7191c';
-    return '#d73027';
+    if (score >= 80) return SINIF_RENKLERI.S1;
+    if (score >= 60) return SINIF_RENKLERI.S2;
+    if (score >= 40) return SINIF_RENKLERI.S3;
+    if (score >= 20) return SINIF_RENKLERI.N1;
+    return SINIF_RENKLERI.N2;
 }
 
 function getColorForClimate(val, min, max) {
@@ -2371,7 +2376,7 @@ function updateLegend(thematicProp) {
         if (thematicProp === 'puan') {
             const grades = [0, 20, 40, 60, 80];
             const labels = ['N2 (0-20)', 'N1 (20-40)', 'S3 (40-60)', 'S2 (60-80)', 'S1 (80-100)'];
-            const colors = ['#d73027', '#d7191c', '#fdae61', '#a6d96a', '#1a9641'];
+            const colors = [SINIF_RENKLERI.N2, SINIF_RENKLERI.N1, SINIF_RENKLERI.S3, SINIF_RENKLERI.S2, SINIF_RENKLERI.S1];
             for (let i = 0; i < grades.length; i++) {
                 html += `<i style="background:${colors[i]}; width: 18px; height: 18px; float: left; margin-right: 8px; opacity: 0.9;"></i> ${labels[i]}<br>`;
             }
@@ -2647,11 +2652,54 @@ function fixIsobandTopology(isobandlar, grid, zProp = '_interpVal') {
     return isobandlar;
 }
 
+let _kirpmaSinirCache = null;
+let _kirpmaSinirPromise = null;
+
+function getKirpmaSinir() {
+    if (_kirpmaSinirCache) return Promise.resolve(_kirpmaSinirCache);
+    if (!_kirpmaSinirPromise) {
+        _kirpmaSinirPromise = fetch('assets/data/kirpma_sinir.geojson')
+            .then(res => {
+                if (!res.ok) throw new Error('kirpma_sinir.geojson HTTP ' + res.status);
+                return res.json();
+            })
+            .then(fc => {
+                const feat = (fc && fc.features && fc.features.length > 0) ? fc.features[0] : null;
+                _kirpmaSinirCache = feat;
+                return feat;
+            })
+            .catch(err => {
+                console.warn('Kara kırpma sınırı yüklenemedi, kırpmasız çiziliyor:', err);
+                return null;
+            });
+    }
+    return _kirpmaSinirPromise;
+}
+
+function clipIsobandsToBoundary(isobandlar, sinirFeature) {
+    if (!sinirFeature || !isobandlar?.features?.length) return isobandlar;
+    const clippedFeatures = [];
+    for (const feature of isobandlar.features) {
+        try {
+            const clipped = turf.intersect(turf.featureCollection([feature, sinirFeature]));
+            if (clipped && clipped.geometry) {
+                clipped.properties = { ...feature.properties };
+                clippedFeatures.push(clipped);
+            }
+        } catch (err) {
+            console.warn('Poligon kırpma hatası, atlandı:', err);
+        }
+    }
+    return { type: 'FeatureCollection', features: clippedFeatures };
+}
+
 function enterpolasyonYap(geoJsonData, targetLayer, urunForChart, thematicProp = 'puan') {
     if (targetLayer._interpTimer) {
         clearTimeout(targetLayer._interpTimer);
         targetLayer._interpTimer = null;
     }
+    targetLayer._interpReqId = (targetLayer._interpReqId || 0) + 1;
+    const reqId = targetLayer._interpReqId;
     targetLayer.clearLayers();
     if (!geoJsonData?.features || geoJsonData.features.length < 3) return;
 
@@ -2691,7 +2739,7 @@ function enterpolasyonYap(geoJsonData, targetLayer, urunForChart, thematicProp =
         targetLayer._interpTimer = null;
         try {
             const grid = turf.interpolate(temizGeoJson, 2, { gridType: 'point', property: '_interpVal', units: 'kilometers', weight: 2, bbox });
-            const isobandlar = fixIsobandTopology(turf.isobands(grid, aralar, { zProperty: '_interpVal' }), grid, '_interpVal');
+            let isobandlar = fixIsobandTopology(turf.isobands(grid, aralar, { zProperty: '_interpVal' }), grid, '_interpVal');
 
             // Her poligona orta değer ata
             isobandlar.features.forEach(feature => {
@@ -2702,28 +2750,35 @@ function enterpolasyonYap(geoJsonData, targetLayer, urunForChart, thematicProp =
                 feature.properties.rangeLabel = aralikStr;
             });
 
-            if (urunForChart && thematicProp === 'puan' && typeof calculateAreaAndChart === 'function') { calculateAreaAndChart(isobandlar, urunForChart); }
+            getKirpmaSinir().then(sinirFeature => {
+                if (targetLayer._interpReqId !== reqId) return;
+                targetLayer.clearLayers();
 
-            const geoLayer = L.geoJSON(isobandlar, {
-                style: feature => ({
-                    fillColor: getColorByScore(feature.properties.midVal),
-                    weight: 0.5, opacity: 1, color: 'white', fillOpacity: 0.6
-                }),
-                onEachFeature: (feature, layer) => {
-                    const bg = getColorByScore(feature.properties.midVal);
-                    layer.bindPopup(`<div style="font-family: 'Inter', sans-serif; text-align:center; min-width: 150px;">
-                        <div style="background: ${bg}; color: white; padding: 8px; border-radius: 6px 6px 0 0; font-weight: bold; font-size: 14px;">Alan Sınıfı</div>
-                        <div style="padding: 10px; border: 1px solid #ddd; border-top: none; border-radius: 0 0 6px 6px; background: white;">
-                            <div style="font-size: 12px; color: #555;">Aralık (${thematicProp === 'Genel Uygunluk Sınıfı' ? 'Puan' : thematicProp})</div>
-                            <div style="font-size: 18px; font-weight: bold; color: #333; margin: 4px 0;">${feature.properties.rangeLabel}</div>
-                            <div style="font-size: 11px; color: #888;">Ortalama Puan: ${feature.properties.midVal.toFixed(1)}</div>
-                            <hr style="border: 0; border-top: 1px solid #eee; margin: 8px 0;" />
-                            <div style="font-size: 11px; color: #16a085; font-style: italic;">Detaylı kriterleri görmek için lütfen haritadaki noktalara tıklayın.</div>
-                        </div>
-                    </div>`);
-                }
+                const clippedIsobands = clipIsobandsToBoundary(isobandlar, sinirFeature);
+
+                if (urunForChart && thematicProp === 'puan' && typeof calculateAreaAndChart === 'function') { calculateAreaAndChart(clippedIsobands, urunForChart); }
+
+                const geoLayer = L.geoJSON(clippedIsobands, {
+                    style: feature => ({
+                        fillColor: getColorByScore(feature.properties.midVal),
+                        weight: 0.5, opacity: 1, color: 'white', fillOpacity: 0.6
+                    }),
+                    onEachFeature: (feature, layer) => {
+                        const bg = getColorByScore(feature.properties.midVal);
+                        layer.bindPopup(`<div style="font-family: 'Inter', sans-serif; text-align:center; min-width: 150px;">
+                            <div style="background: ${bg}; color: white; padding: 8px; border-radius: 6px 6px 0 0; font-weight: bold; font-size: 14px;">Alan Sınıfı</div>
+                            <div style="padding: 10px; border: 1px solid #ddd; border-top: none; border-radius: 0 0 6px 6px; background: white;">
+                                <div style="font-size: 12px; color: #555;">Aralık (${thematicProp === 'Genel Uygunluk Sınıfı' ? 'Puan' : thematicProp})</div>
+                                <div style="font-size: 18px; font-weight: bold; color: #333; margin: 4px 0;">${feature.properties.rangeLabel}</div>
+                                <div style="font-size: 11px; color: #888;">Ortalama Puan: ${feature.properties.midVal.toFixed(1)}</div>
+                                <hr style="border: 0; border-top: 1px solid #eee; margin: 8px 0;" />
+                                <div style="font-size: 11px; color: #16a085; font-style: italic;">Detaylı kriterleri görmek için lütfen haritadaki noktalara tıklayın.</div>
+                            </div>
+                        </div>`);
+                    }
+                });
+                geoLayer.eachLayer(l => l.addTo(targetLayer));
             });
-            geoLayer.eachLayer(l => l.addTo(targetLayer));
 
         } catch (err) {
             console.error("Enterpolasyon hatası:", err);
