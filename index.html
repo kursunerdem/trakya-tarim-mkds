@@ -696,7 +696,7 @@ select {
             <div id="tab-verim" class="tab-content">
                 <h3>📊 Verim Doğrulama (Validasyon)</h3>
                 <p style="font-size:11.5px; color:#555; margin-top:0;">
-                    Seçilmiş <code>94</code> kuru tarım doğrulama noktasında (Kırklareli hariç) 5 km Jeodezik IDW (dışta 5-NN yedek) ile model–verim hata matrisi.
+                    Seçilmiş <code>94</code> kuru tarım doğrulama noktasında (Kırklareli hariç) 5 km Jeodezik IDW (dışta en yakın 5 parsel yedeği) ile model–verim hata matrisi.
                 </p>
 
                 <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
@@ -733,7 +733,7 @@ select {
 
             <div id="tab-iklim" class="tab-content">
                 <h3>🌡️ İstasyon İklim Analizi</h3>
-                <p style="font-size:12px; color:#666;">37 model-aktif MGM istasyonunun (≥5 geçerli yıl; 38 <code>kullan=true</code>) 2014–2024 dönemi fenolojik göstergelerinin haritada sürekli dağılımını gösterir.</p>
+                <p style="font-size:12px; color:#666;">37 model-aktif MGM istasyonunun (≥5 geçerli yıl; 38 etkin istasyon) 2014–2024 dönemi fenolojik göstergelerinin haritada sürekli dağılımını gösterir.</p>
 
                 <label style="font-weight:bold; display:block; margin-bottom:5px;">Ürün Seçimi:</label>
                 <select id="iklimUrunFilter" onchange="updateClimateOptions()" style="width:100%; padding:10px; border-radius:4px; border:1px solid #ccc; margin-bottom:15px; background:#eef2f5;">
@@ -1841,8 +1841,8 @@ function renderVerimKpiAndMatrix(data) {
         kpiEl.innerHTML = `
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
                 <div style="background:#eef6ff; border:1px solid #cfe2ff; border-radius:6px; padding:7px;">
-                    <div style="font-size:10px; color:#555;">Aktif Nokta / Yedek 5-NN</div>
-                    <div style="font-size:14px; font-weight:700; color:#1f4e79;">n = ${data.n} <span style="font-size:11px; font-weight:400;">(${data.fallback_n} 5-NN)</span></div>
+                    <div style="font-size:10px; color:#555;">Aktif Nokta / En Yakın 5 Parsel Yedeği</div>
+                    <div style="font-size:14px; font-weight:700; color:#1f4e79;">n = ${data.n} <span style="font-size:11px; font-weight:400;">(${data.fallback_n} yedek)</span></div>
                 </div>
                 <div style="background:#eafaf1; border:1px solid #c3e6cb; border-radius:6px; padding:7px;">
                     <div style="font-size:10px; color:#555;">Genel Doğruluk (OA)</div>
@@ -1949,7 +1949,10 @@ function renderVerimTable(data) {
     feats.forEach(f => {
         const p = f.properties || {};
         const tr = document.createElement('tr');
-        const durumText = p.sapma_yonu || p.eslesme_durumu || '';
+        const eslesmeLabel = (Number(p.sinif_farki) === 1 || (p.eslesme_durumu && p.eslesme_durumu.includes('±1')))
+            ? 'Farklı sınıf (1 basamak)'
+            : (p.eslesme_durumu || '');
+        const durumText = p.sapma_yonu || eslesmeLabel;
         const top1 = (p.top_penalties && p.top_penalties.length > 0) ? p.top_penalties[0] : null;
         const kisitChip = top1 ? `${top1.kriter} -${Number(top1.ceza).toFixed(1)}` : '—';
 
@@ -1967,7 +1970,7 @@ function renderVerimTable(data) {
             ? 'Yukarı (G>M)'
             : (p.sapma_yonu === 'Gerçek Aşağıda (G < M)' ? 'Aşağı (G<M)' : 'Tam');
         const yontemTag = p.aktarim_yontemi === '5NN_IDW'
-            ? `<span title="5 km içinde parsel yok; en yakın ${p.en_yakin_parsel_km} km 5-NN IDW" style="color:#8e44ad; font-weight:600;">5-NN</span>`
+            ? `<span title="5 km içinde parsel yok; en yakın 5 parsel yedeği (${p.en_yakin_parsel_km} km)" style="color:#8e44ad; font-weight:600;">5 parsel yedek</span>`
             : `${p.parsel_sayisi_5km}`;
 
         tr.innerHTML = `

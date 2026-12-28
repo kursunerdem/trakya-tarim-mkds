@@ -1102,7 +1102,7 @@ body.dark-mode .ahp-nested-item {
             <div>
                 <h1 class="hero-title">TR21 Trakya Bölgesi Ekmeklik Buğday ve Yağlık Ayçiçeği — Çok Kriterli Analiz Dashboard'u</h1>
                 <p class="hero-sub">
-                    283 toprak noktası, 37 model-aktif kalite kontrollü MGM istasyonu (≥5 geçerli yıl; 38 <code>kullan=true</code>, 2014–2024), 234.240 tekil kuru tarım parseli (2015–2024 ÇKS) ve 3 CMIP6 iklim modelinin (2020–2099) etkileşimli sonuç portalı.
+                    283 toprak noktası, 37 model-aktif kalite kontrollü MGM istasyonu (≥5 geçerli yıl; 38 etkin istasyon, 2014–2024), 234.240 tekil kuru tarım parseli (2015–2024 ÇKS) ve 3 CMIP6 iklim modelinin (2020–2099) etkileşimli sonuç portalı.
                 </p>
             </div>
             <a href="index.html" class="map-cta">🗺️ Haritada İncele</a>
@@ -1834,7 +1834,7 @@ body.dark-mode .ahp-nested-item {
             <div class="card" style="margin-bottom:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
                 <div>
                     <h2 class="card-title">Kadastral Parsel Verim Doğrulaması (Kırklareli Hariç — n = 94 Kuru Tarım Noktası)</h2>
-                    <p class="card-sub">5 km Jeodezik IDW (p=2, T06 dışta kaldığı için 5-NN yedek) ve yönlü kısıt ceza teşhisi · Kırklareli (72 nokta) uygunluk haritalarında korunur</p>
+                    <p class="card-sub">5 km Jeodezik IDW (p=2, T06 dışta kaldığı için en yakın 5 parsel yedeği) ve yönlü kısıt ceza teşhisi · Kırklareli (72 nokta) uygunluk haritalarında korunur</p>
                 </div>
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                     <div class="pill-group">
@@ -1867,6 +1867,7 @@ body.dark-mode .ahp-nested-item {
                     </div>
                     <div id="verim4InlineBox" style="margin-bottom:10px; font-size:12.5px;"></div>
                     <div class="table-wrap" id="verim4MatrixWrap"></div>
+                    <p class="card-sub" style="margin-top:8px;">G &gt; M: gerçek verim sınıfı modelin verdiği sınıftan yüksek (model ihtiyatlı). G &lt; M: model gerçek verimden daha iyimser.</p>
                 </div>
 
                 <!-- Yerine: TR21 İllerine Göre ÇKS Parsel Sayıları ve Ortalama Verimler -->
@@ -2161,11 +2162,11 @@ body.dark-mode .ahp-nested-item {
                     <div class="method-head"><span class="step-num">1</span><span>Veri Havuzu ve 4 Katmanlı İklim Kalite Kontrolü (QC)</span></div>
                     <div class="method-row"><b>Ne Yaptık?</b> Trakya bütününü temsil eden 283 ÇEM toprak örnekleme noktası ve 12,5 m ALOS PALSAR topoğrafya (100 m yarıçaplı ortalama eğim/bakı) verileri, 2014–2024 arası günlük MGM iklim gözlemleriyle birleştirildi.</div>
                     <div class="method-row"><b>Neden Bu Yöntem?</b> Hatalı veya eksik meteoroloji verileri IDW enterpolasyonu ile çevre tarım noktalarını bozar; örneğin ölü yağış sensörlü 17436 (Enez Feneri) ve 18395 istasyonundaki olağanüstü taşma kayıtları ayıklanmıştır.</div>
-                    <div class="method-formula">Dönem Tamlığı ≥ %90 · F1 (İstasyon-Yıl Yağışlı Gün ≥ %5) · F2 (0 mm 50 km/3 Komşu Kontrolü) · Günlük ≤ 250 mm → 37/56 Model-Aktif İstasyon (38 kullan=true)</div>
+                    <div class="method-formula">Dönem Tamlığı ≥ %90 · F1 (İstasyon-Yıl Yağışlı Gün ≥ %5) · F2 (0 mm 50 km/3 Komşu Kontrolü) · Günlük ≤ 250 mm → 37/56 Model-Aktif İstasyon (38 etkin istasyon)</div>
                 </div>
 
                 <div class="method-card">
-                    <div class="method-head"><span class="step-num">2</span><span>Fenolojik Takvim &amp; 5-NN Jeodezik IDW Mekânsal Aktarım</span></div>
+                    <div class="method-head"><span class="step-num">2</span><span>Fenolojik Takvim &amp; Jeodezik IDW (en yakın 5 istasyon) Mekânsal Aktarım</span></div>
                     <div class="method-row"><b>Ne Yaptık?</b> Yıllık tek ortalama yerine, bitkinin hassas evreleri olan 4 fenolojik pencere (Vejetatif <code>VS</code>, Çiçeklenme <code>FS</code>, Olgunlaşma <code>RS</code> ve Toplam Büyüme <code>GC</code>) ayrı ayrı hesaplanıp 283 toprak noktasına aktarıldı.</div>
                     <div class="method-row"><b>Neden Bu Yöntem?</b> Kışlık buğday kasım–temmuz çapraz yılında, ayçiçeği ise yaz kuraklığına duyarlı mart–temmuz döneminde büyür; yakın istasyona mesafenin karesiyle ters orantılı ağırlık verilerek yerel mikroklima korunur.</div>
                     <div class="method-formula">W_i = 1 / d_i² (en yakın k = 5 istasyon; küresel jeodezik uzaklık d_i) · Z(x₀) = Σ(W_i · Z_i) / ΣW_i</div>
@@ -2181,7 +2182,7 @@ body.dark-mode .ahp-nested-item {
                 <div class="method-card" style="border-top-color:#16a34a;">
                     <div class="method-head"><span class="step-num">4</span><span>234.240 ÇKS Parseli &amp; 94 Kuru Tarım Noktası Saha Doğrulaması (Kırklareli hariç)</span></div>
                     <div class="method-row"><b>Ne Yaptık?</b> Edirne, Tekirdağ ve Kırklareli ÇKS kayıtlarından (Karar 9 deterministik 1:1 ad normalizasyonu sonrası) 234.240 tekil parsel elde edildi; Kırklareli yalnız 2024 verisi içerdiği için doğrulamadan çıkarıldı (uygunluk puanlamasında 72 nokta korunur) ve Edirne + Tekirdağ 94 kuru tarım noktasında hata matrisi ve Genel Doğruluk (OA) ile sınandı.</div>
-                    <div class="method-row"><b>Neden Bu Yöntem?</b> Referans <code>5 km</code> yarıçapında T06 buğdayda 6,8 km mesafe nedeniyle otomatik <code>5-NN</code> yedeğine düşer.</div>
+                    <div class="method-row"><b>Neden Bu Yöntem?</b> Referans <code>5 km</code> yarıçapında T06 buğdayda 6,8 km mesafe nedeniyle otomatik en yakın 5 parsel yedeğine düşer.</div>
                     <div class="method-formula">5 km Jeodezik IDW (p = 2) · N1+N2 → N (4×4 Hata Matrisi) · OA: Buğday %85,11 (80/94) · Ayçiçeği %76,60 (72/94)</div>
                 </div>
 
@@ -5057,13 +5058,13 @@ window.renderKriterPointKarne = async function () {
                 <div class="mini-kpi"><div class="mini-kpi-lbl">Nokta &amp; Bölge</div><div class="mini-kpi-val">${tp.kod} (id=${tp.id})</div><div class="mini-kpi-sub">${regionFromKod(tp.kod)}</div></div>
                 <div class="mini-kpi"><div class="mini-kpi-lbl">🌾 Buğday Nihai Puan</div><div class="mini-kpi-val">${fmtTr(buFin, 2)} ${clsPill(buCls)}</div><div class="mini-kpi-sub">İklim ${fmtTr(gClim.sBu, 2)} · Arazi ${fmtTr(gLand.sBu, 2)}</div></div>
                 <div class="mini-kpi"><div class="mini-kpi-lbl">🌻 Ayçiçeği Nihai Puan</div><div class="mini-kpi-val">${fmtTr(ayFin, 2)} ${clsPill(ayCls)}</div><div class="mini-kpi-sub">İklim ${fmtTr(gClim.sAy, 2)} · Arazi ${fmtTr(gLand.sAy, 2)}</div></div>
-                <div class="mini-kpi"><div class="mini-kpi-lbl">Harita Renk Modu</div><div class="mini-kpi-val">${kriterMapCrop === 'bugday' ? 'Buğday' : 'Ayçiçeği'}</div><div class="mini-kpi-sub">283 Nokta · 5-NN IDW + Toprak</div></div>
+                <div class="mini-kpi"><div class="mini-kpi-lbl">Harita Renk Modu</div><div class="mini-kpi-val">${kriterMapCrop === 'bugday' ? 'Buğday' : 'Ayçiçeği'}</div><div class="mini-kpi-sub">283 Nokta · IDW (en yakın 5 istasyon) + Toprak</div></div>
             </div>
             <div class="table-wrap">
                 <table class="dash-table">
-                    <thead><tr><th>Kriter (5-NN İklim / Toprak)</th><th>Ağırlık</th><th>🌾 Buğday (Değer · Sınıf · Katkı)</th><th>🌻 Ayçiçeği (Değer · Sınıf · Katkı)</th></tr></thead>
+                    <thead><tr><th>Kriter (IDW İklim — en yakın 5 istasyon / Toprak)</th><th>Ağırlık</th><th>🌾 Buğday (Değer · Sınıf · Katkı)</th><th>🌻 Ayçiçeği (Değer · Sınıf · Katkı)</th></tr></thead>
                     <tbody>
-                        <tr style="background:#eff6ff;"><td colspan="4" style="font-weight:700; color:#1e3a8a;">🌡️ Enterpole Edilmiş İklim Verileri (8 Kriter — 5-NN Jeodezik IDW)</td></tr>
+                        <tr style="background:#eff6ff;"><td colspan="4" style="font-weight:700; color:#1e3a8a;">🌡️ Enterpole Edilmiş İklim Verileri (8 Kriter — Jeodezik IDW (en yakın 5 istasyon))</td></tr>
                         ${gClim.html}
                         <tr class="row-subtotal">
                             <td>İklim Ara Toplamı</td><td>%${fmtTr(gClim.sW * 100, 2)}</td>
@@ -5108,10 +5109,13 @@ window.renderVerimPointKarne = async function () {
         const feats = ((vj.geojson && vj.geojson.features) || []).slice().sort((a, b) =>
             String(a.properties.kod).localeCompare(String(b.properties.kod), 'tr', { numeric: true })
         );
+        const fmtEslesme = (pr) => (Number(pr.sinif_farki) === 1 || (pr.eslesme_durumu && pr.eslesme_durumu.includes('±1')))
+            ? 'Farklı sınıf (1 basamak)'
+            : (pr.eslesme_durumu || '');
         const prevVal = sel.value;
         sel.innerHTML = feats.map(f => {
             const p = f.properties;
-            return `<option value="${p.id}">${p.kod} — ${regionFromKod(p.kod)} (${p.eslesme_durumu}: M ${p.model_sinif} / G ${p.gozlem_sinif})</option>`;
+            return `<option value="${p.id}">${p.kod} — ${regionFromKod(p.kod)} (${fmtEslesme(p)}: M ${p.model_sinif} / G ${p.gozlem_sinif})</option>`;
         }).join('');
         if (prevVal && feats.some(x => String(x.properties.id) === String(prevVal))) {
             sel.value = prevVal;
@@ -5128,13 +5132,13 @@ window.renderVerimPointKarne = async function () {
             selectedId: p.id,
             accentColor: '#0f172a',
             getId: x => x.properties.id,
-            getLabel: x => `${x.properties.kod} (${x.properties.eslesme_durumu}: M ${x.properties.model_sinif} / G ${x.properties.gozlem_sinif})`,
+            getLabel: x => `${x.properties.kod} (${fmtEslesme(x.properties)}: M ${x.properties.model_sinif} / G ${x.properties.gozlem_sinif})`,
             getDotColor: x => x.properties.yonlu_fark == 0 ? '#16a34a' : (x.properties.yonlu_fark > 0 ? '#2563eb' : '#dc2626'),
             onSelect: (fid) => { sel.value = fid; renderVerimPointKarne(); }
         });
         const unitNote = verimCrop === 'bugday' ? 'kg/da' : 'kg/da';
         const matchCls = p.yonlu_fark == 0 ? 'b-low' : (p.yonlu_fark > 0 ? 'b-med' : 'b-high');
-        const methodTxt = p.aktarim_yontemi === '5NN_IDW' ? '5-NN Yedek IDW (5 km boş)' : `5 km IDW (${p.parsel_sayisi_5km} parsel)`;
+        const methodTxt = p.aktarim_yontemi === '5NN_IDW' ? 'En yakın 5 parsel yedeği (5 km boş)' : `5 km IDW (${p.parsel_sayisi_5km} parsel)`;
         const penRows = p.top_penalties || [];
 
         body.innerHTML = `
@@ -5176,9 +5180,9 @@ function renderTabVerim() {
 
     document.getElementById('verimTabKpis').innerHTML = `
         <div class="kpi-card k-green">
-            <div class="kpi-label">94 Kuru Nokta Tam Uyumu (Kırklareli hariç)</div>
+            <div class="kpi-label">94 Kuru Nokta Genel Doğruluk (OA) (Kırklareli hariç)</div>
             <div class="kpi-val">%${fmtTr(v98.oa_pct, 2)} (${v98.tam_uyum_n}/${v98.n})</div>
-            <div class="kpi-note">5-NN yedek: ${v98.fallback_n} · hata matrisi</div>
+            <div class="kpi-note">En yakın 5 parsel yedeği: ${v98.fallback_n} · hata matrisi</div>
         </div>
         <div class="kpi-card k-blue">
             <div class="kpi-label">94 Nokta Yönlü Sapma</div>
@@ -6178,9 +6182,10 @@ function renderTabYontem() {
     renderFaoLimitsTable();
     renderCalcPointKarne();
 
-    document.querySelector('#tblGlossary tbody').innerHTML = dashData.glossary.map(g => `
-        <tr><td style="font-weight:700;">${g.terim}</td><td>${g.aciklama}</td></tr>
-    `).join('');
+    document.querySelector('#tblGlossary tbody').innerHTML = dashData.glossary.map(g => {
+        const terimTxt = String(g.terim || '').replace('IDW / 5-NN Mesafe Ağırlıklı Tahmin', 'IDW (En Yakın 5 Komşu) Mesafe Ağırlıklı Tahmin');
+        return `<tr><td style="font-weight:700;">${terimTxt}</td><td>${g.aciklama}</td></tr>`;
+    }).join('');
 }
 
 async function initDashboard() {
