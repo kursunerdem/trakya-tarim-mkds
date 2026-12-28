@@ -651,6 +651,72 @@ body {
 .phase-chip.ph-fs  { border-color: #d97706; background: #fffbeb; }
 .phase-chip.ph-rs  { border-color: #dc2626; background: #fef2f2; }
 .phase-chip.ph-gc  { border-color: #2563eb; background: #eff6ff; font-weight: 700; }
+.phase-chip.has-cls {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    border-radius: 12px;
+    padding: 5px 11px;
+    line-height: 1.3;
+}
+.phase-cls-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #475569;
+}
+.qc-subhead {
+    margin: 10px 0 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--howto-heading, #0f172a);
+}
+.qc-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 8px;
+}
+.qc-fbtn {
+    border: 1px solid var(--howto-border, #cbd5e1);
+    background: var(--howto-surface, #ffffff);
+    color: var(--howto-text, #334155);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+.qc-fbtn:hover { border-color: var(--howto-accent, #2563eb); color: var(--howto-accent, #2563eb); }
+.qc-fbtn.active { background: var(--howto-accent, #2563eb); color: #ffffff; border-color: var(--howto-accent, #2563eb); }
+.howto-table-wide {
+    width: 100%;
+    overflow-x: auto;
+    margin: 6px 0 10px;
+}
+.howto-table-scroll {
+    max-height: 360px;
+    overflow: auto;
+    border: 1px solid var(--howto-border, #e2e8f0);
+    border-radius: 8px;
+    margin: 6px 0 8px;
+}
+.howto-table-scroll .howto-table { border: none; }
+.howto-table-scroll .howto-table thead th { position: sticky; top: 0; z-index: 2; }
+.howto-table.howto-table-wrap-cells td { white-space: normal; min-width: 110px; }
+.howto-table.howto-table-wrap-cells td:first-child { white-space: nowrap; }
+.qc-status-pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #991b1b;
+    white-space: nowrap;
+}
+.qc-status-pill.warn { background: #fef3c7; color: #92400e; }
 
 /* Horizontal Scorecards & Sticky Station Explorer Bar */
 .karne-horiz-grid {
@@ -1127,10 +1193,81 @@ body.dark-mode .howto-summary:hover { background: rgba(96, 165, 250, 0.12); }
                     </div>
                 </div>
             </details>
+            <details id="qcEliminatedBox" class="howto-box">
+                <summary class="howto-summary">
+                    <span class="howto-summary-wrap">
+                        <span class="howto-title">Elenen istasyonlar ve kayıtlar</span>
+                        <span class="howto-summary-text">Hesaplara girmeyen 19 istasyon ve kalite kontrolün elediği istasyon-yılları ile dönemler.</span>
+                    </span>
+                </summary>
+                <div class="howto-body">
+                    <div class="qc-subhead">Tablo A — Hesaplara girmeyen istasyonlar (19 istasyon)</div>
+                    <div class="howto-table-wide">
+                        <table id="tblQcStations" class="howto-table howto-table-wrap-cells">
+                            <thead>
+                                <tr>
+                                    <th>İstasyon No</th>
+                                    <th>Ad</th>
+                                    <th>Durum</th>
+                                    <th>Neden</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>19106</td><td>Lalapaşa/Hamzabeyli</td><td><span class="qc-status-pill">pasif</span></td><td>Veri hatası (danışman kararı)</td></tr>
+                                <tr><td>18791</td><td>Lalapaşa/Ömeroba</td><td><span class="qc-status-pill">pasif</span></td><td>Veri hatası (danışman kararı)</td></tr>
+                                <tr><td>19107</td><td>Edirne/Kemal Köyü</td><td><span class="qc-status-pill">pasif</span></td><td>Veri hatası (danışman kararı)</td></tr>
+                                <tr><td>19900</td><td>Kırklareli Üniversitesi</td><td><span class="qc-status-pill">pasif</span></td><td>Veri hatası (danışman kararı)</td></tr>
+                                <tr><td>18795</td><td>Demirköy/Beğendik</td><td><span class="qc-status-pill">pasif</span></td><td>Veri hatası (danışman kararı)</td></tr>
+                                <tr><td>18790</td><td>İpsala/Hacıköy</td><td><span class="qc-status-pill">pasif</span></td><td>Veri hatası (danışman kararı)</td></tr>
+                                <tr><td>19108</td><td>Keşan/Mecidiye Köyü</td><td><span class="qc-status-pill">pasif</span></td><td>Veri hatası (danışman kararı)</td></tr>
+                                <tr><td>17436</td><td>Enez Ana Mendirek Feneri</td><td><span class="qc-status-pill">pasif</span></td><td>Arızalı yağış sensörü</td></tr>
+                                <tr><td>17429</td><td>Eceabat/Kabatepe Feneri</td><td><span class="qc-status-pill">pasif</span></td><td>Deniz feneri istasyonu; deniz etkisi altında, tarım arazisini temsil etmez</td></tr>
+                                <tr><td>17447</td><td>Midye Kıyıköy Feneri</td><td><span class="qc-status-pill">pasif</span></td><td>Deniz feneri istasyonu; deniz etkisi altında, tarım arazisini temsil etmez</td></tr>
+                                <tr><td>17451</td><td>Marmara Ereğlisi Feneri</td><td><span class="qc-status-pill">pasif</span></td><td>Deniz feneri istasyonu; deniz etkisi altında, tarım arazisini temsil etmez</td></tr>
+                                <tr><td>18797</td><td>Pınarhisar/Mahya Dağı</td><td><span class="qc-status-pill">pasif</span></td><td>Dağ zirvesi istasyonu; tarım alanlarını temsil etmez</td></tr>
+                                <tr><td>18806</td><td>Şarköy/Ganos Dağı</td><td><span class="qc-status-pill">pasif</span></td><td>Dağ zirvesi istasyonu; tarım alanlarını temsil etmez</td></tr>
+                                <tr><td>17051</td><td>Tekirdağ Çorlu Havalimanı</td><td><span class="qc-status-pill">pasif</span></td><td>2014–2024 döneminde yağış verisi yalnız 2021–2024'te var (4 yıl)</td></tr>
+                                <tr><td>17438</td><td>Silivri Ana Mendirek Feneri</td><td><span class="qc-status-pill">pasif</span></td><td>Veritabanında ölçüm yok</td></tr>
+                                <tr><td>18400</td><td>Silivri</td><td><span class="qc-status-pill">pasif</span></td><td>Veritabanında ölçüm yok</td></tr>
+                                <tr><td>18793</td><td>Silivri Orman Sahası</td><td><span class="qc-status-pill">pasif</span></td><td>Veritabanında ölçüm yok</td></tr>
+                                <tr><td>19320</td><td>Vize</td><td><span class="qc-status-pill">pasif</span></td><td>Veritabanında ölçüm yok</td></tr>
+                                <tr><td>19343</td><td>Marmaraereğlisi</td><td><span class="qc-status-pill warn">etkin, hesap dışı</span></td><td>Bazı dönemlerde 5'ten az geçerli yıl (buğday 3, ayçiçeği 4)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="qc-subhead">Tablo B — Elenen istasyon-yılları ve dönemler</div>
+                    <div id="qcRuleFilterBar" class="qc-filter-bar">
+                        <button class="qc-fbtn active" data-kural="ALL" onclick="setQcRuleFilter('ALL')">Tümü</button>
+                        <button class="qc-fbtn" data-kural="F1 yağışlı gün < %5" onclick="setQcRuleFilter('F1 yağışlı gün < %5')">F1 yağışlı gün &lt; %5</button>
+                        <button class="qc-fbtn" data-kural="F2 komşu kontrolü" onclick="setQcRuleFilter('F2 komşu kontrolü')">F2 komşu kontrolü</button>
+                        <button class="qc-fbtn" data-kural="Tamlık < %90" onclick="setQcRuleFilter('Tamlık < %90')">Tamlık &lt; %90</button>
+                        <button class="qc-fbtn" data-kural="Günlük yağış üst sınırı" onclick="setQcRuleFilter('Günlük yağış üst sınırı')">Günlük yağış üst sınırı</button>
+                    </div>
+                    <div id="qcRecordsSummary" class="howto-summary-text" style="margin-bottom:6px;">Yükleniyor...</div>
+                    <div class="howto-table-scroll">
+                        <table id="tblQcRecords" class="howto-table howto-table-wrap-cells">
+                            <thead>
+                                <tr>
+                                    <th>İstasyon</th>
+                                    <th>Yıl</th>
+                                    <th>Ürün</th>
+                                    <th>Dönem</th>
+                                    <th>Kural</th>
+                                    <th>Açıklama</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="6">Yükleniyor...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="margin-top:8px; font-weight:600;">Geçersiz kayıtlar silinmez, yalnızca ortalamaya katılmaz.</p>
+                </div>
+            </details>
             <div class="card" style="margin-bottom:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
                 <div>
                     <h2 class="card-title">Geçmiş Dönem Gözlemsel İklim &amp; Toprak Koşulları (2014–2024; n = 283)</h2>
-                    <p class="card-sub">37 model-aktif MGM istasyonu (WMO ≥%90 tamlık, F1+F2, ≥5 geçerli yıl, 50 km Buddy Check) ve 283 ÇEM toprak noktası bulguları</p>
+                    <p class="card-sub">37 model-aktif MGM istasyonu (≥%90 dönem tamlığı, F1 ve F2 filtreleri, 50 km komşu kontrolü, ≥5 geçerli yıl) ve 283 ÇEM toprak noktası bulguları</p>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <a href="index.html?tab=matris_bugday" class="map-cta">🌾 Buğday Geçmiş Dönem Haritasını Aç</a>
@@ -1213,6 +1350,7 @@ body.dark-mode .howto-summary:hover { background: rgba(96, 165, 250, 0.12); }
                     <div>
                         <h2 class="card-title">📅 Trakya Geneli 10 Yıllık Günlük Klimatoloji — Buğday &amp; Ayçiçeği Fenolojik Evreleri (37 İstasyon Ort.)</h2>
                         <p class="card-sub">37 kalite kontrollü MGM istasyonunun 2014–2024 takvim günü ortalamalarıyla tüm ürün büyüme döngüsü ve ara dönemler</p>
+                        <p class="card-sub" style="margin-top:4px; font-weight:600; color:#334155;">Değerler 37 istasyonun ortalamasıdır; sınıflar her toprak noktasının kendi değerinden hesaplanır.</p>
                     </div>
                 </div>
 
@@ -1975,7 +2113,7 @@ body.dark-mode .howto-summary:hover { background: rgba(96, 165, 250, 0.12); }
                     <div class="method-head"><span class="step-num">1</span><span>Veri Havuzu ve 4 Katmanlı İklim Kalite Kontrolü (QC)</span></div>
                     <div class="method-row"><b>Ne Yaptık?</b> Trakya bütününü temsil eden 283 ÇEM toprak örnekleme noktası ve 12,5 m ALOS PALSAR topoğrafya (100 m yarıçaplı ortalama eğim/bakı) verileri, 2014–2024 arası günlük MGM iklim gözlemleriyle birleştirildi.</div>
                     <div class="method-row"><b>Neden Bu Yöntem?</b> Hatalı veya eksik meteoroloji verileri IDW enterpolasyonu ile çevre tarım noktalarını bozar; örneğin ölü yağış sensörlü 17436 (Enez Feneri) ve 18395 istasyonundaki olağanüstü taşma kayıtları ayıklanmıştır.</div>
-                    <div class="method-formula">WMO Tamlık ≥ %90 · F1 (İstasyon-Yıl Yağışlı Gün ≥ %5) · F2 (0 mm 50 km/3 Komşu Kontrolü) · Günlük ≤ 250 mm → 37/56 Model-Aktif İstasyon (38 kullan=true)</div>
+                    <div class="method-formula">Dönem Tamlığı ≥ %90 · F1 (İstasyon-Yıl Yağışlı Gün ≥ %5) · F2 (0 mm 50 km/3 Komşu Kontrolü) · Günlük ≤ 250 mm → 37/56 Model-Aktif İstasyon (38 kullan=true)</div>
                 </div>
 
                 <div class="method-card">
@@ -4139,6 +4277,7 @@ function renderTabMevcut() {
     });
 
     renderRegionalCropClimatology();
+    renderQcEliminatedTable();
 
     renderSoilDistChart();
     renderSoilRegDistChart();
@@ -4169,11 +4308,67 @@ function renderTabMevcut() {
     renderSoilKarne();
 }
 
+let qcRuleFilter = 'ALL';
+let qcRaporCache = null;
+
+window.setQcRuleFilter = function (rule) {
+    qcRuleFilter = rule;
+    document.querySelectorAll('#qcRuleFilterBar .qc-fbtn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-kural') === rule);
+    });
+    renderQcEliminatedTable();
+};
+
+async function renderQcEliminatedTable() {
+    const tbody = document.querySelector('#tblQcRecords tbody');
+    const sumEl = document.getElementById('qcRecordsSummary');
+    if (!tbody) return;
+    try {
+        if (!qcRaporCache) {
+            qcRaporCache = await loadStaticJson('data/istasyon_qc_rapor.json');
+        }
+        const all = (qcRaporCache && qcRaporCache.kayitlar) || [];
+        const oz = (qcRaporCache && qcRaporCache.ozet) || {};
+        const filtered = qcRuleFilter === 'ALL' ? all : all.filter(r => r.kural === qcRuleFilter);
+        if (sumEl) {
+            sumEl.textContent = `Gösterilen: ${filtered.length} / ${all.length} kayıt · F1: ${oz.f1_istasyon_yil ?? 0} istasyon-yılı (${oz.f1_model_etkileyen ?? 0}'i model dönemlerini etkiler) · F2: ${oz.f2_donem ?? 0} dönem (${oz.f2_yalniz ?? 0}'i yalnız F2) · Tamlık (örtüşmeyen): ${oz.tamlik_yalniz ?? 0} dönem (toplam ${oz.tamlik_toplam ?? 0}) · Günlük üst sınır: ${oz.gunluk_ust_sinir_grup ?? 0} istasyon-yılı (${oz.gunluk_ust_sinir_gun ?? 0} şüpheli gün)`;
+        }
+        if (!filtered.length) {
+            tbody.innerHTML = '<tr><td colspan="6">Kayıt bulunamadı.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map(r => `
+            <tr>
+                <td>${r.istasyon_id} ${r.istasyon}</td>
+                <td>${r.yil}</td>
+                <td>${r.urun}</td>
+                <td>${r.donem}</td>
+                <td><b>${r.kural}</b></td>
+                <td>${r.aciklama}</td>
+            </tr>
+        `).join('');
+    } catch (e) {
+        if (sumEl) sumEl.textContent = 'QC raporu yüklenemedi.';
+        tbody.innerHTML = `<tr><td colspan="6">Hata: ${e.message}</td></tr>`;
+    }
+}
+
+function summarizePointClasses(features, propName) {
+    if (!features || !features.length) return '';
+    const counts = {};
+    features.forEach(f => {
+        const cls = f && f.properties ? f.properties[propName] : null;
+        if (cls) counts[cls] = (counts[cls] || 0) + 1;
+    });
+    const order = ['S1', 'S2', 'S3', 'N1', 'N2'];
+    return order.filter(c => counts[c]).map(c => `${c} ${counts[c]}`).join(' / ');
+}
+
 function renderRegionalCropClimatology() {
     const regClim = dashData.regional_crop_daily_climatology;
     if (!regClim) return;
 
-    const drawClimatologyBandChart = ({ rows, canvasId, chartKey, ribbonId, tempLabel, isCrossYear, phases }) => {
+    const drawClimatologyBandChart = ({ rows, canvasId, chartKey, ribbonId, tempLabel, isCrossYear, phases, pointFeatures }) => {
         const ribEl = document.getElementById(ribbonId);
         if (!rows || !rows.length) {
             if (ribEl) ribEl.innerHTML = '<span class="phase-chip">Klimatoloji verisi bulunamadı</span>';
@@ -4181,6 +4376,20 @@ function renderRegionalCropClimatology() {
             return;
         }
         const sortKey = (md) => (isCrossYear && md >= '11-10') ? ('0-' + md) : ((isCrossYear ? '1-' : '') + md);
+        const totalPts = (pointFeatures && pointFeatures.length) || 0;
+        const propMap = {
+            VS: ['Sıcaklık (Vejetatif) Sınıfı',  'Yağış (Vejetatif) Sınıfı'],
+            FS: ['Sıcaklık (Çiçeklenme) Sınıfı', 'Yağış (Çiçeklenme) Sınıfı'],
+            RS: ['Sıcaklık (Olgunlaşma) Sınıfı', 'Yağış (Olgunlaşma) Sınıfı'],
+            GC: ['Sıcaklık (Büyüme) Sınıfı',     'Yağış (Büyüme) Sınıfı']
+        };
+        const buildClsSub = (code) => {
+            if (!totalPts || !propMap[code]) return '';
+            const tStr = summarizePointClasses(pointFeatures, propMap[code][0]);
+            const yStr = summarizePointClasses(pointFeatures, propMap[code][1]);
+            if (!tStr && !yStr) return '';
+            return `<span class="phase-cls-sub">Sınıf (${totalPts} nokta): sıcaklık ${tStr} · yağış ${yStr}</span>`;
+        };
 
         const bands = [];
         const chips = [];
@@ -4216,10 +4425,12 @@ function renderRegionalCropClimatology() {
                     textColor: ph.textColor
                 });
                 const tStr = cntT ? `${fmtTr(sumT / cntT, 1)} °C` : '-';
-                chips.push(`<span class="phase-chip ${ph.chipCls}">${ph.label} (${ph.dates}): ${tStr} · ${fmtTr(sumR, 1)} mm</span>`);
+                const clsSub = ph.code ? buildClsSub(ph.code) : '';
+                chips.push(`<span class="phase-chip ${ph.chipCls}${clsSub ? ' has-cls' : ''}"><span>${ph.label} (${ph.dates}): ${tStr} · ${fmtTr(sumR, 1)} mm</span>${clsSub}</span>`);
             }
         });
-        chips.push(`<span class="phase-chip ph-gc">10-11 Yıllık GC Ort.: ${gcCntT ? fmtTr(gcSumT / gcCntT, 2) + ' °C' : '-'} · ${fmtTr(gcRain, 1)} mm</span>`);
+        const gcClsSub = buildClsSub('GC');
+        chips.push(`<span class="phase-chip ph-gc${gcClsSub ? ' has-cls' : ''}"><span>10-11 Yıllık GC Ort.: ${gcCntT ? fmtTr(gcSumT / gcCntT, 2) + ' °C' : '-'} · ${fmtTr(gcRain, 1)} mm</span>${gcClsSub}</span>`);
         if (ribEl) ribEl.innerHTML = chips.join('');
 
         const xLabels = rows.map(r => `${r[0].slice(3, 5)}.${r[0].slice(0, 2)}`);
@@ -4260,35 +4471,45 @@ function renderRegionalCropClimatology() {
         });
     };
 
-    drawClimatologyBandChart({
-        rows: regClim.bugday || [],
-        canvasId: 'c2_regClimBu',
-        chartKey: 'c2_regClimBu',
-        ribbonId: 'ribbonC2RegBu',
-        tempLabel: 'Ort. Sıcaklık Tmean (°C)',
-        isCrossYear: true,
-        phases: [
-            { label: 'Vejetatif (VS)',    shortLabel: 'Vejetatif (VS)', dates: '10 Kas–09 Mar', from: '11-10', to: '03-09', bg: 'rgba(13, 148, 136, 0.11)',  border: 'rgba(13, 148, 136, 0.55)',  textColor: '#0f766e', chipCls: 'ph-vs' },
-            { label: 'Ara Dönem (Bahar)', shortLabel: 'Ara Dönem',      dates: '10 Mar–30 Nis', from: '03-10', to: '04-30', bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(100, 116, 139, 0.50)', textColor: '#475569', chipCls: 'ph-gap' },
-            { label: 'Çiçeklenme (FS)',   shortLabel: 'Çiçeklenme (FS)',dates: '01 May–14 Haz', from: '05-01', to: '06-14', bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(217, 119, 6, 0.65)',   textColor: '#b45309', chipCls: 'ph-fs' },
-            { label: 'Olgunlaşma (RS)',   shortLabel: 'Olgunlaşma (RS)',dates: '15 Haz–09 Tem', from: '06-15', to: '07-09', bg: 'rgba(220, 38, 38, 0.13)',  border: 'rgba(220, 38, 38, 0.60)',   textColor: '#b91c1c', chipCls: 'ph-rs' }
-        ]
-    });
+    const buPhases = [
+        { code: 'VS', label: 'Vejetatif (VS)',    shortLabel: 'Vejetatif (VS)', dates: '10 Kas–09 Mar', from: '11-10', to: '03-09', bg: 'rgba(13, 148, 136, 0.11)',  border: 'rgba(13, 148, 136, 0.55)',  textColor: '#0f766e', chipCls: 'ph-vs' },
+        { code: '',   label: 'Ara Dönem (Bahar)', shortLabel: 'Ara Dönem',      dates: '10 Mar–30 Nis', from: '03-10', to: '04-30', bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(100, 116, 139, 0.50)', textColor: '#475569', chipCls: 'ph-gap' },
+        { code: 'FS', label: 'Çiçeklenme (FS)',   shortLabel: 'Çiçeklenme (FS)',dates: '01 May–14 Haz', from: '05-01', to: '06-14', bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(217, 119, 6, 0.65)',   textColor: '#b45309', chipCls: 'ph-fs' },
+        { code: 'RS', label: 'Olgunlaşma (RS)',   shortLabel: 'Olgunlaşma (RS)',dates: '15 Haz–09 Tem', from: '06-15', to: '07-09', bg: 'rgba(220, 38, 38, 0.13)',  border: 'rgba(220, 38, 38, 0.60)',   textColor: '#b91c1c', chipCls: 'ph-rs' }
+    ];
+    const ayPhases = [
+        { code: 'VS', label: 'Vejetatif (VS)',    shortLabel: 'Vejetatif (VS)', dates: '15 Mar–18 May', from: '03-15', to: '05-18', bg: 'rgba(13, 148, 136, 0.11)',  border: 'rgba(13, 148, 136, 0.55)',  textColor: '#0f766e', chipCls: 'ph-vs' },
+        { code: 'FS', label: 'Çiçeklenme (FS)',   shortLabel: 'Çiçeklenme (FS)',dates: '19 May–07 Haz', from: '05-19', to: '06-07', bg: 'rgba(245, 158, 11, 0.18)', border: 'rgba(217, 119, 6, 0.70)',   textColor: '#b45309', chipCls: 'ph-fs' },
+        { code: '',   label: 'Ara Dönem',         shortLabel: 'Ara Dönem',      dates: '08 Haz–27 Haz', from: '06-08', to: '06-27', bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(100, 116, 139, 0.50)', textColor: '#475569', chipCls: 'ph-gap' },
+        { code: 'RS', label: 'Olgunlaşma (RS)',   shortLabel: 'Olgunlaşma (RS)',dates: '28 Haz–17 Tem', from: '06-28', to: '07-17', bg: 'rgba(220, 38, 38, 0.13)',  border: 'rgba(220, 38, 38, 0.60)',   textColor: '#b91c1c', chipCls: 'ph-rs' }
+    ];
 
-    drawClimatologyBandChart({
-        rows: regClim.aycicegi || [],
-        canvasId: 'c2_regClimAy',
-        chartKey: 'c2_regClimAy',
-        ribbonId: 'ribbonC2RegAy',
-        tempLabel: 'Maks. Sıcaklık Tmax (°C)',
-        isCrossYear: false,
-        phases: [
-            { label: 'Vejetatif (VS)',    shortLabel: 'Vejetatif (VS)', dates: '15 Mar–18 May', from: '03-15', to: '05-18', bg: 'rgba(13, 148, 136, 0.11)',  border: 'rgba(13, 148, 136, 0.55)',  textColor: '#0f766e', chipCls: 'ph-vs' },
-            { label: 'Çiçeklenme (FS)',   shortLabel: 'Çiçeklenme (FS)',dates: '19 May–07 Haz', from: '05-19', to: '06-07', bg: 'rgba(245, 158, 11, 0.18)', border: 'rgba(217, 119, 6, 0.70)',   textColor: '#b45309', chipCls: 'ph-fs' },
-            { label: 'Ara Dönem',         shortLabel: 'Ara Dönem',      dates: '08 Haz–27 Haz', from: '06-08', to: '06-27', bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(100, 116, 139, 0.50)', textColor: '#475569', chipCls: 'ph-gap' },
-            { label: 'Olgunlaşma (RS)',   shortLabel: 'Olgunlaşma (RS)',dates: '28 Haz–17 Tem', from: '06-28', to: '07-17', bg: 'rgba(220, 38, 38, 0.13)',  border: 'rgba(220, 38, 38, 0.60)',   textColor: '#b91c1c', chipCls: 'ph-rs' }
-        ]
-    });
+    const renderBoth = (buFeats, ayFeats) => {
+        drawClimatologyBandChart({
+            rows: regClim.bugday || [], canvasId: 'c2_regClimBu', chartKey: 'c2_regClimBu',
+            ribbonId: 'ribbonC2RegBu', tempLabel: 'Ort. Sıcaklık Tmean (°C)', isCrossYear: true,
+            phases: buPhases, pointFeatures: buFeats
+        });
+        drawClimatologyBandChart({
+            rows: regClim.aycicegi || [], canvasId: 'c2_regClimAy', chartKey: 'c2_regClimAy',
+            ribbonId: 'ribbonC2RegAy', tempLabel: 'Maks. Sıcaklık Tmax (°C)', isCrossYear: false,
+            phases: ayPhases, pointFeatures: ayFeats
+        });
+    };
+
+    const buCached = dataCache['data/harita_bugday.json'];
+    const ayCached = dataCache['data/harita_aycicegi.json'];
+    if (buCached && ayCached) {
+        renderBoth(buCached.features || [], ayCached.features || []);
+    } else {
+        renderBoth(null, null);
+        Promise.all([
+            loadStaticJson('data/harita_bugday.json'),
+            loadStaticJson('data/harita_aycicegi.json')
+        ]).then(([bu, ay]) => {
+            renderBoth(bu.features || [], ay.features || []);
+        }).catch(() => {});
+    }
 }
 
 // =============================================================================

@@ -1305,7 +1305,7 @@ function loadIstasyonList() {
                         banner.style.background = '#e8f8f5';
                         banner.style.borderColor = '#a3e4d7';
                         banner.style.color = '#117864';
-                        banner.innerHTML = `🛡️ <b>Otomatik QC Aktif</b> (WMO %${minSezon} tamlık · ${buddyKm} km Buddy Check · <%${minYagis} sensör koruması) · <b>${activeCount}</b> aktif / ${data.length} toplam`
+                        banner.innerHTML = `🛡️ <b>Otomatik QC Aktif</b> (≥%${minSezon} dönem tamlığı · ${buddyKm} km komşu kontrolü · <%${minYagis} sensör koruması) · <b>${activeCount}</b> aktif / ${data.length} toplam`
                             + (deadCount > 0 ? ` · <span style="color:#c0392b;">⚠️ ${deadCount} arızalı sensör</span>` : '');
                     } else {
                         banner.style.background = '#fef9e7';
