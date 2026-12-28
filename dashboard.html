@@ -1092,7 +1092,7 @@ body.dark-mode .howto-summary:hover { background: rgba(96, 165, 250, 0.12); }
                     <p class="card-sub">Geçmiş dönem (2014–2024) potansiyeli ve yüzyıl sonu SSP5-8.5 (kötümser senaryo) kırılganlığına göre somut havza önerileri</p>
                     <div class="table-wrap">
                         <table class="dash-table" id="tblProvincial">
-                            <thead><tr><th>İl / Alt Bölge (n)</th><th>Ayçiçeği (Geçmiş → 2099)</th><th>Buğday (Geçmiş → 2099)</th><th>Risk Düzeyi</th><th>Öncelikli Strateji ve Tarla Uygulamaları</th></tr></thead>
+                            <thead><tr><th>İl / Alt Bölge (n)</th><th>Ayçiçeği (Geçmiş → 2099)</th><th>Buğday (Geçmiş → 2099)</th><th>Risk Düzeyi</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
@@ -2707,7 +2707,6 @@ function renderTabOzet() {
                 <td><b>${fmtTr(r.ay_mevcut, 2)}</b> → <b>${fmtTr(r.ay_2099, 2)}</b> (${ayD})<br><span style="color:#64748b;font-size:11px;">${r.ay_mevcut_cls} → ${r.ay_2099_cls}</span></td>
                 <td><b>${fmtTr(r.bu_mevcut, 2)}</b> → <b>${fmtTr(r.bu_2099, 2)}</b> (${buD})<br><span style="color:#64748b;font-size:11px;">${r.bu_mevcut_cls} → ${r.bu_2099_cls}</span></td>
                 <td><span class="badge ${badgeCls}">${r.risk}</span></td>
-                <td><b>${r.strateji}:</b> ${r.eylem}</td>
             </tr>
         `;
     }).join('');
