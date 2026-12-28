@@ -1000,6 +1000,63 @@ body.dark-mode .howto-summary:hover { background: rgba(96, 165, 250, 0.12); }
     text-decoration: underline;
 }
 
+/* Two-Ring AHP Nested Doughnut Chart */
+.ahp-nested-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 18px;
+    margin: 4px 0 12px;
+    font-size: 12.5px;
+    color: var(--text, #0f172a);
+}
+[data-theme="dark"] .ahp-nested-legend,
+.dark .ahp-nested-legend,
+body.dark-mode .ahp-nested-legend {
+    color: #e2e8f0;
+}
+.ahp-nested-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+    background: #f8fafc;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 999px;
+    padding: 4px 11px;
+}
+[data-theme="dark"] .ahp-nested-item,
+.dark .ahp-nested-item,
+body.dark-mode .ahp-nested-item {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+.ahp-nested-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.ahp-nested-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    height: 410px;
+    margin: 0 auto;
+}
+@media (max-width: 720px) {
+    .ahp-nested-wrap {
+        max-width: 340px;
+        height: 300px;
+    }
+    .ahp-nested-legend {
+        gap: 6px 8px;
+        font-size: 11.5px;
+    }
+}
+
 @media (max-width: 1200px) {
     .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .kpi-grid-4, .filter-3col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1313,7 +1370,7 @@ body.dark-mode .howto-summary:hover { background: rgba(96, 165, 250, 0.12); }
                     <div class="card-header">
                         <div>
                             <h2 class="card-title">İklim / Toprak / Topografya Puan Katkısı</h2>
-                            <p class="card-sub">Her ildeki nihai uygunluk puanının 3 ana faktör grubuna ayrışması</p>
+                            <p class="card-sub">Her ildeki nihai uygunluk puanının iklim, toprak ve topografya katkılarına ayrışması</p>
                         </div>
                         <div class="pill-group">
                             <button id="btnC2Bu" class="pill-btn active" onclick="setContribCrop('bugday')">🌾 Buğday</button>
@@ -1608,26 +1665,17 @@ body.dark-mode .howto-summary:hover { background: rgba(96, 165, 250, 0.12); }
             </details>
             <div class="cr-grid" id="ahpCrGrid"></div>
 
-            <!-- Ana Kriterler (3 Ana Faktör ve 4 Grup) Ağırlıkları — Ayrı Kartlar -->
-            <div class="charts-grid">
-                <div class="card">
-                    <div class="card-header">
-                        <div>
-                            <h2 class="card-title">3 Ana Faktörün AHP Ağırlıkları (%)</h2>
-                            <p class="card-sub">Modelde toplam iklim payı %77,20 · Toprak %16,93 · Topoğrafya %5,87 (CR = %5,68)</p>
-                        </div>
+            <!-- 4 Ana Grup ve 15 Alt Kriter İki Katlı Halka Grafiği -->
+            <div class="card" style="margin-bottom:18px;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">AHP Ağırlıkları: 4 Ana Grup ve 15 Alt Kriter (%)</h2>
+                        <p class="card-sub">İç halka ana grup ağırlığı, dış halka alt kriterin küresel ağırlığıdır (grup ağırlığı × grup içi ağırlık). Ağırlıklar iki üründe aynıdır.</p>
                     </div>
-                    <div class="chart-wrap-sm"><canvas id="c3_mainFactors"></canvas></div>
                 </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <div>
-                            <h2 class="card-title">4×4 Ana Matris Ağırlık Dağılımı (%)</h2>
-                            <p class="card-sub">Sıcaklık ve Yağış grupları eşit önemde (%38,60 + %38,60); Toprak %16,93; Topo %5,87</p>
-                        </div>
-                    </div>
-                    <div class="chart-wrap-sm"><canvas id="c3_mainMatrix4"></canvas></div>
+                <div id="ahpNestedLegend" class="ahp-nested-legend"></div>
+                <div class="ahp-nested-wrap">
+                    <canvas id="c3_ahpNested" role="img" aria-label="AHP ağırlıkları iki katlı halka grafiği: 4 ana grup ve 15 alt kriter"></canvas>
                 </div>
             </div>
 
@@ -4723,6 +4771,133 @@ function renderFreqChart() {
     });
 }
 
+function renderAhpNestedDoughnut() {
+    const exact = (dashData && dashData.ahp_weights_exact) || [];
+    if (!exact.length) return;
+
+    const labelMap = {
+        w_yagis_fs: 'Çiçeklenme yağışı (YFS)',
+        w_yagis_gc: 'Büyüme dönemi yağışı (YGC)',
+        w_yagis_vs: 'Vejetatif dönem yağışı (YVS)',
+        w_yagis_rs: 'Olgunlaşma yağışı (YRS)',
+        w_sicaklik_fs: 'Çiçeklenme sıcaklığı (TFS)',
+        w_sicaklik_fs_b: 'Çiçeklenme sıcaklığı (TFS)',
+        w_sicaklik_gc: 'Büyüme dönemi sıcaklığı (TGC)',
+        w_sicaklik_rs: 'Olgunlaşma sıcaklığı (TRS)',
+        w_sicaklik_vs: 'Vejetatif dönem sıcaklığı (TVS)',
+        w_toprak_om: 'Organik madde (OM)',
+        w_toprak_ph: 'Toprak reaksiyonu (pH)',
+        w_toprak_tekstur: 'Toprak tekstürü',
+        w_toprak_ec: 'Elektriksel iletkenlik (EC)',
+        w_toprak_derinlik: 'Toprak derinliği',
+        w_topo_egim: 'Arazi eğimi',
+        w_topo_baki: 'Arazi bakısı'
+    };
+
+    const groupDefs = [
+        { code: 'P', label: 'Yağış',      color: '#2563eb', shades: ['#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd'] },
+        { code: 'T', label: 'Sıcaklık',   color: '#dc2626', shades: ['#b91c1c', '#ef4444', '#f87171', '#fca5a5'] },
+        { code: 'S', label: 'Toprak',     color: '#92400e', shades: ['#78350f', '#92400e', '#b45309', '#d97706', '#f59e0b'] },
+        { code: 'G', label: 'Topografya', color: '#16a34a', shades: ['#15803d', '#4ade80'] }
+    ];
+
+    const innerItems = [];
+    const outerItems = [];
+    const ariaParts = [];
+
+    groupDefs.forEach(gd => {
+        const items = exact
+            .filter(r => r.grup === gd.code)
+            .sort((a, b) => Number(b.w) - Number(a.w));
+        if (!items.length) return;
+        const gSumW = items.reduce((acc, r) => acc + Number(r.w), 0);
+        const gPct = gSumW * 100;
+        innerItems.push({ label: gd.label, pct: gPct, color: gd.color });
+
+        const subAria = [];
+        items.forEach((r, idx) => {
+            const w = Number(r.w);
+            const globalPct = w * 100;
+            const localPct = gSumW > 0 ? (w / gSumW) * 100 : 0;
+            const dispLabel = labelMap[r.kod] || r.ad || r.kod;
+            const shade = gd.shades[idx % gd.shades.length];
+            outerItems.push({
+                label: dispLabel,
+                globalPct,
+                localPct,
+                groupLabel: gd.label,
+                color: shade
+            });
+            subAria.push(`${dispLabel} %${fmtTr(globalPct, 1)}`);
+        });
+        ariaParts.push(`${gd.label} %${fmtTr(gPct, 1)} (${subAria.join(', ')})`);
+    });
+
+    const legEl = document.getElementById('ahpNestedLegend');
+    if (legEl) {
+        legEl.innerHTML = innerItems.map(g =>
+            `<span class="ahp-nested-item"><span class="ahp-nested-swatch" style="background:${g.color};"></span><span>${g.label}: %${fmtTr(g.pct, 1)}</span></span>`
+        ).join('');
+    }
+
+    const canvas = document.getElementById('c3_ahpNested');
+    if (canvas) {
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', `AHP ağırlıkları iki katlı halka grafiği (4 ana grup, 15 alt kriter): ${ariaParts.join('; ')}`);
+    }
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+        || document.documentElement.classList.contains('dark')
+        || document.body.classList.contains('dark-mode');
+    const borderCol = isDark ? '#0f172a' : '#ffffff';
+
+    makeChart('c3_ahpNested', 'c3_ahpNested', {
+        type: 'doughnut',
+        data: {
+            datasets: [
+                {
+                    label: 'Alt Kriterler (15)',
+                    data: outerItems.map(x => x.globalPct),
+                    backgroundColor: outerItems.map(x => x.color),
+                    borderColor: borderCol,
+                    borderWidth: 2,
+                    weight: 1.15
+                },
+                {
+                    label: 'Ana Gruplar (4)',
+                    data: innerItems.map(x => x.pct),
+                    backgroundColor: innerItems.map(x => x.color),
+                    borderColor: borderCol,
+                    borderWidth: 2,
+                    weight: 1.0
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '36%',
+            rotation: 0,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        title: () => '',
+                        label: (ctx) => {
+                            if (ctx.datasetIndex === 1) {
+                                const g = innerItems[ctx.dataIndex];
+                                return `${g.label}: %${fmtTr(g.pct, 1)} (ana grup)`;
+                            }
+                            const o = outerItems[ctx.dataIndex];
+                            return `${o.label}: %${fmtTr(o.globalPct, 1)} küresel · grup içi %${fmtTr(o.localPct, 1)}`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
 function renderTabKriterler() {
     document.getElementById('ahpCrGrid').innerHTML = dashData.ahp_cr_summary.map(m => `
         <div class="cr-card">
@@ -4732,29 +4907,7 @@ function renderTabKriterler() {
         </div>
     `).join('');
 
-    makeChart('c3_mainFactors', 'c3_mainFactors', {
-        type: 'doughnut',
-        data: {
-            labels: ['İklim (%77,20)', 'Toprak (%16,93)', 'Topoğrafya (%5,87)'],
-            datasets: [{ data: [77.20, 16.93, 5.87], backgroundColor: ['#2563eb', '#8d6e63', '#16a34a'], borderWidth: 2 }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
-    });
-
-    makeChart('c3_mainMatrix4', 'c3_mainMatrix4', {
-        type: 'bar',
-        data: {
-            labels: ['İklim — Sıcaklık', 'İklim — Yağış', 'Toprak Özellikleri', 'Topoğrafya (Eğim & Bakı)'],
-            datasets: [{ label: 'Ana Grup Ağırlığı (%)', data: [38.60, 38.60, 16.93, 5.87], backgroundColor: ['#dc2626', '#2563eb', '#8d6e63', '#16a34a'] }]
-        },
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { x: { max: 45, ticks: { callback: v => '%' + v } } },
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `%${fmtTr(ctx.parsed.x, 2)}` } } }
-        }
-    });
+    renderAhpNestedDoughnut();
 
     renderAhp15Chart();
     renderFreqChart();
