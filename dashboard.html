@@ -1151,7 +1151,7 @@ body.dark-mode .ahp-nested-item {
                 <div class="kpi-card k-green">
                     <div class="kpi-label">Buğday (Geçmiş Dönem → SSP2-4.5)</div>
                     <div class="kpi-val">80,99 → 79,79</div>
-                    <div class="kpi-note">Orta senaryo 2080–99 · n(S1): 180 → 131 (-%27,2)</div>
+                    <div class="kpi-note">Orta senaryo 2080–99 · n(S1): 180 → 130 (-%27,8)</div>
                 </div>
                 <div class="kpi-card k-red">
                     <div class="kpi-label">Buğday (Geçmiş Dönem → SSP5-8.5)</div>
@@ -1185,7 +1185,7 @@ body.dark-mode .ahp-nested-item {
                     <h2 class="card-title">Tezin Ana Bulgusu: İki Üründeki İklimsel Kırılma Neden Farklı?</h2>
                     <div class="takeaway-box">
                         <h4>🌾 Ekmeklik Kışlık Buğday — Dirençli Ama S1 Alanı Daralıyor</h4>
-                        <p>Kışlık buğday Trakya'nın kış/ilkbahar yağışlarından yararlandığı için geçmiş dönemde noktaların <b>%63,6</b>'sında (n(S1)=180) <b>S1 Çok Uygun</b> sınıfındadır. <b>SSP2-4.5 (orta senaryo)</b> altında 131 noktada S1 korunurken, <b>SSP5-8.5 (kötümser senaryo, 2080–2099)</b> sonunda sıcaklık stresiyle S1 alanı <b>28 noktaya</b> çekilir; buna rağmen hiçbir nokta S3'e düşmez.</p>
+                        <p>Kışlık buğday Trakya'nın kış/ilkbahar yağışlarından yararlandığı için geçmiş dönemde noktaların <b>%63,6</b>'sında (n(S1)=180) <b>S1 Çok Uygun</b> sınıfındadır. <b>SSP2-4.5 (orta senaryo)</b> altında 130 noktada S1 korunurken, <b>SSP5-8.5 (kötümser senaryo, 2080–2099)</b> sonunda sıcaklık stresiyle S1 alanı <b>28 noktaya</b> çekilir; buna rağmen hiçbir nokta S3'e düşmez.</p>
                     </div>
                     <div class="takeaway-box amber">
                         <h4>🌻 Yağlık Ayçiçeği — Çiçeklenme Su Açığı ve Yaz Sıcaklığı Darboğazı</h4>
@@ -5801,7 +5801,7 @@ window.renderProjPointKarne = async function () {
                     futP[w.val_key] = avgVal;
                 }
             });
-            const avgPuan = pts.reduce((a, p) => a + Number(p.puan || 0), 0) / pts.length;
+            const avgPuan = pts.reduce((a, p) => a + Number(p.puan_ham ?? p.puan ?? 0), 0) / pts.length;
             futP.puan = avgPuan.toFixed(2);
             futP['Genel Uygunluk Sınıfı'] = clsFromScore(avgPuan);
         } else {
