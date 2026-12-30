@@ -1057,11 +1057,197 @@ body.dark-mode .ahp-nested-item {
     }
 }
 
+/* Toprak Değişimi Simülatörü (BÖLÜM C) */
+.sim-panel {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+.sim-top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    align-items: flex-end;
+    margin-bottom: 14px;
+}
+.sim-proj-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 18px;
+    align-items: flex-end;
+}
+.sim-preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 0 14px;
+    border-top: 1px solid var(--border, #e2e8f0);
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    margin-bottom: 14px;
+}
+.sim-sliders-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+.sim-slider-card {
+    background: #f8fafc;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    padding: 11px 14px;
+}
+.sim-slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.sim-slider-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text, #0f172a);
+}
+.sim-slider-badge {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 2px 10px;
+    white-space: nowrap;
+}
+.sim-range {
+    width: 100%;
+    cursor: pointer;
+    accent-color: #2563eb;
+}
+.sim-slider-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted, #64748b);
+    margin-top: 3px;
+}
+.sim-map-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.sim-map {
+    width: 100%;
+    height: 360px;
+    border-radius: 10px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: #f8fafc;
+    overflow: hidden;
+}
+.sim-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 9px;
+    font-size: 11.5px;
+    color: var(--muted, #475569);
+}
+.sim-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.sim-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid rgba(15, 23, 42, 0.35);
+}
+.sim-dot-changed {
+    background: #ffffff;
+    border: 2.5px solid #0f172a;
+    width: 12px;
+    height: 12px;
+}
+.sim-point-card {
+    background: #f8fafc;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-height: 160px;
+}
+.sim-point-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+}
+.sim-thresh-note {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-left: 3px solid #2563eb;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--text, #334155);
+}
+[data-theme="dark"] .sim-panel,
+.dark .sim-panel,
+body.dark-mode .sim-panel {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+[data-theme="dark"] .sim-slider-card,
+.dark .sim-slider-card,
+body.dark-mode .sim-slider-card,
+[data-theme="dark"] .sim-point-card,
+.dark .sim-point-card,
+body.dark-mode .sim-point-card,
+[data-theme="dark"] .sim-thresh-note,
+.dark .sim-thresh-note,
+body.dark-mode .sim-thresh-note {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+[data-theme="dark"] .sim-slider-name,
+.dark .sim-slider-name,
+body.dark-mode .sim-slider-name {
+    color: #f8fafc;
+}
+[data-theme="dark"] .sim-slider-badge,
+.dark .sim-slider-badge,
+body.dark-mode .sim-slider-badge {
+    background: #172554;
+    border-color: #1e40af;
+    color: #93c5fd;
+}
+[data-theme="dark"] .sim-legend,
+.dark .sim-legend,
+body.dark-mode .sim-legend {
+    color: #cbd5e1;
+}
+[data-theme="dark"] .sim-dot-changed,
+.dark .sim-dot-changed,
+body.dark-mode .sim-dot-changed {
+    border-color: #f8fafc;
+}
+
 @media (max-width: 1200px) {
     .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .kpi-grid-4, .filter-3col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .charts-grid, .val-split, .step-grid, .whatif-grid, .method-grid { grid-template-columns: 1fr; }
+    .charts-grid, .val-split, .step-grid, .whatif-grid, .method-grid, .sim-map-split { grid-template-columns: 1fr; }
     .whatif-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stat-strip-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -1075,11 +1261,12 @@ body.dark-mode .ahp-nested-item {
     .dash-tabs, .filter-panel.sticky-proj-bar, .sticky-station-bar { position: static; }
 }
 @media (max-width: 720px) {
-    .kpi-grid, .kpi-grid-4, .filter-3col, .cr-grid, .whatif-kpi-strip { grid-template-columns: 1fr; }
+    .kpi-grid, .kpi-grid-4, .filter-3col, .cr-grid, .whatif-kpi-strip, .sim-sliders-grid { grid-template-columns: 1fr; }
     .stat-strip-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .topnav-badge { display: none; }
     .howto-summary { padding: 11px 12px; }
     .howto-body { padding: 12px; }
+    .sim-map { height: 290px; }
 }
 
 </style>
@@ -2151,6 +2338,175 @@ body.dark-mode .ahp-nested-item {
                     </table>
                 </div>
             </div>
+
+            <!-- BÖLÜM C: TOPRAK DEĞİŞİMİ SENARYOSU (VARSAYIMSAL DUYARLILIK) -->
+            <div class="section-divider dynamic" style="margin-top:24px;">🧪 BÖLÜM C — Toprak Değişimi Senaryosu (Varsayımsal Duyarlılık)</div>
+
+            <details class="howto-box">
+                <summary class="howto-summary">
+                    <span class="howto-summary-wrap">
+                        <span class="howto-title">Nasıl hesaplandı?</span>
+                        <span class="howto-summary-text">Üç toprak özelliği değiştirilerek uygunluk sınıflarının ne kadar etkilendiği varsayımsal olarak incelenir.</span>
+                    </span>
+                </summary>
+                <div class="howto-body">
+                    <p>Projeksiyonlarda toprak sabit tutulur. Bu bölümde zamanla değişebilen üç toprak özelliği (organik madde, pH, EC) değiştirilerek uygunluk sınıflarının ne kadar etkilendiği gösterilir. Değişen özelliğin sınıfı yeniden bulunur, puan (sınıf puanı farkı × AHP ağırlığı) kadar güncellenir ve genel sınıf yeniden atanır. Diğer 12 kriter ve AHP ağırlıkları sabittir. Bu bir tahmin değil, varsayımsal bir duyarlılık analizidir.</p>
+                    <div class="howto-footer">
+                        <a href="#dtab-yontem" class="howto-link" onclick="openDashTab('yontem'); return false;">Ayrıntı: Yöntem, Takvim &amp; Sözlük sekmesi</a>
+                    </div>
+                </div>
+            </details>
+
+            <div class="sim-panel">
+                <div class="sim-top-controls">
+                    <div>
+                        <span class="filter-box-lbl">1. Ürün Seçimi</span>
+                        <div class="pill-group">
+                            <button id="simCropBu" class="pill-btn active" onclick="setSimCrop('bugday')">🌾 Buğday</button>
+                            <button id="simCropAy" class="pill-btn" onclick="setSimCrop('aycicegi')">🌻 Ayçiçeği</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="filter-box-lbl">2. İklim Tabanı</span>
+                        <div class="pill-group">
+                            <button id="simBaseGecmis" class="pill-btn active" onclick="setSimClimateBase('gecmis')">Geçmiş Dönem (2014–2024)</button>
+                            <button id="simBase245" class="pill-btn ssp245" onclick="setSimClimateBase('ssp245')">SSP2-4.5 (Orta)</button>
+                            <button id="simBase585" class="pill-btn ssp585" onclick="setSimClimateBase('ssp585')">SSP5-8.5 (Kötümser)</button>
+                        </div>
+                    </div>
+                    <div id="simProjControls" class="sim-proj-controls" style="display:none;">
+                        <div>
+                            <span class="filter-box-lbl">3. Model</span>
+                            <div class="pill-group">
+                                <button id="simModEns" class="pill-btn active" onclick="setSimModel('Topluluk')">Bölge ortalaması</button>
+                                <button id="simModCnrm" class="pill-btn" onclick="setSimModel('CNRM-ESM2-1')">CNRM</button>
+                                <button id="simModEc" class="pill-btn" onclick="setSimModel('EC-Earth3')">EC-Earth3</button>
+                                <button id="simModMpi" class="pill-btn" onclick="setSimModel('MPI-ESM1-2-HR')">MPI-HR</button>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="filter-box-lbl">4. Dönem</span>
+                            <div class="pill-group">
+                                <button id="simDon1" class="pill-btn" onclick="setSimPeriod('2020-2039')">2020–39</button>
+                                <button id="simDon2" class="pill-btn" onclick="setSimPeriod('2040-2059')">2040–59</button>
+                                <button id="simDon3" class="pill-btn" onclick="setSimPeriod('2060-2079')">2060–79</button>
+                                <button id="simDon4" class="pill-btn active" onclick="setSimPeriod('2080-2099')">2080–99</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sim-preset-row">
+                    <span class="filter-box-lbl" style="margin:0;">Hazır Senaryo:</span>
+                    <div class="pill-group">
+                        <button id="simPre0" class="pill-btn active" onclick="applySimPreset(0, 0, 1, 'simPre0')">Mevcut</button>
+                        <button id="simPre1" class="pill-btn" onclick="applySimPreset(-20, 0, 1, 'simPre1')">OM kaybı (−%20)</button>
+                        <button id="simPre2" class="pill-btn" onclick="applySimPreset(20, 0, 1, 'simPre2')">OM artışı (+%20)</button>
+                        <button id="simPre3" class="pill-btn" onclick="applySimPreset(-20, 0, 3, 'simPre3')">Birleşik bozulma (OM −%20, EC ×3)</button>
+                    </div>
+                </div>
+
+                <div class="sim-sliders-grid">
+                    <div class="sim-slider-card">
+                        <div class="sim-slider-head">
+                            <span class="sim-slider-name">Organik madde (OM)</span>
+                            <span id="simOmVal" class="sim-slider-badge">0%</span>
+                        </div>
+                        <input id="simOmSlider" type="range" min="-30" max="30" step="5" value="0" class="sim-range" oninput="onSimSliderInput()">
+                        <div class="sim-slider-scale"><span>−%30</span><span>0%</span><span>+%30</span></div>
+                    </div>
+                    <div class="sim-slider-card">
+                        <div class="sim-slider-head">
+                            <span class="sim-slider-name">Toprak reaksiyonu (pH)</span>
+                            <span id="simPhVal" class="sim-slider-badge">0,0</span>
+                        </div>
+                        <input id="simPhSlider" type="range" min="-0.5" max="0.5" step="0.1" value="0" class="sim-range" oninput="onSimSliderInput()">
+                        <div class="sim-slider-scale"><span>−0,5</span><span>0,0</span><span>+0,5</span></div>
+                    </div>
+                    <div class="sim-slider-card">
+                        <div class="sim-slider-head">
+                            <span class="sim-slider-name">Tuzluluk (EC)</span>
+                            <span id="simEcVal" class="sim-slider-badge">×1,0</span>
+                        </div>
+                        <input id="simEcSlider" type="range" min="1" max="5" step="0.5" value="1" class="sim-range" oninput="onSimSliderInput()">
+                        <div class="sim-slider-scale"><span>×1</span><span>×3</span><span>×5</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-grid-4" id="simKpiRow"></div>
+
+            <div class="card" style="margin-bottom:18px;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title" id="simMapTitle">Toprak Senaryosu Sonrası Uygunluk Haritası (n = 283)</h2>
+                        <p class="card-sub">Noktalar yeni uygunluk sınıfına göre renklendirilir; sınıfı değişen noktalar koyu ve kalın çerçeve ile vurgulanır. Detay için herhangi bir noktaya tıklayın.</p>
+                    </div>
+                </div>
+                <div class="sim-map-split">
+                    <div>
+                        <div id="mapSoilSim" class="sim-map"></div>
+                        <div class="sim-legend">
+                            <span><i class="sim-dot" style="background:#1a9641;"></i>S1 Çok uygun</span>
+                            <span><i class="sim-dot" style="background:#a6d96a;"></i>S2 Orta uygun</span>
+                            <span><i class="sim-dot" style="background:#fdae61;"></i>S3 Az uygun</span>
+                            <span><i class="sim-dot" style="background:#d7191c;"></i>N1 Uygun değil</span>
+                            <span><i class="sim-dot" style="background:#8B0000;"></i>N2 Hiç uygun değil</span>
+                            <span><i class="sim-dot sim-dot-changed"></i>Sınıfı değişen nokta</span>
+                        </div>
+                    </div>
+                    <div id="simPointKarne" class="sim-point-card">
+                        <div style="font-size:12.5px; color:#64748b;">Yükleniyor...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid" style="margin-bottom:18px;">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Sınıf Geçiş Matrisi (Taban → Yeni)</h2>
+                            <p class="card-sub">n = 283 noktanın seçili toprak değişimi altında genel sınıf geçiş sayıları</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="dash-table" id="tblSimTrans">
+                            <thead><tr><th>Taban Sınıf</th><th>Yeni S1</th><th>Yeni S2</th><th>Yeni S3</th><th>Yeni N1</th><th>Yeni N2</th><th>Toplam</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">İl ve Alt Bölge Özeti (Ç, E, İ, K, T)</h2>
+                            <p class="card-sub">Nokta sayıları, ortalama puan ve S1 / S2 / S3 dağılımının taban → yeni değişimi</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="dash-table" id="tblSimProv">
+                            <thead><tr><th>İl / Alt Bölge</th><th>n</th><th>Ort. Puan</th><th>S1 (T→Y)</th><th>S2 (T→Y)</th><th>S3 (T→Y)</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom:18px;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Eşik Yakınlığı Dağılımı (n = 283)</h2>
+                        <p class="card-sub" id="simThreshSub">Her noktanın seçili toprak kriterinde bir alt veya üst uygunluk sınıfına geçmesi için gereken en küçük değişim</p>
+                    </div>
+                    <div class="pill-group">
+                        <button id="simThrOm" class="pill-btn active" onclick="setSimThreshCrit('OM')">Organik Madde (OM)</button>
+                        <button id="simThrPh" class="pill-btn" onclick="setSimThreshCrit('PH')">Toprak Reaksiyonu (pH)</button>
+                        <button id="simThrEc" class="pill-btn" onclick="setSimThreshCrit('EC')">Tuzluluk (EC)</button>
+                    </div>
+                </div>
+                <div class="chart-wrap"><canvas id="c5_simThresh"></canvas></div>
+                <p id="simThreshNote" class="sim-thresh-note">Organik maddenin ortanca değeri %1,49; S1 eşiği %1,5.</p>
+            </div>
         </section>
 
         <!-- ================================================================ -->
@@ -2359,6 +2715,530 @@ body.dark-mode .ahp-nested-item {
         return _rawFetch(input, init);
     };
 })();
+</script>
+    <script>
+// =============================================================================
+// Toprak Değişimi Duyarlılık Simülatörü — Saf Hesap Motoru (Tarayıcı + Node)
+// Kural: Ağırlık ve sınır değerleri kod içine yazılmaz; JSON verisinden okunur.
+// Aralık kuralı: yarı-açık [min_deger, max_deger); eşleşmeyen -> 'N2'.
+// Sınıf kuralı : yuvarlanmamış puandan (tek model ve 3 model ortalaması).
+// Ortalama kuralı: noktaların 2 ondalığa yuvarlanmış puanlarının ortalaması;
+//                  3 model ortalamasında nokta puanı 3 modelin yuvarlanmış
+//                  puanlarının ortalamasıdır.
+// =============================================================================
+(function (root, factory) {
+    if (typeof module === 'object' && module.exports) {
+        module.exports = factory();
+    } else {
+        root.ToprakSimulator = factory();
+    }
+}(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    const CLASS_ORDER = ['S1', 'S2', 'S3', 'N1', 'N2'];
+    const CLASS_RANK = { S1: 4, S2: 3, S3: 2, N1: 1, N2: 0 };
+    const CLASS_SCORE = { S1: 100, S2: 75, S3: 50, N1: 25, N2: 0 };
+    const GCM_MODELS = ['CNRM-ESM2-1', 'EC-Earth3', 'MPI-ESM1-2-HR'];
+    const IL_ORDER = ['Ç', 'E', 'İ', 'K', 'T'];
+    const IL_NAMES = {
+        'Ç': 'Çanakkale (Gelibolu)',
+        'E': 'Edirne',
+        'İ': 'İstanbul (Avrupa)',
+        'K': 'Kırklareli',
+        'T': 'Tekirdağ'
+    };
+
+    function faoScore(cls) {
+        const k = String(cls || '').trim();
+        return Object.prototype.hasOwnProperty.call(CLASS_SCORE, k) ? CLASS_SCORE[k] : 0;
+    }
+
+    function clsFromScore(puan) {
+        const p = Number(puan);
+        if (p >= 80) return 'S1';
+        if (p >= 60) return 'S2';
+        if (p >= 40) return 'S3';
+        if (p >= 20) return 'N1';
+        return 'N2';
+    }
+
+    function clsRank(cls) {
+        const k = String(cls || '').trim();
+        return Object.prototype.hasOwnProperty.call(CLASS_RANK, k) ? CLASS_RANK[k] : 0;
+    }
+
+    // PostgreSQL ROUND(numeric, 2) uyumlu (half-away-from-zero) yuvarlama
+    function round2(val) {
+        const x = Number(val);
+        if (!Number.isFinite(x)) return 0;
+        const sign = x < 0 ? -1 : 1;
+        return sign * (Math.floor(Math.abs(x) * 100 + 0.5 + 1e-12) / 100);
+    }
+
+    function ilPrefixFromKod(kod) {
+        const ch = String(kod || '').trim().charAt(0);
+        if (ch === 'I') return 'İ';
+        return ch;
+    }
+
+    function ilNameFromPrefix(pfx) {
+        return IL_NAMES[pfx] || pfx;
+    }
+
+    function cropKeyToUrun(crop) {
+        const c = String(crop || '').toLowerCase();
+        return (c === 'aycicegi' || c === 'aycicek' || c === 'ayçiçeği') ? 'AYCICEGI' : 'BUGDAY';
+    }
+
+    function cropKeyToSlug(crop) {
+        return cropKeyToUrun(crop) === 'AYCICEGI' ? 'aycicegi' : 'bugday';
+    }
+
+    function buildLimitIndex(limitRows) {
+        const raw = {};
+        (limitRows || []).forEach(r => {
+            const urun = String(r.urun || '').trim().toUpperCase();
+            const param = String(r.parametre || '').trim().toUpperCase();
+            if (param !== 'OM' && param !== 'PH' && param !== 'EC') return;
+            const key = `${urun}|${param}`;
+            if (!raw[key]) raw[key] = [];
+            raw[key].push({
+                sinif: String(r.sinif || 'N2').trim(),
+                min: (r.min_deger === null || r.min_deger === undefined || r.min_deger === '') ? null : Number(r.min_deger),
+                max: (r.max_deger === null || r.max_deger === undefined || r.max_deger === '') ? null : Number(r.max_deger)
+            });
+        });
+
+        const merged = {};
+        Object.keys(raw).forEach(key => {
+            raw[key].sort((a, b) => {
+                const av = a.min === null ? -Infinity : a.min;
+                const bv = b.min === null ? -Infinity : b.min;
+                return av - bv;
+            });
+            const bands = [];
+            raw[key].forEach(item => {
+                const last = bands.length ? bands[bands.length - 1] : null;
+                if (last && last.sinif === item.sinif && last.max !== null && item.min !== null && last.max === item.min) {
+                    last.max = item.max;
+                } else {
+                    bands.push({ sinif: item.sinif, min: item.min, max: item.max });
+                }
+            });
+            merged[key] = bands;
+        });
+
+        return { raw, merged };
+    }
+
+    function classifySoilVal(limitIndex, urun, param, val) {
+        const list = limitIndex && limitIndex.raw && limitIndex.raw[`${urun}|${param}`];
+        if (!list || !list.length || !Number.isFinite(Number(val))) return 'N2';
+        const v = Number(val);
+        for (let i = 0; i < list.length; i++) {
+            const b = list[i];
+            const minOk = (b.min === null) || (v >= b.min);
+            const maxOk = (b.max === null) || (v < b.max);
+            if (minOk && maxOk) return b.sinif;
+        }
+        return 'N2';
+    }
+
+    function emptyClassCounts() {
+        return { S1: 0, S2: 0, S3: 0, N1: 0, N2: 0 };
+    }
+
+    function getNumericProp(props, primaryKey, fallbackVal) {
+        if (props && props[primaryKey] !== undefined && props[primaryKey] !== null && props[primaryKey] !== '') {
+            const n = Number(props[primaryKey]);
+            if (Number.isFinite(n)) return n;
+        }
+        return fallbackVal;
+    }
+
+    function simulate(opts) {
+        const slug = cropKeyToSlug(opts.crop);
+        const urun = cropKeyToUrun(opts.crop);
+        const baseType = opts.baseType || 'gecmis'; // 'gecmis' | 'ssp245' | 'ssp585'
+        const model = opts.model || 'Topluluk';     // 'Topluluk' | GCM
+        const donem = opts.donem || '2080-2099';
+        const omPct = Number(opts.omPct || 0);
+        const phDelta = Number(opts.phDelta || 0);
+        const ecMult = Number(opts.ecMult === undefined ? 1 : opts.ecMult);
+
+        const baseFeatures = opts.baseFeatures || [];
+        const projBundle = opts.projBundle || null;
+        const toprakMap = opts.toprakMap || {};
+        const limitIndex = opts.limitIndex;
+        const sw = (opts.soilWeights && opts.soilWeights[slug]) || {};
+        const wOm = Number(sw.OM || 0);
+        const wPh = Number(sw.PH || 0);
+        const wEc = Number(sw.EC || 0);
+
+        // Build per-id projection raw score arrays when baseType !== 'gecmis'
+        const projScoresById = {};
+        if (baseType !== 'gecmis') {
+            if (!projBundle) throw new Error('Projeksiyon paketi eksik.');
+            const modelList = (model === 'Topluluk') ? GCM_MODELS : [model];
+            modelList.forEach(m => {
+                const key = `${m}_${donem}`;
+                const gj = projBundle[key];
+                if (!gj || !Array.isArray(gj.features)) throw new Error(`Projeksiyon katmanı eksik: ${key}`);
+                gj.features.forEach(f => {
+                    const pr = f.properties || {};
+                    const id = String(pr.id);
+                    const ham = Number(pr.puan_ham !== undefined && pr.puan_ham !== null ? pr.puan_ham : pr.puan);
+                    if (!projScoresById[id]) projScoresById[id] = [];
+                    projScoresById[id].push(ham);
+                });
+            });
+        }
+
+        const points = [];
+        const bazCounts = emptyClassCounts();
+        const yeniCounts = emptyClassCounts();
+        const transition = {};
+        CLASS_ORDER.forEach(c => { transition[c] = emptyClassCounts(); });
+        const provMap = {};
+        IL_ORDER.forEach(pfx => {
+            provMap[pfx] = {
+                ilKodu: pfx,
+                ilAdi: ilNameFromPrefix(pfx),
+                n: 0,
+                bazSumYuv: 0,
+                yeniSumYuv: 0,
+                yukselenN: 0,
+                dusenN: 0,
+                bazCounts: emptyClassCounts(),
+                yeniCounts: emptyClassCounts()
+            };
+        });
+
+        let bazSumYuv = 0;
+        let yeniSumYuv = 0;
+        let yukselenN = 0;
+        let dusenN = 0;
+        let omDegisenN = 0;
+        let phDegisenN = 0;
+        let ecDegisenN = 0;
+        let enAzBirKriterDegisenN = 0;
+
+        baseFeatures.forEach(f => {
+            const pr = f.properties || {};
+            const id = String(pr.id);
+            const tInfo = toprakMap[id] || {};
+            const kod = String(pr.kod || tInfo.kod || id);
+            const ilKodu = ilPrefixFromKod(kod);
+            const coords = (f.geometry && f.geometry.coordinates) || [NaN, NaN];
+            const lon = Number(coords[0]);
+            const lat = Number(coords[1]);
+
+            const omEski = getNumericProp(pr, 'Organik Madde Değeri', Number(tInfo.om));
+            const phEski = getNumericProp(pr, 'Toprak pH Değeri', Number(tInfo.ph));
+            const ecEski = getNumericProp(pr, 'Tuzluluk (EC) Değeri', Number(tInfo.ec) / 1000.0);
+
+            const omYeni = Math.max(0.0, omEski * (1.0 + omPct / 100.0));
+            const phYeni = Math.min(14.0, Math.max(0.0, phEski + phDelta));
+            const ecYeni = Math.max(0.0, ecEski * ecMult);
+
+            const omSinifEski = classifySoilVal(limitIndex, urun, 'OM', omEski);
+            const phSinifEski = classifySoilVal(limitIndex, urun, 'PH', phEski);
+            const ecSinifEski = classifySoilVal(limitIndex, urun, 'EC', ecEski);
+
+            const omSinifYeni = classifySoilVal(limitIndex, urun, 'OM', omYeni);
+            const phSinifYeni = classifySoilVal(limitIndex, urun, 'PH', phYeni);
+            const ecSinifYeni = classifySoilVal(limitIndex, urun, 'EC', ecYeni);
+
+            const omChanged = omSinifYeni !== omSinifEski;
+            const phChanged = phSinifYeni !== phSinifEski;
+            const ecChanged = ecSinifYeni !== ecSinifEski;
+            if (omChanged) omDegisenN++;
+            if (phChanged) phDegisenN++;
+            if (ecChanged) ecDegisenN++;
+            if (omChanged || phChanged || ecChanged) enAzBirKriterDegisenN++;
+
+            const deltaOm = (faoScore(omSinifYeni) - faoScore(omSinifEski)) * wOm;
+            const deltaPh = (faoScore(phSinifYeni) - faoScore(phSinifEski)) * wPh;
+            const deltaEc = (faoScore(ecSinifYeni) - faoScore(ecSinifEski)) * wEc;
+            const deltaToprak = deltaOm + deltaPh + deltaEc;
+
+            let bazHam, yeniHam, bazPuan, yeniPuan;
+            if (baseType === 'gecmis') {
+                bazHam = Number(pr.puan_ham !== undefined && pr.puan_ham !== null ? pr.puan_ham : pr.puan);
+                yeniHam = bazHam + deltaToprak;
+                bazPuan = round2(bazHam);
+                yeniPuan = round2(yeniHam);
+            } else {
+                const arr = projScoresById[id] || [];
+                const nM = arr.length || 1;
+                bazHam = arr.reduce((a, x) => a + x, 0) / nM;
+                yeniHam = arr.reduce((a, x) => a + (x + deltaToprak), 0) / nM;
+                // Madde 0 ortalama kuralı: 3 model ortalamasında nokta puanı = 3 modelin 2 ondalıklı puanlarının ortalaması
+                bazPuan = arr.reduce((a, x) => a + round2(x), 0) / nM;
+                yeniPuan = arr.reduce((a, x) => a + round2(x + deltaToprak), 0) / nM;
+            }
+
+            const bazSinif = clsFromScore(bazHam);
+            const yeniSinif = clsFromScore(yeniHam);
+            const rBaz = clsRank(bazSinif);
+            const rYeni = clsRank(yeniSinif);
+            const sinifDegisti = rBaz !== rYeni;
+            const yon = rYeni > rBaz ? 'yukselme' : (rYeni < rBaz ? 'dusus' : 'ayni');
+
+            bazCounts[bazSinif]++;
+            yeniCounts[yeniSinif]++;
+            transition[bazSinif][yeniSinif]++;
+            bazSumYuv += bazPuan;
+            yeniSumYuv += yeniPuan;
+            if (rYeni > rBaz) yukselenN++;
+            else if (rYeni < rBaz) dusenN++;
+
+            if (!provMap[ilKodu]) {
+                provMap[ilKodu] = {
+                    ilKodu, ilAdi: ilNameFromPrefix(ilKodu), n: 0,
+                    bazSumYuv: 0, yeniSumYuv: 0, yukselenN: 0, dusenN: 0,
+                    bazCounts: emptyClassCounts(), yeniCounts: emptyClassCounts()
+                };
+            }
+            const pv = provMap[ilKodu];
+            pv.n++;
+            pv.bazSumYuv += bazPuan;
+            pv.yeniSumYuv += yeniPuan;
+            pv.bazCounts[bazSinif]++;
+            pv.yeniCounts[yeniSinif]++;
+            if (rYeni > rBaz) pv.yukselenN++;
+            else if (rYeni < rBaz) pv.dusenN++;
+
+            points.push({
+                id, kod, ilKodu, ilAdi: ilNameFromPrefix(ilKodu), lat, lon,
+                bazHam, yeniHam, bazPuan, yeniPuan,
+                bazSinif, yeniSinif, sinifDegisti, yon,
+                omEski, omYeni, omSinifEski, omSinifYeni, omChanged,
+                phEski, phYeni, phSinifEski, phSinifYeni, phChanged,
+                ecEski, ecYeni, ecSinifEski, ecSinifYeni, ecChanged,
+                deltaOm, deltaPh, deltaEc, deltaToprak
+            });
+        });
+
+        const n = points.length || 1;
+        const bazOrt = round2(bazSumYuv / n);
+        const yeniOrt = round2(yeniSumYuv / n);
+        const ortFark = round2((yeniSumYuv / n) - (bazSumYuv / n));
+
+        const provincial = IL_ORDER
+            .filter(pfx => provMap[pfx] && provMap[pfx].n > 0)
+            .map(pfx => {
+                const pv = provMap[pfx];
+                return {
+                    ilKodu: pv.ilKodu,
+                    ilAdi: pv.ilAdi,
+                    n: pv.n,
+                    bazOrt: round2(pv.bazSumYuv / pv.n),
+                    yeniOrt: round2(pv.yeniSumYuv / pv.n),
+                    ortFark: round2((pv.yeniSumYuv / pv.n) - (pv.bazSumYuv / pv.n)),
+                    yukselenN: pv.yukselenN,
+                    dusenN: pv.dusenN,
+                    bazCounts: pv.bazCounts,
+                    yeniCounts: pv.yeniCounts
+                };
+            });
+
+        return {
+            urun, slug, baseType, model, donem,
+            omPct, phDelta, ecMult,
+            points,
+            summary: {
+                n: points.length,
+                bazOrt, yeniOrt, ortFark,
+                bazOrtRaw: bazSumYuv / n,
+                yeniOrtRaw: yeniSumYuv / n,
+                bazCounts, yeniCounts,
+                yukselenN, dusenN,
+                degisenToplamN: yukselenN + dusenN,
+                omDegisenN, phDegisenN, ecDegisenN, enAzBirKriterDegisenN
+            },
+            transition,
+            provincial
+        };
+    }
+
+    function quantile(sortedArr, q) {
+        if (!sortedArr.length) return null;
+        const pos = (sortedArr.length - 1) * q;
+        const base = Math.floor(pos);
+        const rest = pos - base;
+        if (sortedArr[base + 1] !== undefined) {
+            return sortedArr[base] + rest * (sortedArr[base + 1] - sortedArr[base]);
+        }
+        return sortedArr[base];
+    }
+
+    function computeThresholdProximity(opts) {
+        const urun = cropKeyToUrun(opts.crop);
+        const param = String(opts.param || 'OM').toUpperCase();
+        const baseFeatures = opts.baseFeatures || [];
+        const limitIndex = opts.limitIndex;
+        const bands = (limitIndex && limitIndex.merged && limitIndex.merged[`${urun}|${param}`]) || [];
+
+        const valKey = param === 'OM' ? 'Organik Madde Değeri'
+            : (param === 'PH' ? 'Toprak pH Değeri' : 'Tuzluluk (EC) Değeri');
+
+        const allVals = [];
+        const asagiVals = [];
+        const yukariVals = [];
+        let asagiUnmovable = 0;
+        let yukariUnmovable = 0;
+        let omLoss10OrLess = 0;
+
+        baseFeatures.forEach(f => {
+            const pr = f.properties || {};
+            const v = Number(pr[valKey]);
+            if (!Number.isFinite(v)) return;
+            allVals.push(v);
+
+            let idx = -1;
+            for (let i = 0; i < bands.length; i++) {
+                const b = bands[i];
+                if ((b.min === null || v >= b.min) && (b.max === null || v < b.max)) {
+                    idx = i;
+                    break;
+                }
+            }
+            if (idx === -1) return;
+            const b = bands[idx];
+            const altSinif = idx > 0 ? bands[idx - 1].sinif : 'N2';
+            const ustSinif = idx + 1 < bands.length ? bands[idx + 1].sinif : 'N2';
+            const upperSentinel = param === 'PH' ? 14.0 : 999.0;
+
+            // Aşağı yön
+            if (b.min !== null && b.min > 0 && altSinif !== b.sinif && v > 0) {
+                let d;
+                if (param === 'OM') d = ((v - b.min) / v) * 100.0;
+                else if (param === 'PH') d = v - b.min;
+                else d = b.min / v;
+                asagiVals.push(d);
+                if (param === 'OM' && d <= 10.0) omLoss10OrLess++;
+            } else {
+                asagiUnmovable++;
+            }
+
+            // Yukarı yön
+            if (b.max !== null && b.max < upperSentinel && ustSinif !== b.sinif && (param === 'PH' || v > 0)) {
+                let d;
+                if (param === 'OM') d = ((b.max - v) / v) * 100.0;
+                else if (param === 'PH') d = b.max - v;
+                else d = b.max / v;
+                yukariVals.push(d);
+            } else {
+                yukariUnmovable++;
+            }
+        });
+
+        allVals.sort((a, b) => a - b);
+        asagiVals.sort((a, b) => a - b);
+        yukariVals.sort((a, b) => a - b);
+
+        const medianVal = quantile(allVals, 0.5);
+        let medBand = null;
+        if (medianVal !== null) {
+            medBand = bands.find(b => (b.min === null || medianVal >= b.min) && (b.max === null || medianVal < b.max)) || null;
+        }
+
+        let buckets;
+        if (param === 'OM') {
+            buckets = {
+                labels: ['≤ %5', '%5–10', '%10–20', '%20–30', '> %30', 'Değişmez'],
+                asagi: [
+                    asagiVals.filter(x => x <= 5).length,
+                    asagiVals.filter(x => x > 5 && x <= 10).length,
+                    asagiVals.filter(x => x > 10 && x <= 20).length,
+                    asagiVals.filter(x => x > 20 && x <= 30).length,
+                    asagiVals.filter(x => x > 30).length,
+                    asagiUnmovable
+                ],
+                yukari: [
+                    yukariVals.filter(x => x <= 5).length,
+                    yukariVals.filter(x => x > 5 && x <= 10).length,
+                    yukariVals.filter(x => x > 10 && x <= 20).length,
+                    yukariVals.filter(x => x > 20 && x <= 30).length,
+                    yukariVals.filter(x => x > 30).length,
+                    yukariUnmovable
+                ]
+            };
+        } else if (param === 'PH') {
+            buckets = {
+                labels: ['≤ 0,1', '0,1–0,2', '0,2–0,5', '0,5–1,0', '> 1,0', 'Değişmez'],
+                asagi: [
+                    asagiVals.filter(x => x <= 0.1).length,
+                    asagiVals.filter(x => x > 0.1 && x <= 0.2).length,
+                    asagiVals.filter(x => x > 0.2 && x <= 0.5).length,
+                    asagiVals.filter(x => x > 0.5 && x <= 1.0).length,
+                    asagiVals.filter(x => x > 1.0).length,
+                    asagiUnmovable
+                ],
+                yukari: [
+                    yukariVals.filter(x => x <= 0.1).length,
+                    yukariVals.filter(x => x > 0.1 && x <= 0.2).length,
+                    yukariVals.filter(x => x > 0.2 && x <= 0.5).length,
+                    yukariVals.filter(x => x > 0.5 && x <= 1.0).length,
+                    yukariVals.filter(x => x > 1.0).length,
+                    yukariUnmovable
+                ]
+            };
+        } else {
+            // EC: yukarıda ×kat, aşağıda azalma (mevcut değerin katı < 1; gösterim için ayrı net etiket)
+            buckets = {
+                labels: ['≤ 2× (Aş: ≥0,5×)', '2–3× (0,33–0,5×)', '3–5× (0,2–0,33×)', '5–10× (0,1–0,2×)', '> 10× (<0,1×)', 'Değişmez'],
+                asagi: [
+                    asagiVals.filter(x => x >= 0.5).length,
+                    asagiVals.filter(x => x >= (1 / 3) && x < 0.5).length,
+                    asagiVals.filter(x => x >= 0.2 && x < (1 / 3)).length,
+                    asagiVals.filter(x => x >= 0.1 && x < 0.2).length,
+                    asagiVals.filter(x => x < 0.1).length,
+                    asagiUnmovable
+                ],
+                yukari: [
+                    yukariVals.filter(x => x <= 2).length,
+                    yukariVals.filter(x => x > 2 && x <= 3).length,
+                    yukariVals.filter(x => x > 3 && x <= 5).length,
+                    yukariVals.filter(x => x > 5 && x <= 10).length,
+                    yukariVals.filter(x => x > 10).length,
+                    yukariUnmovable
+                ]
+            };
+        }
+
+        return {
+            urun, param,
+            medianVal,
+            medianSinif: medBand ? medBand.sinif : null,
+            medianMin: medBand ? medBand.min : null,
+            medianMax: medBand ? medBand.max : null,
+            asagiCount: asagiVals.length,
+            yukariCount: yukariVals.length,
+            asagiMedian: quantile(asagiVals, 0.5),
+            yukariMedian: quantile(yukariVals, 0.5),
+            omLoss10OrLess,
+            buckets
+        };
+    }
+
+    return {
+        CLASS_ORDER,
+        GCM_MODELS,
+        IL_ORDER,
+        IL_NAMES,
+        faoScore,
+        clsFromScore,
+        clsRank,
+        round2,
+        buildLimitIndex,
+        classifySoilVal,
+        simulate,
+        computeThresholdProximity
+    };
+}));
+
 </script>
     <script>
 // =============================================================================
@@ -5801,9 +6681,10 @@ window.renderProjPointKarne = async function () {
                     futP[w.val_key] = avgVal;
                 }
             });
-            const avgPuan = pts.reduce((a, p) => a + Number(p.puan_ham ?? p.puan ?? 0), 0) / pts.length;
-            futP.puan = avgPuan.toFixed(2);
-            futP['Genel Uygunluk Sınıfı'] = clsFromScore(avgPuan);
+            const avgPuanHam = pts.reduce((a, p) => a + Number(p.puan_ham ?? p.puan ?? 0), 0) / pts.length;
+            const avgPuanYuv = pts.reduce((a, p) => a + Number(p.puan ?? 0), 0) / pts.length;
+            futP.puan = avgPuanYuv.toFixed(2);
+            futP['Genel Uygunluk Sınıfı'] = clsFromScore(avgPuanHam);
         } else {
             const fGj = projBundle[`${activeMod}_${activeDon}`] || { features: [] };
             futP = ((fGj.features || []).find(x => String(x.properties.id) === pid) || {}).properties || {};
@@ -6018,6 +6899,446 @@ function renderProjDynamicSection() {
 function renderTabProjeksiyon() {
     renderProjStaticOverview();
     renderProjDynamicSection();
+    initSoilSimulator();
+}
+
+// =============================================================================
+// BÖLÜM C: TOPRAK DEĞİŞİMİ SENARYOSU (VARSAYIMSAL DUYARLILIK SİMÜLATÖRÜ)
+// =============================================================================
+const simState = {
+    crop: 'bugday',
+    baseType: 'gecmis',
+    model: 'Topluluk',
+    donem: '2080-2099',
+    omPct: 0,
+    phDelta: 0,
+    ecMult: 1,
+    threshCrit: 'OM',
+    selectedId: null,
+    activePresetId: 'simPre0',
+    lastResult: null
+};
+let simResources = null;
+
+function simClassColor(cls) {
+    if (cls === 'S1') return '#1a9641';
+    if (cls === 'S2') return '#a6d96a';
+    if (cls === 'S3') return '#fdae61';
+    if (cls === 'N1') return '#d7191c';
+    return '#8B0000';
+}
+
+function simClassLabel(cls) {
+    if (cls === 'S1') return 'Çok uygun';
+    if (cls === 'S2') return 'Orta uygun';
+    if (cls === 'S3') return 'Az uygun';
+    if (cls === 'N1') return 'Uygun değil';
+    return 'Hiç uygun değil';
+}
+
+async function ensureSimResources() {
+    if (simResources) return simResources;
+    const [buGj, ayGj, topGj, limRows] = await Promise.all([
+        loadStaticJson('data/harita_bugday.json'),
+        loadStaticJson('data/harita_aycicegi.json'),
+        loadStaticJson('data/harita_toprak.json'),
+        loadStaticJson('data/limit_verileri.json')
+    ]);
+    const toprakMap = {};
+    ((topGj && topGj.features) || []).forEach(f => {
+        const pr = f.properties || {};
+        toprakMap[String(pr.id)] = pr;
+    });
+    const limitIndex = window.ToprakSimulator.buildLimitIndex(limRows);
+    const soilWeights = dashData.ahp_soil_weights || null;
+    if (!soilWeights || !soilWeights.bugday || !soilWeights.aycicegi) {
+        throw new Error('Toprak kriter ağırlıkları veride bulunamadı.');
+    }
+    simResources = {
+        bugday: (buGj && buGj.features) || [],
+        aycicegi: (ayGj && ayGj.features) || [],
+        toprakMap,
+        limitIndex,
+        soilWeights
+    };
+    return simResources;
+}
+
+function syncSimButtons() {
+    const toggle = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', !!on); };
+    toggle('simCropBu', simState.crop === 'bugday');
+    toggle('simCropAy', simState.crop === 'aycicegi');
+    toggle('simBaseGecmis', simState.baseType === 'gecmis');
+    toggle('simBase245', simState.baseType === 'ssp245');
+    toggle('simBase585', simState.baseType === 'ssp585');
+    const pc = document.getElementById('simProjControls');
+    if (pc) pc.style.display = simState.baseType === 'gecmis' ? 'none' : 'flex';
+    toggle('simModEns', simState.model === 'Topluluk');
+    toggle('simModCnrm', simState.model === 'CNRM-ESM2-1');
+    toggle('simModEc', simState.model === 'EC-Earth3');
+    toggle('simModMpi', simState.model === 'MPI-ESM1-2-HR');
+    toggle('simDon1', simState.donem === '2020-2039');
+    toggle('simDon2', simState.donem === '2040-2059');
+    toggle('simDon3', simState.donem === '2060-2079');
+    toggle('simDon4', simState.donem === '2080-2099');
+    ['simPre0', 'simPre1', 'simPre2', 'simPre3'].forEach(id => toggle(id, simState.activePresetId === id));
+    toggle('simThrOm', simState.threshCrit === 'OM');
+    toggle('simThrPh', simState.threshCrit === 'PH');
+    toggle('simThrEc', simState.threshCrit === 'EC');
+
+    const omLbl = document.getElementById('simOmVal');
+    const phLbl = document.getElementById('simPhVal');
+    const ecLbl = document.getElementById('simEcVal');
+    if (omLbl) omLbl.textContent = (simState.omPct > 0 ? '+' : '') + simState.omPct + '%';
+    if (phLbl) phLbl.textContent = (simState.phDelta > 0 ? '+' : '') + fmtTr(simState.phDelta, 1);
+    if (ecLbl) ecLbl.textContent = '×' + fmtTr(simState.ecMult, 1);
+}
+
+window.setSimCrop = function (crop) {
+    simState.crop = crop;
+    syncSimButtons();
+    renderSoilSimulator();
+};
+window.setSimClimateBase = function (bt) {
+    simState.baseType = bt;
+    syncSimButtons();
+    renderSoilSimulator();
+};
+window.setSimModel = function (m) {
+    simState.model = m;
+    syncSimButtons();
+    renderSoilSimulator();
+};
+window.setSimPeriod = function (d) {
+    simState.donem = d;
+    syncSimButtons();
+    renderSoilSimulator();
+};
+window.applySimPreset = function (omPct, phDelta, ecMult, presetId) {
+    simState.omPct = omPct;
+    simState.phDelta = phDelta;
+    simState.ecMult = ecMult;
+    simState.activePresetId = presetId || null;
+    const omEl = document.getElementById('simOmSlider');
+    const phEl = document.getElementById('simPhSlider');
+    const ecEl = document.getElementById('simEcSlider');
+    if (omEl) omEl.value = String(omPct);
+    if (phEl) phEl.value = String(phDelta);
+    if (ecEl) ecEl.value = String(ecMult);
+    syncSimButtons();
+    renderSoilSimulator();
+};
+window.onSimSliderInput = function () {
+    const omEl = document.getElementById('simOmSlider');
+    const phEl = document.getElementById('simPhSlider');
+    const ecEl = document.getElementById('simEcSlider');
+    simState.omPct = Number(omEl ? omEl.value : 0);
+    simState.phDelta = Number(phEl ? phEl.value : 0);
+    simState.ecMult = Number(ecEl ? ecEl.value : 1);
+    let pid = null;
+    if (simState.omPct === 0 && simState.phDelta === 0 && simState.ecMult === 1) pid = 'simPre0';
+    else if (simState.omPct === -20 && simState.phDelta === 0 && simState.ecMult === 1) pid = 'simPre1';
+    else if (simState.omPct === 20 && simState.phDelta === 0 && simState.ecMult === 1) pid = 'simPre2';
+    else if (simState.omPct === -20 && simState.phDelta === 0 && simState.ecMult === 3) pid = 'simPre3';
+    simState.activePresetId = pid;
+    syncSimButtons();
+    renderSoilSimulator();
+};
+window.setSimThreshCrit = function (param) {
+    simState.threshCrit = param;
+    syncSimButtons();
+    renderSimThreshChart();
+};
+
+function renderSimPointCard(pt) {
+    const box = document.getElementById('simPointKarne');
+    if (!box || !pt) return;
+    const cropAd = simState.crop === 'bugday' ? 'Buğday' : 'Ayçiçeği';
+    const dCls = pt.sinifDegisti
+        ? (pt.yon === 'yukselme' ? `<span class="delta-pos">Yükseldi (${pt.bazSinif} → ${pt.yeniSinif})</span>` : `<span class="delta-neg">Düştü (${pt.bazSinif} → ${pt.yeniSinif})</span>`)
+        : `<span class="delta-zero">Değişmedi (${pt.yeniSinif})</span>`;
+    box.innerHTML = `
+        <div class="sim-point-head">
+            <div>
+                <div style="font-size:15px; font-weight:800;">${pt.kod} — ${pt.ilAdi}</div>
+                <div style="font-size:11.5px; color:#64748b;">${cropAd} · Genel Sınıf: ${dCls}</div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:14px; font-weight:800;">${fmtTr(pt.bazPuan, 2)} → ${fmtTr(pt.yeniPuan, 2)}</div>
+                <div style="font-size:11.5px;">Fark: ${fmtDelta(pt.yeniPuan - pt.bazPuan, 2, 'puan')}</div>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="dash-table">
+                <thead><tr><th>Toprak Özelliği</th><th>Taban</th><th>Yeni</th><th>Sınıf (T→Y)</th><th>Puan Farkı</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight:700;">Organik madde (%)</td>
+                        <td>${fmtTr(pt.omEski, 2)}</td>
+                        <td><b>${fmtTr(pt.omYeni, 2)}</b></td>
+                        <td>${clsPill(pt.omSinifEski)} → ${clsPill(pt.omSinifYeni)}</td>
+                        <td>${fmtDelta(pt.deltaOm, 2)}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:700;">Toprak reaksiyonu (pH)</td>
+                        <td>${fmtTr(pt.phEski, 2)}</td>
+                        <td><b>${fmtTr(pt.phYeni, 2)}</b></td>
+                        <td>${clsPill(pt.phSinifEski)} → ${clsPill(pt.phSinifYeni)}</td>
+                        <td>${fmtDelta(pt.deltaPh, 2)}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:700;">Tuzluluk (EC, dS/m)</td>
+                        <td>${fmtTr(pt.ecEski, 3)}</td>
+                        <td><b>${fmtTr(pt.ecYeni, 3)}</b></td>
+                        <td>${clsPill(pt.ecSinifEski)} → ${clsPill(pt.ecSinifYeni)}</td>
+                        <td>${fmtDelta(pt.deltaEc, 2)}</td>
+                    </tr>
+                    <tr class="row-subtotal">
+                        <td colspan="4" style="font-weight:700;">Toplam Etki (Diğer 12 kriter sabit)</td>
+                        <td><b>${fmtDelta(pt.deltaToprak, 2)}</b></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+function renderSimMap(res) {
+    const el = document.getElementById('mapSoilSim');
+    if (!el || typeof L === 'undefined') return;
+    const mapId = 'mapSoilSim';
+    if (!miniMaps[mapId]) {
+        const map = L.map(mapId, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([41.32, 27.35], 8);
+        if (map.attributionControl) map.attributionControl.setPrefix(false);
+        const esriLight = L.layerGroup([
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16, attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>' }),
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 16, attribution: 'Labels &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>' })
+        ]).addTo(map);
+        const blankWhite = L.layerGroup();
+        const esriImagery = L.layerGroup([
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>' }),
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Labels &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>' })
+        ]);
+        L.control.layers({
+            '⚪ Açık gri (Esri)': esriLight,
+            '⬜ Düz Beyaz (Altlıksız)': blankWhite,
+            '🛰️ Hibrit (Esri)': esriImagery
+        }, null, { collapsed: true, position: 'topright' }).addTo(map);
+        const FitControl = L.Control.extend({
+            options: { position: 'topleft' },
+            onAdd: function () {
+                const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+                const btn = L.DomUtil.create('button', 'leaflet-fit-btn', container);
+                btn.type = 'button';
+                btn.innerHTML = '⌖';
+                btn.title = 'Tüm Veri Alanına Odakla';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.onclick = () => {
+                    const st = miniMaps[mapId];
+                    if (st && st.bounds && st.bounds.isValid()) st.map.fitBounds(st.bounds, { padding: [20, 20] });
+                };
+                return container;
+            }
+        });
+        new FitControl().addTo(map);
+        miniMaps[mapId] = { map, layer: L.layerGroup().addTo(map), bounds: null, fitted: false };
+    }
+
+    const state = miniMaps[mapId];
+    state.layer.clearLayers();
+    const latLngs = [];
+    const selId = simState.selectedId ? String(simState.selectedId) : null;
+
+    res.points.forEach(pt => {
+        if (!Number.isFinite(pt.lat) || !Number.isFinite(pt.lon)) return;
+        latLngs.push([pt.lat, pt.lon]);
+        const isSel = selId === String(pt.id);
+        const mk = L.circleMarker([pt.lat, pt.lon], {
+            radius: isSel ? 8.5 : (pt.sinifDegisti ? 6.6 : 4.7),
+            weight: isSel ? 3 : (pt.sinifDegisti ? 2.5 : 1),
+            color: isSel ? '#2563eb' : (pt.sinifDegisti ? '#0f172a' : 'rgba(15,23,42,0.55)'),
+            fillColor: simClassColor(pt.yeniSinif),
+            fillOpacity: 0.94
+        });
+        const tip = `${pt.kod} (${pt.ilAdi}) · ${pt.bazSinif} → ${pt.yeniSinif} (${fmtTr(pt.yeniPuan, 2)})`;
+        mk.bindTooltip(tip, { direction: 'top', offset: [0, -5] });
+        mk.on('click', () => {
+            simState.selectedId = String(pt.id);
+            renderSimPointCard(pt);
+            renderSimMap(res);
+        });
+        mk.addTo(state.layer);
+    });
+
+    if (latLngs.length) state.bounds = L.latLngBounds(latLngs);
+    setTimeout(() => {
+        state.map.invalidateSize();
+        if (!state.fitted && el.offsetWidth > 0 && state.bounds && state.bounds.isValid()) {
+            state.map.fitBounds(state.bounds, { padding: [20, 20], animate: false });
+            state.fitted = true;
+        }
+    }, 80);
+}
+
+function renderSimThreshChart() {
+    if (!simResources || !window.ToprakSimulator) return;
+    const param = simState.threshCrit;
+    const tp = window.ToprakSimulator.computeThresholdProximity({
+        crop: simState.crop,
+        param,
+        baseFeatures: simResources[simState.crop],
+        limitIndex: simResources.limitIndex
+    });
+    const paramAd = param === 'OM' ? 'Organik Madde (%)' : (param === 'PH' ? 'Toprak Reaksiyonu (pH)' : 'Tuzluluk (EC, dS/m)');
+    const sub = document.getElementById('simThreshSub');
+    if (sub) {
+        sub.textContent = `${simState.crop === 'bugday' ? 'Buğday' : 'Ayçiçeği'} — ${paramAd} kriterinde bir alt veya üst uygunluk sınıfına geçmek için gereken en küçük değişim`;
+    }
+    const note = document.getElementById('simThreshNote');
+    if (note) {
+        if (param === 'OM') {
+            note.textContent = 'Organik maddenin ortanca değeri %1,49; S1 eşiği %1,5.';
+        } else if (param === 'PH') {
+            const bandTxt = `${fmtTr(tp.medianMin, 1)}–${fmtTr(tp.medianMax, 1)}`;
+            note.textContent = `Toprak reaksiyonunun (pH) ortanca değeri ${fmtTr(tp.medianVal, 2)} (${tp.medianSinif}: ${bandTxt}).`;
+        } else {
+            note.textContent = `Tuzluluğun (EC) ortanca değeri ${fmtTr(tp.medianVal, 3)} dS/m (${tp.medianSinif}: ${fmtTr(tp.medianMin, 1)}–${fmtTr(tp.medianMax, 1)} dS/m).`;
+        }
+    }
+    makeChart('c5_simThresh', 'c5_simThresh', {
+        type: 'bar',
+        data: {
+            labels: tp.buckets.labels,
+            datasets: [
+                { label: 'Aşağı yönlü değişim (n)', data: tp.buckets.asagi, backgroundColor: '#ef4444' },
+                { label: 'Yukarı yönlü değişim (n)', data: tp.buckets.yukari, backgroundColor: '#2563eb' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, title: { display: true, text: 'Nokta Sayısı (n = 283)' } }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} nokta` }
+                }
+            }
+        }
+    });
+}
+
+async function initSoilSimulator() {
+    if (!window.ToprakSimulator || !document.getElementById('simKpiRow')) return;
+    syncSimButtons();
+    await renderSoilSimulator();
+}
+
+async function renderSoilSimulator() {
+    const kpiRow = document.getElementById('simKpiRow');
+    if (!kpiRow || !window.ToprakSimulator) return;
+    try {
+        const resObj = await ensureSimResources();
+        let projBundle = null;
+        if (simState.baseType !== 'gecmis') {
+            projBundle = await loadStaticJson(`data/projeksiyon/${simState.crop}_${simState.baseType}.json`);
+        }
+        const simRes = window.ToprakSimulator.simulate({
+            crop: simState.crop,
+            baseType: simState.baseType,
+            model: simState.model,
+            donem: simState.donem,
+            omPct: simState.omPct,
+            phDelta: simState.phDelta,
+            ecMult: simState.ecMult,
+            baseFeatures: resObj[simState.crop],
+            projBundle,
+            toprakMap: resObj.toprakMap,
+            limitIndex: resObj.limitIndex,
+            soilWeights: resObj.soilWeights
+        });
+        simState.lastResult = simRes;
+        const sm = simRes.summary;
+        const cropAd = simState.crop === 'bugday' ? 'Buğday' : 'Ayçiçeği';
+        const baseAd = simState.baseType === 'gecmis'
+            ? 'Geçmiş Dönem (2014–2024)'
+            : `${scDisplay(simState.baseType)} · ${modDisplay(simState.model)} · ${simState.donem}`;
+
+        const mapTitle = document.getElementById('simMapTitle');
+        if (mapTitle) mapTitle.textContent = `${cropAd} — ${baseAd} (${sm.degisenToplamN} noktanın genel sınıfı değişti)`;
+
+        const bazN = sm.bazCounts.N1 + sm.bazCounts.N2;
+        const yeniN = sm.yeniCounts.N1 + sm.yeniCounts.N2;
+        kpiRow.innerHTML = `
+            <div class="kpi-card k-blue">
+                <div class="kpi-label">Ortalama Uygunluk Puanı</div>
+                <div class="kpi-val">${fmtTr(sm.bazOrt, 2)} → ${fmtTr(sm.yeniOrt, 2)}</div>
+                <div class="kpi-note">Fark: ${sm.ortFark > 0 ? '+' : ''}${fmtTr(sm.ortFark, 2)} puan · ${baseAd}</div>
+            </div>
+            <div class="kpi-card k-green">
+                <div class="kpi-label">S1 Çok uygun / S2 Orta uygun</div>
+                <div class="kpi-val">S1: ${sm.bazCounts.S1}→${sm.yeniCounts.S1} · S2: ${sm.bazCounts.S2}→${sm.yeniCounts.S2}</div>
+                <div class="kpi-note">n = 283 örnekleme noktası</div>
+            </div>
+            <div class="kpi-card k-amber">
+                <div class="kpi-label">S3 Az uygun / N Uygun değil</div>
+                <div class="kpi-val">S3: ${sm.bazCounts.S3}→${sm.yeniCounts.S3} · N: ${bazN}→${yeniN}</div>
+                <div class="kpi-note">N = N1 + N2 (Uygun değil / Hiç uygun değil)</div>
+            </div>
+            <div class="kpi-card k-red">
+                <div class="kpi-label">Genel Sınıfı Değişen Noktalar</div>
+                <div class="kpi-val">▲ ${sm.yukselenN} · ▼ ${sm.dusenN}</div>
+                <div class="kpi-note">Kriter değişen: OM ${sm.omDegisenN} · pH ${sm.phDegisenN} · EC ${sm.ecDegisenN}</div>
+            </div>
+        `;
+
+        // Sınıf geçiş matrisi
+        const order = window.ToprakSimulator.CLASS_ORDER;
+        const trBody = document.querySelector('#tblSimTrans tbody');
+        if (trBody) {
+            const activeOld = order.filter(c => order.reduce((a, n) => a + simRes.transition[c][n], 0) > 0);
+            trBody.innerHTML = activeOld.map(oldC => {
+                const rowSum = order.reduce((a, n) => a + simRes.transition[oldC][n], 0);
+                return `<tr>
+                    <td style="font-weight:700;">${clsPill(oldC)} ${simClassLabel(oldC)}</td>
+                    ${order.map(newC => {
+                        const v = simRes.transition[oldC][newC];
+                        const bg = v > 0 && oldC !== newC ? ' style="font-weight:800; color:#b91c1c;"' : (v > 0 ? ' style="font-weight:700;"' : ' style="color:#94a3b8;"');
+                        return `<td${bg}>${v}</td>`;
+                    }).join('')}
+                    <td><b>${rowSum}</b></td>
+                </tr>`;
+            }).join('');
+        }
+
+        // İl tablosu
+        const pvBody = document.querySelector('#tblSimProv tbody');
+        if (pvBody) {
+            pvBody.innerHTML = simRes.provincial.map(pv => `
+                <tr>
+                    <td style="font-weight:700;">${pv.ilAdi} (${pv.ilKodu})</td>
+                    <td>${pv.n}</td>
+                    <td>${fmtTr(pv.bazOrt, 2)} → <b>${fmtTr(pv.yeniOrt, 2)}</b></td>
+                    <td>${pv.bazCounts.S1} → <b>${pv.yeniCounts.S1}</b></td>
+                    <td>${pv.bazCounts.S2} → <b>${pv.yeniCounts.S2}</b></td>
+                    <td>${pv.bazCounts.S3} → <b>${pv.yeniCounts.S3}</b></td>
+                </tr>
+            `).join('');
+        }
+
+        // Seçili nokta (varsayılan ilk değişen nokta, yoksa T06, yoksa ilk nokta)
+        let selPt = simState.selectedId ? simRes.points.find(p => String(p.id) === String(simState.selectedId)) : null;
+        if (!selPt) {
+            selPt = simRes.points.find(p => p.sinifDegisti) || simRes.points.find(p => p.kod === 'T06') || simRes.points[0];
+            simState.selectedId = selPt ? String(selPt.id) : null;
+        }
+        renderSimPointCard(selPt);
+        renderSimMap(simRes);
+        renderSimThreshChart();
+    } catch (e) {
+        kpiRow.innerHTML = `<div class="kpi-card k-red" style="grid-column:1/-1;"><div class="kpi-label">Hata</div><div class="kpi-note">Simülatör verisi yüklenemedi: ${e.message}</div></div>`;
+    }
 }
 
 // =============================================================================
